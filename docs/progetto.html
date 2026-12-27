@@ -1,0 +1,1062 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>ARCANUM · Quaderno di progetto</title><link rel="stylesheet" href="progetto.css"><body>
+<section id="p1" class="dark cover">
+<div style="color:#e0c58e;margin-top:27px">
+<svg width="58" height="58" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg></div>
+<main style="position:absolute;top:284px;left:59px">
+<div class="k">Progetto Android &nbsp; / &nbsp; Fase 0</div>
+<h1>ARCANUM</h1>
+<p class="serif" style="font-style:italic;font-size:32px;">The Art of Becoming</p>
+<div class="hr"></div>
+<p>Dall’agenda alle torri di Aetherion</p>
+</main>
+<footer style="color:#e7dbc2;letter-spacing:1.55px;font-size:12px"><a href="#p2">Quaderno di progetto &nbsp; / &nbsp; 01</a><a href="#p2">Indice &nbsp; →</a></footer></section>
+<section id="p2" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>Guida alla lettura</span></header>
+<main>
+<h2>La prima decisione</h2>
+<p class="lead">Propongo di iniziare dalle funzioni quotidiane in Kotlin e di provare il gioco in una sola arena. La verifica decisiva sarà poter chiudere l’app durante una ricompensa e ritrovarla una sola volta alla riapertura.</p>
+<div class="grid " style="">
+<div>
+<div class="index"><a href="#p3"><b>03</b><span>Il progetto e i suoi confini</span><small>§ 93.1</small></a><a href="#p4"><b>04</b><span>La pagina mancante</span><small>§ 93.5</small></a><a href="#p5"><b>05</b><span>Mappa delle schermate</span><small>§ 93.10</small></a><a href="#p6"><b>06</b><span>Oggi e creazione rapida</span><small>§ 93.10</small></a><a href="#p7"><b>07</b><span>Agenda, rituali e sospensioni</span><small>§ 93.10</small></a><a href="#p8"><b>08</b><span>Personaggio, Magia e Regno</span><small>§ 93.10</small></a><a href="#p9"><b>09</b><span>Laboratorio e incantesimi</span><small>§ 93.5</small></a><a href="#p10"><b>10</b><span>Il Cortile del Quadrante</span><small>§ 93.10</small></a><a href="#p11"><b>11</b><span>Combattimento e accessibilità</span><small>§ 93.5</small></a></div></div>
+<div>
+<div class="index"><a href="#p12"><b>12</b><span>Conti della prima sessione</span><small>§ 93.6</small></a><a href="#p13"><b>13</b><span>Verifica del bilanciamento</span><small>§ 93.6</small></a><a href="#p14"><b>14</b><span>Perdita e recupero</span><small>§ 93.5–6</small></a><a href="#p15"><b>15</b><span>Art Bible e produzione</span><small>§ 93.8, 11</small></a><a href="#p18"><b>18</b><span>Camera Arcana</span><small>§ 93.9</small></a><a href="#p20"><b>20</b><span>Architettura e dati</span><small>§ 93.3–4, 7</small></a><a href="#p23"><b>23</b><span>Profilazione e accettazione</span><small>§ 93.2, 13</small></a><a href="#p25"><b>25</b><span>Roadmap, stime e rischi</span><small>§ 93.12–13</small></a><a href="#p27"><b>27</b><span>Decisioni per la Fase 1</span><small>§ 93.13</small></a></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Master 4.0, pp. 5–8 e 48–51 · Il marchio riporta all’indice</a><span>02</span></footer></section>
+<section id="p3" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>I   /   Requisiti di prodotto</span></header>
+<main>
+<h2>L’agenda alimenta il gioco</h2>
+<p class="lead">Una persona può organizzare la settimana senza mai entrare in arena. Quando sceglie di esplorare, ciò che ha fatto durante la giornata cambia le possibilità del suo personaggio.</p>
+<div class="grid " style="">
+<div>
+<div class="unit">
+<div class="k">Esperienza</div>
+<h3>Un gesto quotidiano</h3>
+<p>Chi legge un capitolo spunta la propria attività. Il premio appare nella riga e il mana si ricarica entro il limite disponibile. Si può proseguire con la giornata o usare le risorse in laboratorio. L’accesso al calendario resta immediato anche dopo una sconfitta.</p></div>
+<div class="unit">
+<div class="k">Conseguenze</div>
+<h3>Un mondo persistente</h3>
+<p>L’apprendista cresce con le azioni reali. Lo scontro mette a rischio risorse, oggetti e famiglio. La storia ricorda la sconfitta, mentre attività, appuntamenti e allegati rimangono intatti. Il protagonista sopravvive sempre.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Master 4.0</div>
+<h3>Cosa cambia dal Master 3.0</h3>
+<p>Il 3D cede il posto a illustrazioni stratificate e sprite a tre quarti. L’iniziativa a turni lascia spazio a movimento, difesa e Sospensione Astrale. Le sette regioni entrano in produzione una per volta. Si misura prima il costo di Aetherion.</p></div>
+<div class="unit">
+<div class="k">Registro vigente</div>
+<h3>Cosa resta confermato</h3>
+<p>Android in italiano, uso singolo offline, Arcimago come difficoltà iniziale. Agenda autonoma, campagna e attività libere. Camera Arcana con pianoforte in primo piano nel mondo di gioco. In agenda solo ambienza facoltativa o silenzio.</p></div></div></div>
+<div class="strip"><b>Come leggere le tavole.</b> Il percorso, i nomi di scena, i controlli, gli esempi numerici e i costi sono proposte da valutare. Le schermate sono disegni statici. Le verifiche riguardano il modello, i colori, le dipendenze e le demo del dossier.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; PRD · Master 4.0 §§ 1–8, 90–93 · Audio 1.1, p. 95</a><span>03</span></footer></section>
+<section id="p4" class="dark">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>I   /   Proposta narrativa</span></header>
+<main>
+<h2>La pagina mancante</h2>
+<div class="grid " style="grid-template-columns:390px 1fr;gap:42px">
+<div>
+<img class="photo" src="concept/nox.png" alt="Apprendista con il gufo astrale Nox, ritratto di studio." style="height:541px;object-position:50% 35%">
+<div class="note">Studio di personaggio · Ritratto statico</div></div>
+<div>
+<div class="k">Aetherion &nbsp; / &nbsp; Prologo</div>
+<p class="serif" style="font-size:24px;line-height:1.4;margin-bottom:20px">«C’è un posto per ogni nome nell’Indice. Questa mattina, il mio era vuoto.»</p>
+<div class="unit">
+<h3>La Sala degli Indici</h3>
+<p>Oblivion ha spezzato il Cristallo Originario. All’Accademia, l’archivista Livia apre un volume da cui scompaiono i nomi. Nox, il gufo astrale, segue una scia d’inchiostro fino al cortile.</p></div>
+<div class="unit">
+<h3>Il primo legame</h3>
+<p>Si può scegliere una propria attività di studio oppure saltare il prologo. La lettura procura essenze e ingredienti. Al banco delle rune si crea Filo di brace, poi si sceglie una pozione.</p></div>
+<div class="unit">
+<h3>Il ritorno</h3>
+<p>Il Raschiatore prepara l’arrivo del Custode d’Ossidiana. Recuperata la Pagina del Primo Nome, l’apprendista torna in biblioteca. La scelta narrativa rimane nel diario anche dopo un nuovo accesso.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; GDD e Lore Bible · Scena proposta · Master §§ 5–7, 16, 36, 85</a><span>04</span></footer></section>
+<section id="p5" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>II   /   Interfaccia Android</span></header>
+<main>
+<h2>Cinque sezioni, due modi di usarle</h2>
+<p class="lead">L’apertura porta a Oggi. Si può saltare l’introduzione, usare subito l’agenda e configurare nome, aspetto, affinità, famiglio, aree personali e promemoria in un secondo momento.</p>
+<table class="">
+<colgroup><col style="width:17%"><col style="width:32%"><col style="width:51%"></colgroup>
+<tr>
+<th>Sezione</th>
+<th>Primo livello</th>
+<th>Percorsi e ritorno</th></tr>
+<tr>
+<td>Oggi</td>
+<td>Attività, prossimo evento, avvisi</td>
+<td>Creazione rapida, dettaglio, completa e annulla. Il ritratto apre il profilo. La campana raccoglie gli avvisi.</td></tr>
+<tr>
+<td>Agenda</td>
+<td>Giorno, settimana, mese, elenco</td>
+<td>Appuntamenti, impegni senza ora, rituali e blocchi di tempo. Dal dettaglio si torna alla stessa data.</td></tr>
+<tr>
+<td>Personaggio</td>
+<td>Statistiche, inventario, Nox</td>
+<td>Equipaggia, confronta e cura. Diario, traguardi, livello massimo storico e conseguenze nel registro.</td></tr>
+<tr>
+<td>Magia</td>
+<td>Grimorio e laboratorio</td>
+<td>Runa, forma, modificatore, anteprima e conferma. Una ricetta riporta al banco con il saldo aggiornato.</td></tr>
+<tr>
+<td>Regno</td>
+<td>Mappa di Aetherion</td>
+<td>Sala degli Indici, laboratorio, cortile. Rischi e preparazione precedono l’arena. All’uscita si torna alla mappa.</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Funzioni comuni</h3>
+<p>Il tasto + apre la creazione rapida. Menu con ricerca, filtri, impostazioni, notifiche, sospensione ed esportazione. Indietro conserva la bozza o chiede conferma per scartarla.</p></div></div>
+<div>
+<div class="unit">
+<h3>Modalità essenziale</h3>
+<p>Accesso diretto a Oggi e Agenda. Nasconde ritratto e pannelli RPG, conserva gli avvisi sui vincoli. Il percorso immersivo riutilizza le stesse attività e gli stessi saldi.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; UX · Master §§ 8–15, 60–64 · Mappa di destinazione</a><span>05</span></footer></section>
+<section id="p6" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>II   /   Mockup e wireframe</span></header>
+<main>
+<h2>Creare un’attività da Oggi</h2>
+<div class="plan">
+<div class="phone ">
+<div class="screen">
+<div class="row">
+<h3>Oggi</h3>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 6H20M4 12H20M4 18H20"/></svg></div>
+<div class="sub">Lunedì 11 gennaio</div>
+<div class="block">
+<div class="flex" style="gap:12px">
+<img alt="Profilo" src="concept/nox.png" style="object-fit:cover;object-position:50% 30%;width:61px;height:68px;border-radius:6px">
+<div style="flex:1"><b>Elia</b> <span class="sub"> · Livello 1</span>
+<div class="meter">
+<div style="width:0%;background:"></div></div>
+<div class="sub">0 / 100 XP &nbsp; · &nbsp; Nox 100 HP</div></div></div>
+<div class="sub" style="margin-top:9px">100 MP &nbsp; · &nbsp; 100 oro &nbsp; · &nbsp; 20 essenza<br>Corruzione 0% &nbsp; · &nbsp; Purezza</div></div>
+<div class="lab" style="margin-top:13px">Prossimo appuntamento</div>
+<div class="item task">
+<div>14:30 &nbsp; Riunione di gruppo<div class="sub">Aula studio · 45 min</div></div></div>
+<div class="lab" style="margin-top:13px">Attività &nbsp; / &nbsp; 0 di 2</div>
+<div class="item task">
+<div class="check"></div>
+<div>Leggere un capitolo<div class="sub">Entro le 18:00 · +40 XP</div></div></div>
+<div class="item task">
+<div class="check"></div>
+<div>Ritirare i libri<div class="sub">Entro le 19:00 · Facoltativa</div></div></div>
+<div style="height:16px"></div>
+<div class="action">＋  Nuova attività</div></div>
+<nav>
+<div class="sel">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 20V9L12 3L20 9V20H14V14H10V20Z"/></svg>Oggi</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6H21V21H3ZM3 10H21M7 3V7M17 3V7M7 14H11M14 14H17"/></svg>Agenda</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 21C4 12 20 12 20 21ZM8 7A4 4 0 1 1 16 7A4 4 0 1 1 8 7"/></svg>Profilo</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2L20 12L12 22L4 12ZM12 7V17M8 12H16"/></svg>Magia</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Regno</div></nav></div>
+<div class="phone wire">
+<div class="screen">
+<div class="row">
+<h3>Nuova attività</h3><b>Chiudi</b></div>
+<div class="lab" style="margin-top:13px">Titolo</div>
+<div class="item task">
+<div>Leggere un capitolo<div class="sub"></div></div></div>
+<div class="item task">
+<div>Oggi · 18:00<div class="sub">Promemoria alle 17:45</div></div></div>
+<div class="item task">
+<div>Studio &nbsp; / &nbsp; Sapienza<div class="sub">Grado III · Priorità bassa</div></div></div>
+<div class="item task">
+<div>Facoltativa<div class="sub">Nessuna penalità alla scadenza</div></div></div>
+<div class="item task">
+<div>Altre opzioni<div class="sub">Ripeti, checklist, note, allegati</div></div></div>
+<div class="block"><b>Ricompensa prevista</b>
+<div class="sub" style="margin-top:5px">40 XP · 12 oro · 4 essenza<br>4 punti crescita per Sapienza</div></div>
+<div class="action">Salva attività</div></div></div>
+<div style="margin-left:11px;flex:1">
+<div class="unit">
+<div class="k">01   /   Inserimento</div>
+<h3>La via breve</h3>
+<p>Il titolo basta per salvare una voce facoltativa. Il dettaglio espone gli altri campi senza richiedere un passaggio dal profilo. In modalità essenziale l’elenco sale al posto del ritratto.</p></div>
+<div class="unit">
+<div class="k">02   /   Consenso</div>
+<h3>Prima del vincolo</h3>
+<p>Attivare un vincolo richiede scadenza e anteprima della perdita. La ricorrenza esplicita quali date vengono modificate. Le missioni narrative restano facoltative.</p></div>
+<div class="unit">
+<div class="k">03   /   Conferma</div>
+<h3>Dopo il tocco</h3>
+<p>La riga risponde con «Completata · +40 XP» e offre Annulla. TalkBack legge l’esito una volta. Se il salvataggio fallisce, la voce resta aperta e la bozza si può recuperare.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; UX · Prima tavola a colori, seconda strutturale · Dati dimostrativi · Profilo indica Personaggio</a><span>06</span></footer></section>
+<section id="p7" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>II   /   Wireframe funzionali</span></header>
+<main>
+<h2>Una ricorrenza, un solo premio</h2>
+<div class="plan">
+<div class="phone wire">
+<div class="screen">
+<div class="row">
+<h3>Agenda</h3>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 6H20M4 12H20M4 18H20"/></svg></div>
+<div class="sub">Martedì 12 gennaio · Europa/Roma</div>
+<div class="block"><b>Giorno</b> &nbsp; Sett. &nbsp; Mese &nbsp; Elenco</div>
+<div class="row"><span>L &nbsp; M &nbsp; M &nbsp; G &nbsp; V &nbsp; S &nbsp; D</span><span>2 h 15 min</span></div>
+<div class="lab" style="margin-top:13px">Senza orario</div>
+<div class="item task">
+<div class="check"></div>
+<div>Leggere 20 pagine<div class="sub">Rituale · 8 di 20 pagine</div></div></div>
+<div class="lab" style="margin-top:13px">Pianificazione</div>
+<div class="item task">
+<div>09:00 &nbsp; Corso di disegno<div class="sub">Fino alle 10:30</div></div></div>
+<div class="item task">
+<div>10:45 &nbsp; Studio<div class="sub">Blocco di 45 min · Collegato</div></div></div>
+<div class="block">Promemoria approssimativo<div class="sub">Verifica i permessi di Android</div></div>
+<div class="action">＋  Pianifica</div></div>
+<nav>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 20V9L12 3L20 9V20H14V14H10V20Z"/></svg>Oggi</div>
+<div class="sel">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6H21V21H3ZM3 10H21M7 3V7M17 3V7M7 14H11M14 14H17"/></svg>Agenda</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 21C4 12 20 12 20 21ZM8 7A4 4 0 1 1 16 7A4 4 0 1 1 8 7"/></svg>Profilo</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2L20 12L12 22L4 12ZM12 7V17M8 12H16"/></svg>Magia</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Regno</div></nav></div>
+<div class="phone wire">
+<div class="screen">
+<div class="row">
+<h3>Lettura</h3><b>Chiudi</b></div>
+<div class="lab" style="margin-top:13px">Rituale &nbsp; / &nbsp; 12 gennaio</div>
+<div class="block">
+<div class="serif" style="font-size:25px">8 / 20 pagine</div>
+<div class="meter">
+<div style="width:40%;background:"></div></div>
+<div class="sub">Altre 12 pagine per oggi</div></div>
+<div class="item task">
+<div>Martedì e sabato<div class="sub">Serie attuale 3 · Totale 8</div></div></div>
+<div class="item task">
+<div>Promemoria · 17:45<div class="sub">Più tardi &nbsp; / &nbsp; Modifica</div></div></div>
+<div class="item task">
+<div>Registra altre 12 pagine<div class="sub">Nuovo totale previsto 20 / 20</div></div></div>
+<div class="item task">
+<div>Sospendi per un periodo<div class="sub">Conserva la serie durante la pausa</div></div></div>
+<div style="height:16px"></div>
+<div class="action">Registra</div>
+<div class="note">Modifica solo oggi &nbsp; / &nbsp; Intera serie</div></div></div>
+<div style="margin-left:11px;flex:1">
+<div class="unit">
+<div class="k">01   /   Rituale</div>
+<h3>8 + 12 pagine</h3>
+<p>Il secondo inserimento raggiunge l’obiettivo. Una terza registrazione aggiorna il totale. Un solo premio per il martedì, anche se la conferma arriva sia dalla notifica sia dalla schermata.</p></div>
+<div class="unit">
+<div class="k">02   /   Eccezioni</div>
+<h3>Più tardi o rinvio</h3>
+<p>«Più tardi» sposta l’avviso. «Riprogramma» modifica l’impegno. La data originaria identifica sempre la stessa occorrenza. I giorni interi seguono il calendario locale.</p></div>
+<div class="unit">
+<div class="k">03   /   Sospensione</div>
+<h3>Pausa per impedimento</h3>
+<p>Si sceglie un intervallo per attività, rituale, categoria o tutte le penali temporali. Il riepilogo distingue sospensioni e scadenze già maturate. Una pausa conserva la serie senza creare XP.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; UX · Master §§ 9–15 · Wireframe con dati di esempio</a><span>07</span></footer></section>
+<section id="p8" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>II   /   Wireframe funzionali</span></header>
+<main>
+<h2>Dal profilo al Cortile del Quadrante</h2>
+<div class="plan" style="justify-content:space-between">
+<div class="phone wire">
+<div class="screen">
+<div class="row">
+<h3>Personaggio</h3>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 6H20M4 12H20M4 18H20"/></svg></div>
+<div class="lab" style="margin-top:13px">Elia &nbsp; / &nbsp; Apprendista</div>
+<div class="block">Livello 1 &nbsp; · &nbsp; 40 / 100 XP<div class="meter">
+<div style="width:40%;background:"></div></div>
+<div class="sub">Massimo storico &nbsp; 1</div></div>
+<div class="item task">
+<div>Sapienza &nbsp; 10<div class="sub">4 / 20 punti crescita</div></div></div>
+<div class="item task">
+<div>Nox &nbsp; · &nbsp; Gufo astrale<div class="sub">100 HP · 8 XP · Esamina</div></div></div>
+<div class="item task">
+<div>Inventario<div class="sub">112 oro · 24 essenza</div></div></div>
+<div class="item task">
+<div>Statistiche e traguardi<div class="sub"></div></div></div>
+<div class="item task">
+<div>Diario e cronologia<div class="sub"></div></div></div>
+<div class="item task">
+<div>Impostazioni e avvisi<div class="sub"></div></div></div></div>
+<nav>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 20V9L12 3L20 9V20H14V14H10V20Z"/></svg>Oggi</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6H21V21H3ZM3 10H21M7 3V7M17 3V7M7 14H11M14 14H17"/></svg>Agenda</div>
+<div class="sel">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 21C4 12 20 12 20 21ZM8 7A4 4 0 1 1 16 7A4 4 0 1 1 8 7"/></svg>Profilo</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2L20 12L12 22L4 12ZM12 7V17M8 12H16"/></svg>Magia</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Regno</div></nav></div>
+<div class="phone wire">
+<div class="screen">
+<div class="row">
+<h3>Magia</h3>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 6H20M4 12H20M4 18H20"/></svg></div>
+<div class="lab" style="margin-top:13px">Forgia degli Incantesimi</div>
+<div class="item task">
+<div>Filo di brace<div class="sub">Nome modificabile</div></div></div>
+<div class="item task">
+<div>Elemento &nbsp; / &nbsp; Fuoco &nbsp; +4<div class="sub"></div></div></div>
+<div class="item task">
+<div>Forma &nbsp; / &nbsp; Dardo &nbsp; +8<div class="sub"></div></div></div>
+<div class="item task">
+<div>Modifica &nbsp; / &nbsp; Potenza &nbsp; +10<div class="sub"></div></div></div>
+<div class="block">Budget runico &nbsp; 22 / 28<div class="meter">
+<div style="width:78.57142857142857%;background:"></div></div>
+<div class="sub">Per lancio · 26 MP e 40 Risonanza</div></div>
+<div class="item task">
+<div>Saldo dopo la creazione<div class="sub">24 oro · 10 essenza</div></div></div>
+<div style="height:15px"></div>
+<div class="action">Crea · 88 oro e 14 essenza</div></div>
+<nav>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 20V9L12 3L20 9V20H14V14H10V20Z"/></svg>Oggi</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6H21V21H3ZM3 10H21M7 3V7M17 3V7M7 14H11M14 14H17"/></svg>Agenda</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 21C4 12 20 12 20 21ZM8 7A4 4 0 1 1 16 7A4 4 0 1 1 8 7"/></svg>Profilo</div>
+<div class="sel">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2L20 12L12 22L4 12ZM12 7V17M8 12H16"/></svg>Magia</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Regno</div></nav></div>
+<div class="phone wire">
+<div class="screen">
+<div class="row">
+<h3>Regno</h3>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 6H20M4 12H20M4 18H20"/></svg></div>
+<div class="lab" style="margin-top:13px">Aetherion &nbsp; / &nbsp; Mappa</div>
+<svg viewBox="0 0 230 170" width="100%" style="margin-top:12px;background:#edebe3" aria-label="Percorso a tre tappe" fill="none" stroke="#667385"><path d="M37 33Q26 83 126 80T58 139" stroke-dasharray="4 4" stroke-width="2"/><g fill="#fdfcf8" stroke-width="2"><circle cx="37" cy="33" r="13"/><circle cx="126" cy="80" r="13"/><circle cx="58" cy="139" r="13"/></g><g stroke="none" fill="#222c42" font-size="12" font-weight="bold"><text x="33" y="37">1</text><text x="58" y="37">Sala degli Indici</text><text x="122" y="84">2</text><text x="145" y="84">Laboratorio</text><text x="54" y="143">3</text><text x="80" y="143">Cortile del Quadrante</text></g></svg>
+<div class="row"><span>Elenco dei luoghi</span><span>− &nbsp;&nbsp; ＋</span></div>
+<div class="block"><b>Cortile del Quadrante</b>
+<div class="sub">Scontro disponibile · Rischio alto<br>Verifica equipaggiamento e Nox</div></div>
+<div class="action">Esamina i rischi</div></div>
+<nav>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 20V9L12 3L20 9V20H14V14H10V20Z"/></svg>Oggi</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6H21V21H3ZM3 10H21M7 3V7M17 3V7M7 14H11M14 14H17"/></svg>Agenda</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 21C4 12 20 12 20 21ZM8 7A4 4 0 1 1 16 7A4 4 0 1 1 8 7"/></svg>Profilo</div>
+<div class="">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2L20 12L12 22L4 12ZM12 7V17M8 12H16"/></svg>Magia</div>
+<div class="sel">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Regno</div></nav></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; UX · Il riepilogo dei rischi precede la conferma di ingresso · Elenco alternativo alla mappa</a><span>08</span></footer></section>
+<section id="p9" class="dark">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>III   /   Magia e alchimia</span></header>
+<main>
+<h2>Il banco delle rune</h2>
+<img class="photo" src="concept/laboratorio.png" alt="Alambicchi, fiori, mortaio e tre pietre runiche nello studio di Aetherion." style="height:285px;object-position:50% 62%">
+<div class="grid spaced" style="">
+<div>
+<div class="unit">
+<div class="k">Forgia degli Incantesimi</div>
+<h3>Filo di brace</h3>
+<p>Fuoco 4, Dardo 8 e Potenza 10 occupano 22 dei 28 punti disponibili. Creare la magia costa 88 oro e 14 essenza. Ogni lancio successivo richiede 26 MP e 40 Risonanza. Il banco conserva la bozza se mancano risorse.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Laboratorio</div>
+<h3>Una sola ampolla</h3>
+<p>Con i 24 oro rimasti, la scelta è tra una cura da 25 HP (rugiada, salvia e 10 oro) e 30 MP (rugiada, vetroluna e 16 oro). Dopo un lancio la seconda ripristina 26 MP effettivi. L’anteprima evidenzia i 4 eccedenti.</p></div></div></div>
+<div class="note">Proposta di catalogo iniziale · Due elementi, due forme e due modificatori permettono otto combinazioni. Il costo dei catalizzatori è compreso nell’essenza. La Forgia Arcana per gli equipaggiamenti verrà aggiunta separatamente.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; GDD · Master §§ 20–24, 40–42 · Concept statico originale</a><span>09</span></footer></section>
+<section id="p10" class="dark">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>III   /   Mockup di combattimento</span></header>
+<main>
+<h2>Il Cortile del Quadrante</h2>
+<div class="hud" role="img" aria-label="Arena a tre quarti. L’apprendista a sinistra e il Custode a destra, corsia di pericolo tratteggiato.">
+<svg viewBox="0 0 960 443" width="960" height="443" style="position:absolute;inset:0"><defs><pattern id="dash" width="12" height="12" patternTransform="rotate(32)" patternUnits="userSpaceOnUse"><path d="M0 0V12" stroke="#ffc792" stroke-width="4" opacity=".58"/></pattern></defs><path d="M690 217L279 242L285 315L695 290Z" fill="#b4563080"/><path d="M690 217L279 242L285 315L695 290Z" fill="url(#dash)" stroke="#ffd394" stroke-width="2.5"/><path d="M530 249L430 256M463 232L430 256L467 273" fill="none" stroke="#ffebc5" stroke-width="4"/><ellipse cx="288" cy="288" rx="43" ry="11" fill="none" stroke="#a7eaff" stroke-width="2.5"/></svg>
+<div class="tray" style="top:14px;left:18px;width:210px">
+<div class="row"><span>Elia &nbsp; · &nbsp; Liv. 1</span><span>84 / 100 HP</span></div>
+<div class="meter">
+<div style="width:84%;background:#ef9b91"></div></div>
+<div class="row"><span>Mana &nbsp; 100</span><span>Vigore &nbsp; 80</span></div>
+<div class="meter">
+<div style="width:100%;background:#84cbed"></div></div>
+<div class="row"><span>Nox &nbsp; 100 HP</span><span>Risonanza &nbsp; 42</span></div></div>
+<div class="tray" style="top:14px;left:325px;width:290px;text-align:center"><b>Custode d’Ossidiana</b> &nbsp; · &nbsp; I / III<div class="meter">
+<div style="width:82%;background:#ef9b91"></div></div>
+<div class="row"><span>Integrità</span><span>2 di 3</span></div>
+<div class="meter">
+<div style="width:66.67%;background:#c6abed"></div></div></div>
+<div class="tray" style="left:397px;top:305px">Affondo · Spostati di lato</div>
+<div class="tray" style="top:15px;right:18px">Pausa</div>
+<div style="position:absolute;bottom:22px;left:48px;width:116px;height:116px;border:2px solid #e7dbc28c;background:#10152299;border-radius:100%">
+<div style="background:#e7dbc273;border:2px solid #e7dbc2;width:47px;height:47px;border-radius:100%;margin:34px;"></div></div>
+<div class="key" style="left:838px;top:313px;width:97px;height:97px">
+<div>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 18L17 5L21 3L19 8L6 20M4 13L11 20"/></svg>Attacco</div></div>
+<div class="key" style="left:738px;top:350px;width:73px;height:73px">
+<div>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 5L12 3L21 5V12Q20 18 12 22Q4 18 3 12Z"/></svg>Parata</div></div>
+<div class="key" style="left:671px;top:289px;width:73px;height:73px">
+<div>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 6L10 12L4 18M13 6L19 12L13 18"/></svg>Schiva</div></div>
+<div class="key" style="left:778px;top:260px;width:76px;height:76px">
+<div>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M4 5L12 7L20 5V19L12 21L4 19ZM12 7V21"/></svg>Grimorio</div></div>
+<div class="key" style="left:867px;top:218px;width:61px;height:61px">
+<div>Mira</div></div></div>
+<div class="grid spaced small" style="">
+<div>
+<h4>Mano sinistra</h4>Il pollice controlla il movimento. L’anello marca la posizione a terra. La corsia tratteggiata anticipa l’affondo della lancetta.</div>
+<div>
+<h4>Mano destra</h4>Attacco, parata e schivata restano vicini. Mira aggancia il bersaglio. Il Grimorio apre la Sospensione Astrale.</div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Scena illustrata statica · HUD orizzontale proposto, rapporto 19,5∶9 · Valori illustrativi</a><span>10</span></footer></section>
+<section id="p11" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>III   /   Design dell’incontro</span></header>
+<main>
+<h2>Una pausa per leggere il pericolo</h2>
+<p class="lead">Un solo scontro a due ondate. La prima insegna come evitare un colpo. La seconda verifica se si riconosce la stessa azione quando il Custode cambia ritmo.</p>
+<table class="">
+<colgroup><col style="width:24%"><col style="width:35%"><col style="width:41%"></colgroup>
+<tr>
+<th>Minaccia</th>
+<th>Segnale e anticipo proposto</th>
+<th>Risposta accessibile</th></tr>
+<tr>
+<td>Raschiatore · 60 HP</td>
+<td>Una corsia si chiude prima della carica. Il primo avviso può fermare la scena.</td>
+<td>Passo laterale o parata. Durante il recupero si prova il colpo base. Nessun bottino intermedio.</td></tr>
+<tr>
+<td>Custode · 360–241 HP</td>
+<td>Lancetta in asse e freccia nella corsia. Affondo in 1,2 s.</td>
+<td>Spostarsi o parare. Il sigillo esposto è vulnerabile al fuoco.</td></tr>
+<tr>
+<td>Custode · 240–121 HP</td>
+<td>Anello con un varco a forma di porta. Spazzata in 1,8 s.</td>
+<td>Entrare nel varco o oltrepassare l’anello. Il ghiaccio diventa efficace.</td></tr>
+<tr>
+<td>Custode · 120–1 HP</td>
+<td>Tre tacche e disco sulla posizione fissata. Rituale in 2 s.</td>
+<td>Colpire la runa o uscire dal disco. L’interruzione riduce l’Integrità.</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Tre segmenti di Integrità</h3>
+<p>Una debolezza colpita, una parata perfetta o un’interruzione tolgono un segmento per azione. Anche l’attacco base sul sigillo esposto funziona. A zero si apre la Frattura per 4 s, con danno ×1,5. Poi il Custode resiste fino alla fine della prossima sequenza.</p></div></div>
+<div>
+<div class="unit">
+<h3>Sospensione Astrale</h3>
+<p>La pausa ferma anche danni, recuperi e proiettili. Si può scegliere un comando o annullare. Alla ripresa si ricontrollano costo e bersaglio. Disponibili passi direzionali, aggancio, comandi invertiti, descrizione del varco e nessun obbligo di audio o vibrazione.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; GDD · Master §§ 25–29 e 63 · CDD pp. 79–83</a><span>11</span></footer></section>
+<section id="p12" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>IV   /   Economia</span></header>
+<main>
+<h2>Quanto vale un capitolo?</h2>
+<p class="lead">Esempio in Arcimago. Missione ordinaria, priorità bassa, nessuna serie, corruzione a zero. La prima attività del giorno dà due gocce di rugiada, salvia stellata e un fiore di vetroluna.</p>
+<table class="num tight">
+<colgroup><col style="width:26%"><col style="width:6%"><col style="width:7%"><col style="width:10%"><col style="width:8%"><col style="width:43%"></colgroup>
+<tr>
+<th>Stato dopo ogni azione</th>
+<th>XP</th>
+<th>Oro</th>
+<th>Essenza</th>
+<th>Mana</th>
+<th>Variazione da spiegare</th></tr>
+<tr>
+<td>Ingresso</td>
+<td>0</td>
+<td>100</td>
+<td>20</td>
+<td>100</td>
+<td>Livello 1. Statistiche iniziali a 10.</td></tr>
+<tr>
+<td>Lettura completata</td>
+<td>40</td>
+<td>112</td>
+<td>24</td>
+<td>100</td>
+<td>Sapienza 4/20 verso 11. Nox +8 XP.</td></tr>
+<tr>
+<td>Filo di brace creato</td>
+<td>40</td>
+<td>24</td>
+<td>10</td>
+<td>100</td>
+<td>−88 oro, −14 essenza. Rimane nel Grimorio.</td></tr>
+<tr>
+<td>Pozione di mana creata</td>
+<td>40</td>
+<td>8</td>
+<td>10</td>
+<td>100</td>
+<td>−16 oro, −1 rugiada, −1 vetroluna.</td></tr>
+<tr>
+<td>Primo lancio</td>
+<td>40</td>
+<td>8</td>
+<td>10</td>
+<td>74</td>
+<td>−26 MP e −40 Risonanza.</td></tr>
+<tr>
+<td>Pozione usata</td>
+<td>40</td>
+<td>8</td>
+<td>10</td>
+<td>100</td>
+<td>+26 MP, fino al massimo.</td></tr>
+<tr>
+<td>Custode sconfitto</td>
+<td>52</td>
+<td>83</td>
+<td>25</td>
+<td>100</td>
+<td>+12 XP, +75 oro e +15 essenza.</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Perché il boss dà solo 12 XP</h3>
+<p>La quota ordinaria è il 30% delle XP reali nette positive negli ultimi sette giorni, meno le XP belliche già assegnate. Qui vale 40 × 0,30 = 12. Il premio narrativo è unico e in questo esempio non aggiunge XP.</p></div></div>
+<div>
+<div class="unit">
+<h3>Come si ottiene il primo lancio</h3>
+<p>Una parata perfetta e tre colpi a segno danno almeno 15 + 3 × 9 = 42 Risonanza. Si spende solo all’avvio valido. Il saldo finale ipotizza un solo lancio e nessun altro consumo di mana.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Parametri candidati · Master § 19 · Economy Bible §§ 3–10 · CDD §§ 3–5</a><span>12</span></footer></section>
+<section id="p13" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>IV   /   Verifica del modello</span></header>
+<main>
+<h2>Tre profili, novanta giorni</h2>
+<p class="lead">XP cumulative in Arcimago secondo la simulazione del dossier. Le piccole cadute della curva corrispondono alle sconfitte. I profili descrivono ipotesi di utilizzo.</p>
+<svg width="960" height="245" viewBox="0 0 960 245" role="img" aria-label="Esperienza al giorno 90. Costante a 19.092, Equilibrato a 9.116, In crisi a zero."><g font-family="Noto Sans" font-size="13" fill="#435064"><path d="M75 18H750" stroke="#d7d4cb"/><text x="60" y="22" text-anchor="end">20.000</text><path d="M75 64H750" stroke="#d7d4cb"/><text x="60" y="68" text-anchor="end">15.000</text><path d="M75 110H750" stroke="#d7d4cb"/><text x="60" y="114" text-anchor="end">10.000</text><path d="M75 156H750" stroke="#d7d4cb"/><text x="60" y="160" text-anchor="end">5.000</text><text x="60" y="206" text-anchor="end">0</text><text x="75.0" y="229" text-anchor="middle">0</text><text x="187.5" y="229" text-anchor="middle">15</text><text x="300.0" y="229" text-anchor="middle">30</text><text x="412.5" y="229" text-anchor="middle">45</text><text x="525.0" y="229" text-anchor="middle">60</text><text x="637.5" y="229" text-anchor="middle">75</text><text x="750.0" y="229" text-anchor="middle">90</text><text x="790" y="229">giorni</text><polyline points="75.0,202.00 82.5,199.65 90.0,197.31 97.5,194.96 105.0,192.62 112.5,190.27 120.0,187.92 127.5,186.07 135.0,183.82 142.5,181.47 150.0,179.13 157.5,176.78 165.0,174.44 172.5,172.09 180.0,170.71 187.5,168.47 195.0,166.12 202.5,163.77 210.0,161.43 217.5,159.08 225.0,156.74 232.5,155.82 240.0,153.57 247.5,151.23 255.0,148.88 262.5,146.53 270.0,144.19 277.5,141.84 285.0,141.36 292.5,139.12 300.0,136.77 307.5,134.43 315.0,132.08 322.5,129.73 330.0,127.39 337.5,127.34 345.0,125.10 352.5,122.75 360.0,120.41 367.5,118.06 375.0,115.71 382.5,113.37 390.0,113.74 397.5,111.50 405.0,109.15 412.5,106.81 420.0,104.46 427.5,102.12 435.0,99.77 442.5,100.56 450.0,98.32 457.5,95.97 465.0,93.62 472.5,91.28 480.0,88.93 487.5,86.59 495.0,87.77 502.5,85.53 510.0,83.18 517.5,80.84 525.0,78.49 532.5,76.14 540.0,73.80 547.5,75.36 555.0,73.12 562.5,70.77 570.0,68.43 577.5,66.08 585.0,63.73 592.5,61.39 600.0,63.33 607.5,61.08 615.0,58.74 622.5,56.39 630.0,54.05 637.5,51.70 645.0,49.35 652.5,51.65 660.0,49.41 667.5,47.06 675.0,44.72 682.5,42.37 690.0,40.02 697.5,37.68 705.0,40.33 712.5,38.08 720.0,35.74 727.5,33.39 735.0,31.05 742.5,28.70 750.0,26.35" fill="none" stroke="#22645d" stroke-width="3"/><circle cx="750" cy="26.3536" r="5" fill="#22645d"/><text x="770" y="30.3536" font-weight="bold" font-size="15" fill="#22645d">Costante · 19.092 XP</text><polyline points="75.0,202.00 82.5,200.50 90.0,199.00 97.5,197.50 105.0,196.18 112.5,194.75 120.0,193.31 127.5,192.15 135.0,190.74 142.5,189.31 150.0,187.87 157.5,186.87 165.0,185.46 172.5,184.03 180.0,183.17 187.5,181.78 195.0,180.37 202.5,178.94 210.0,178.23 217.5,176.84 225.0,175.43 232.5,174.84 240.0,173.47 247.5,172.08 255.0,170.67 262.5,170.22 270.0,168.85 277.5,167.46 285.0,167.13 292.5,165.78 300.0,164.41 307.5,163.02 315.0,162.82 322.5,161.46 330.0,160.09 337.5,160.00 345.0,158.67 352.5,157.32 360.0,155.94 367.5,155.97 375.0,154.64 382.5,153.29 390.0,153.41 397.5,152.10 405.0,150.77 412.5,149.41 420.0,149.65 427.5,148.34 435.0,147.00 442.5,147.33 450.0,146.04 457.5,144.72 465.0,143.39 472.5,143.83 480.0,142.53 487.5,141.22 495.0,141.74 502.5,140.46 510.0,139.16 517.5,137.85 525.0,138.47 532.5,137.20 540.0,135.90 547.5,136.60 555.0,135.34 562.5,134.06 570.0,132.76 577.5,133.56 585.0,132.30 592.5,131.02 600.0,131.89 607.5,130.64 615.0,129.38 622.5,128.11 630.0,129.06 637.5,127.82 645.0,126.56 652.5,127.58 660.0,126.36 667.5,125.12 675.0,123.86 682.5,124.95 690.0,123.73 697.5,122.48 705.0,123.64 712.5,122.33 720.0,120.99 727.5,119.64 735.0,120.78 742.5,119.47 750.0,118.13" fill="none" stroke="#865d22" stroke-width="3"/><circle cx="750" cy="118.1328" r="5" fill="#865d22"/><text x="770" y="122.1328" font-weight="bold" font-size="15" fill="#865d22">Equilibrato · 9.116 XP</text><polyline points="75.0,202.00 82.5,202.00 90.0,202.00 97.5,202.00 105.0,202.00 112.5,202.00 120.0,202.00 127.5,202.00 135.0,202.00 142.5,202.00 150.0,202.00 157.5,202.00 165.0,202.00 172.5,202.00 180.0,202.00 187.5,202.00 195.0,202.00 202.5,202.00 210.0,202.00 217.5,202.00 225.0,202.00 232.5,202.00 240.0,202.00 247.5,202.00 255.0,202.00 262.5,202.00 270.0,202.00 277.5,202.00 285.0,202.00 292.5,202.00 300.0,202.00 307.5,202.00 315.0,202.00 322.5,202.00 330.0,202.00 337.5,202.00 345.0,202.00 352.5,202.00 360.0,202.00 367.5,202.00 375.0,202.00 382.5,202.00 390.0,202.00 397.5,202.00 405.0,202.00 412.5,202.00 420.0,202.00 427.5,202.00 435.0,202.00 442.5,202.00 450.0,202.00 457.5,202.00 465.0,202.00 472.5,202.00 480.0,202.00 487.5,202.00 495.0,202.00 502.5,202.00 510.0,202.00 517.5,202.00 525.0,202.00 532.5,202.00 540.0,202.00 547.5,202.00 555.0,202.00 562.5,202.00 570.0,202.00 577.5,202.00 585.0,202.00 592.5,202.00 600.0,202.00 607.5,202.00 615.0,202.00 622.5,202.00 630.0,202.00 637.5,202.00 645.0,202.00 652.5,202.00 660.0,202.00 667.5,202.00 675.0,202.00 682.5,202.00 690.0,202.00 697.5,202.00 705.0,202.00 712.5,202.00 720.0,202.00 727.5,202.00 735.0,202.00 742.5,202.00 750.0,202.00" fill="none" stroke="#913d43" stroke-width="3"/><circle cx="750" cy="202.0" r="5" fill="#913d43"/><text x="770" y="206.0" font-weight="bold" font-size="15" fill="#913d43">In crisi · 0 XP</text></g></svg>
+<div class="grid small" style="">
+<div>
+<div class="unit">
+<h3>Riproduzione del dossier</h3>
+<p>Con 2 attività semplici, 2 ordinarie, 1 impegnativa e 1 ordinaria fallita ogni giorno, il profilo Equilibrato perde 25 scontri. Al giorno 90 ha 1.014 oro, 1.720 essenza, 20% di corruzione e 100 HP al famiglio.</p></div></div>
+<div>
+<div class="unit">
+<h3>Due risultati diversi</h3>
+<p>La scheda somma le attività prima di arrotondare e porta a 9.116 XP, livello 27. Arrotondare ogni missione con la stessa corruzione iniziale porta a 9.029 XP, livello 26. La soglia è 9.100 XP.</p></div></div></div>
+<div class="strip"><b>Proposta.</b> Tenere la scheda aggregata come riferimento. In gioco arrotondare ogni premio e accreditare la differenza tra i totali giornalieri a rendimento decrescente. Verificare anche la vendita di bottino, esclusa da questi calcoli.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Verifica matematica · Economy Bible § 30, pp. 71–72 · Serie completa 3 × 365 giorni nel CSV</a><span>13</span></footer></section>
+<section id="p14" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>IV   /   Conseguenze</span></header>
+<main>
+<h2>Il rischio si vede prima di partire</h2>
+<div class="grid " style="">
+<div>
+<div class="unit">
+<div class="k">Caso separato dalla lettura</div>
+<h3>Un impegno mancato</h3>
+<p>Un grado III vincolante in Arcimago, scaduta la grazia, costa 32 XP, 10 oro e 3 punti crescita. Aggiunge 5 punti di corruzione. A 20 si propone di introdurre Chronos I, che riduce del 25% l’XP temporale finché si completano tre missioni puntuali.</p></div>
+<div class="unit">
+<div class="k">Rischio condizionato alla sconfitta</div>
+<h3>Un oggetto vulnerabile</h3>
+<p>Sconfitta contro il Custode, con 0 corruzione e bacchetta integra. Si rischiano il 15% dell’oro, il 3% delle XP entro il tetto, +10 corruzione e −30 durabilità. La perdita definitiva della bacchetta ha probabilità 8%, ridotta al 2,4% con protezione. Un solo tiro registrato.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Simulazione con Empatia 20</div>
+<h3>Quando Nox è in pericolo</h3>
+<p>Nel profilo In crisi l’Eclissi avviene al giorno 6 e il famiglio muore al giorno 11. Mostrare il prossimo danno e come evitarlo già prima dei 25 HP critici. A zero si conserva un memoriale. Le cure ordinarie non annullano la morte.</p></div>
+<div class="unit">
+<div class="k">Ipotesi di recupero</div>
+<h3>Un percorso di ritorno</h3>
+<p>Le attività rimangono disponibili a saldo zero. Un incarico di recupero può dare una bacchetta di servizio invendibile. Nell’esempio Equilibrato, interrompere le spedizioni per 42 giorni dopo il giorno 90 permette di passare da 1.014 a 3.030 oro.</p></div></div></div>
+<div class="strip"><b>Seconda Alba.</b> L’oro copre una sola delle condizioni. Servono anche livello 20, 400 essenza, ingredienti rari, sette missioni di redenzione e la congiunzione di 72 ore. Il rituale completo è previsto dopo la prima prova.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; GDD · Master §§ 29–39 · Economy Bible §§ 17–27 · Formule e casi limite in economia.md</a><span>14</span></footer></section>
+<section id="p15" class="dark">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>V   /   Art Bible 2D</span></header>
+<main>
+<h2>Il linguaggio di Aetherion</h2>
+<p class="lead">La luce calda guida lo sguardo nell’Accademia. Nell’arena, l’avviso di pericolo ha più contrasto delle decorazioni. In agenda il fondo resta uniforme dietro al testo.</p>
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:25px">
+<div class="swatch" style="background:#101522;color:white"><span>Abissale<br>#101522</span></div>
+<div class="swatch" style="background:#222C42;color:white"><span>Arcano<br>#222C42</span></div>
+<div class="swatch" style="background:#C5A365;color:#101522"><span>Oro antico<br>#C5A365</span></div>
+<div class="swatch" style="background:#E7DBC2;color:#101522"><span>Pergamena<br>#E7DBC2</span></div>
+<div class="swatch" style="background:#7855A6;color:white"><span>Etereo<br>#7855A6</span></div>
+<div class="swatch" style="background:#397B70;color:white"><span>Alchemico<br>#397B70</span></div></div>
+<div class="grid " style="">
+<div>
+<div class="unit">
+<h3>Pietra, ottone, luce</h3>
+<p>Dare profondità con prospettiva a tre quarti, spigoli più netti in primo piano e silhouette fredde sullo sfondo. Il quadrante riappare sulla spilla, sul banco, nel cortile e nella testa del Custode. Limitare l’oro ai punti di orientamento.</p></div></div>
+<div>
+<div class="unit">
+<h3>Leggibilità verificata</h3>
+<p>Su blu abissale la pergamena raggiunge 13,28∶1 e l’oro 7,64∶1. Il viola e il verde originali scendono a 3,17∶1 e 3,68∶1. Per testo piccolo usare le varianti chiare qui sotto, sempre con una forma e una parola.</p></div></div></div>
+<div style="margin-top:23px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 25px">
+<div style="color:#EF9B91;border-top:1px solid #474f5e;padding:9px 0 4px;font-size:15px">
+<div class="row"><span>Vita · cuore</span><span>#EF9B91</span></div></div>
+<div style="color:#84CBED;border-top:1px solid #474f5e;padding:9px 0 4px;font-size:15px">
+<div class="row"><span>Mana · goccia</span><span>#84CBED</span></div></div>
+<div style="color:#C5A365;border-top:1px solid #474f5e;padding:9px 0 4px;font-size:15px">
+<div class="row"><span>XP · stella</span><span>#C5A365</span></div></div>
+<div style="color:#C6ABED;border-top:1px solid #474f5e;padding:9px 0 4px;font-size:15px">
+<div class="row"><span>Corruzione · frattura</span><span>#C6ABED</span></div></div>
+<div style="color:#8CDBCC;border-top:1px solid #474f5e;padding:9px 0 4px;font-size:15px">
+<div class="row"><span>Esito positivo · spunta</span><span>#8CDBCC</span></div></div>
+<div style="color:#B5BBC9;border-top:1px solid #474f5e;padding:9px 0 4px;font-size:15px">
+<div class="row"><span>Inattivo · tratto</span><span>#B5BBC9</span></div></div></div>
+<div class="note">Rarità in cifre romane e cornici graduate. Priorità alta con bandiera e testo. Maledizione con sigillo spezzato. Avviso con triangolo e rimedio. Rapporti calcolati sui colori pieni in sRGB, da verificare sulle superfici effettive.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Campione cromatico · Master §§ 53–58 · Colori funzionali proposti</a><span>15</span></footer></section>
+<section id="p16" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>V   /   Design system</span></header>
+<main>
+<h2>Dalla tavola al piccolo schermo</h2>
+<p class="lead">La posizione degli elementi nelle tavole è indicativa. Le misure operative usano dp per i controlli e sp per il testo, così le preferenze di Android restano efficaci.</p>
+<div class="grid " style="">
+<div>
+<div class="unit">
+<div class="k">Interfaccia nativa</div>
+<h3>Tipi e spazi</h3>
+<p>Noto Serif per titoli a 28 sp e racconto a 18 sp. Noto Sans per azioni e corpo a 16 sp, dettagli a 14 sp. Griglia da 4 dp, margini di 16, intervalli di 8 o 12. Icone da 24 dp su un’area attiva di almeno 48 × 48 dp.</p></div>
+<div class="unit">
+<div class="k">Componenti</div>
+<h3>Azioni e conferme</h3>
+<p>Scheda con raggio 12 dp e bordo 1 dp. Pulsante pieno per l’azione principale, contorno per l’alternativa. Pressione con cambio di fondo, focus con linea da 2 dp, comando inattivo con motivo. Conferma esplicita per spese e perdite.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Adattamento</div>
+<h3>Più spazio per il testo</h3>
+<p>Al 200% titoli e celle vanno a capo. Le tabelle diventano elenchi e la vista mensile offre la stessa data in elenco. L’ordine TalkBack segue titolo, stato, azione e conferma. Errori accanto al campo, con testo conservato.</p></div>
+<div class="unit">
+<div class="k">Orientamento candidato</div>
+<h3>Una scena leggibile</h3>
+<p>Nell’arena 19,5∶9 estendere il fondale ai lati del campo comune 16∶9. Tenere rischi e bersagli nell’area condivisa. Posizionare i comandi oltre i margini di sistema. Movimento ridotto elimina parallasse, tremori e lampi.</p></div></div></div>
+<div class="strip"><b>Prova pratica.</b> Completare un’attività e annullarla con TalkBack. Portare il testo al 200%, scegliere una pozione e affrontare il Custode con passi direzionali, pausa completa e suono disattivato. Annotare ogni informazione mancante.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Tipografia · Noto Serif e Noto Sans, SIL OFL 1.1 · Misure proposte per Android</a><span>16</span></footer></section>
+<section id="p17" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>V   /   Produzione</span></header>
+<main>
+<h2>Il primo catalogo illustrato</h2>
+<p class="lead">Quattro dipinti orientano la revisione artistica. La produzione dovrà separare fondali e attori, preparare le pose e collaudare la leggibilità dei segnali in movimento.</p>
+<table class="tight">
+<colgroup><col style="width:17%"><col style="width:41%"><col style="width:42%"></colgroup>
+<tr>
+<th>Ordine</th>
+<th>Materiale da produrre</th>
+<th>Vincolo per accettarlo</th></tr>
+<tr>
+<td>01 · Lettura</td>
+<td>1 ritratto con Nox da 768 px, 1 miniatura, 5 icone di sezione, 6 di stato e il tasto +.</td>
+<td>Riconoscibile anche da fermo. Testi separati e ingrandibili. Due varianti di capelli e mantello sulla stessa base.</td></tr>
+<tr>
+<td>02 · Spazi</td>
+<td>1 mappa, 1 Sala degli Indici, 1 laboratorio, 1 cortile. Fondali da 1280 × 720 fino a 1920 × 1080.</td>
+<td>Fondale, piano di gioco, primo piano. Ombra ai piedi, ordine per coordinata verticale. Nessun ostacolo invisibile.</td></tr>
+<tr>
+<td>03 · Attori</td>
+<td>1 apprendista, 1 gufo, 1 Raschiatore, 1 Custode. Fotogrammi da 128–256 px, boss fino a 512 px.</td>
+<td>Pivot ai piedi, scala relativa 1 / 0,35 / 0,7 / 1,7. Otto movimenti base del mago, sei del gufo. Cicli di 6–10 pose a 8–12 fps.</td></tr>
+<tr>
+<td>04 · Tattica</td>
+<td>3 segnali a terra, 1 Frattura, 6 rune, 2 pozioni e 3 ingredienti. Icone da 64–128 px.</td>
+<td>Forme leggibili in grigio. Comporre effetto, forma ed elemento. Ridurre prima i decori. Un solo effetto grande alla volta.</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Dalla bozza all’atlante</h3>
+<p>Bozzetto, sagoma in scala, approvazione, livelli separati, pose, PNG con trasparenza, atlante per scena con margine di 2 px. Per i fondali provare WebP e JPEG. Verificare su telefono bordi, filtri, trasparenze e riuso.</p></div></div>
+<div>
+<div class="unit">
+<h3>Memoria e origine</h3>
+<p>Un atlante RGBA 2048² occupa 16 MiB prima di copie e mipmap. Due ne occupano 32. Caricare solo la scena attiva. Registrare nel manifest dimensioni, pivot, fotogrammi, origine, uso, variante e licenza.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Priorità di produzione proposte · Master §§ 16, 36, 57–58, 85</a><span>17</span></footer></section>
+<section id="p18" class="dark">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>VI   /   Audio Bible 1.1</span></header>
+<main>
+<h2>Camera Arcana</h2>
+<p class="lead">Il pianoforte guida la scena e il flauto lo accompagna. In Oggi, Agenda, abitudini e concentrazione si può scegliere il silenzio o un ambiente privo di musica.</p>
+<table class="num tight">
+<colgroup><col style="width:31%"><col style="width:22%"><col style="width:17%"><col style="width:16%"><col style="width:14%"></colgroup>
+<tr>
+<th>Demo del dossier</th>
+<th>Giudizio disponibile</th>
+<th>LUFS integrati</th>
+<th>Dinamica LRA</th>
+<th>Picco reale</th></tr>
+<tr>
+<td>La Fiamma Interiore v1</td>
+<td>2/5 · archivio</td>
+<td>−20,1</td>
+<td>12,6 LU</td>
+<td>−5,7 dBTP</td></tr>
+<tr>
+<td>La Fiamma Interiore v2</td>
+<td>Da valutare</td>
+<td>−21,1</td>
+<td>5,1 LU</td>
+<td>−5,6 dBTP</td></tr>
+<tr>
+<td>La Biblioteca delle Ombre v1</td>
+<td>4/5 · riferimento</td>
+<td>−21,7</td>
+<td>6,4 LU</td>
+<td>−6,1 dBTP</td></tr>
+<tr>
+<td>Il Rituale dell’Oblio v1</td>
+<td>1/5 · archivio</td>
+<td>−22,4</td>
+<td>2,8 LU</td>
+<td>−7,0 dBTP</td></tr>
+<tr>
+<td>Il Rituale dell’Oblio v2</td>
+<td>Da valutare</td>
+<td>−22,5</td>
+<td>6,1 LU</td>
+<td>−6,7 dBTP</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Le tre direzioni del §59</h3>
+<p>Camera Arcana affida la linea al pianoforte con viola, violoncello e celesta. Echi di Aether propone un organico orchestrale più ampio. Alchimia del Silenzio usa armonici e suoni rarefatti. Le ultime due restano opzioni storiche.</p></div></div>
+<div>
+<div class="unit">
+<h3>Cosa ascoltare ancora</h3>
+<p>Il tema v2 deve risultare più luminoso. In battaglia la dinamica passa da 2,8 a 6,1 LU. Per valutare la ripetitività serve un ascolto prolungato. Verificare separatamente il dialogo piano e archi e il respiro fra gli attacchi.</p></div></div></div>
+<div class="note">Misura FFmpeg EBU R128 sulle cinque copie MP3 del PDF, stereo a 48 kHz, circa 48 s ciascuna. Le misure descrivono le copie di ascolto. Il giudizio artistico sulle versioni nuove resta aperto.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Dossier, pp. 6–8 e 84–95 · Analisi tecnica degli allegati</a><span>18</span></footer></section>
+<section id="p19" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>VI   /   Piano sonoro</span></header>
+<main>
+<h2>Dare precedenza al segnale tattico</h2>
+<p class="lead">La prima prova può essere silenziosa. Una volta approvati i brani, il collaudo dovrà verificare che una parata sia altrettanto leggibile con i volumi a zero.</p>
+<table class="tight">
+<colgroup><col style="width:19%"><col style="width:38%"><col style="width:43%"></colgroup>
+<tr>
+<th>Contesto</th>
+<th>Materiale proposto</th>
+<th>Transizione e verifica</th></tr>
+<tr>
+<td>Menu e Regno</td>
+<td>Fiamma per il prologo, Biblioteca per mappa e sala. Laboratorio con Biblioteca o silenzio.</td>
+<td>Dopo approvazione, 60–90 s per brano. Segnare in campioni attacco, inizio e fine del ciclo e coda. Ascoltare dieci ripetizioni.</td></tr>
+<tr>
+<td>Produttività</td>
+<td>Solo pioggia in biblioteca o silenzio. Camino della torre facoltativo. Niente fanfare per XP e completamenti.</td>
+<td>Annullare la musica prima di mostrare Oggi. Ambienza di 45–60 s priva di pulsazioni. I promemoria usano i canali Android.</td></tr>
+<tr>
+<td>Arena</td>
+<td>Rituale per entrambe le ondate. Precedenza a difesa, attacco annunciato e Frattura.</td>
+<td>4–8 effetti, due posti riservati ai segnali critici. Attenuare la musica in pausa in 150–250 ms. Icona e forma restano visibili.</td></tr>
+<tr>
+<td>Interruzioni</td>
+<td>Volumi separati per master, musica, ambiente, effetti e interfaccia.</td>
+<td>In background fermare i flussi. Perdita permanente del focus audio senza riavvio automatico. Controllare chiamate e cuffie.</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Un conto di massima</h3>
+<p>Tre brani da 90 s a 112 kbps, due ambienti da 60 s a 64 kbps e 15 effetti mono PCM da 0,8 s a 48 kHz e 16 bit richiedono 3,78 + 0,96 + 1,152 = 5,892 MB, prima dei contenitori.</p></div></div>
+<div>
+<div class="unit">
+<h3>Criteri di verifica</h3>
+<p>Obiettivo 5–10 MB, tetto provvisorio 20 MB. Precaricare solo gli effetti in uso. Provare 10 cambi scena e 20 minuti con e senza audio. Latenza su altoparlante, mediana sotto 80 ms e 95º percentile sotto 150 ms.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Audio Bible 1.1 §§ 5–16 · Piano di produzione subordinato all’approvazione</a><span>19</span></footer></section>
+<section id="p20" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>VII   /   Architettura</span></header>
+<main>
+<h2>Android nativo, arena separata</h2>
+<p class="lead">Consiglio Kotlin, Compose e Room per la Fase 1. Proverei libGDX per primo nella seconda fase, confrontandolo con SurfaceView usando gli stessi input, sprite e dispositivi.</p>
+<table class="">
+<colgroup><col style="width:23%"><col style="width:36%"><col style="width:41%"></colgroup>
+<tr>
+<th>Candidato</th>
+<th>Vantaggio per ARCANUM</th>
+<th>Costo e prova necessaria</th></tr>
+<tr>
+<td>Kotlin, Compose e libGDX</td>
+<td>Room, notifiche e accessibilità restano nativi. Atlas, sprite, viewport e input del gioco usano strumenti già disponibili.</td>
+<td>Gestire superficie OpenGL, dipendenze native, cadenza e perdita del contesto. Verificare che un cambio scena non crei due simulazioni.</td></tr>
+<tr>
+<td>Godot 4 Compatibility</td>
+<td>Editor di scene, animazioni 2D e flusso di lavoro visivo adatti alla produzione artistica.</td>
+<td>Provare plugin Android, comunicazione con Kotlin, semantica dei controlli, peso ed esportazione. Evitare due archivi indipendenti.</td></tr>
+<tr>
+<td>Canvas con SurfaceView</td>
+<td>Stessa logica Kotlin, accesso diretto alle API Android. Utile per confrontare una piccola scena.</td>
+<td>Costruire gestione degli atlanti, ordinamento, cache ed effetti. Preferirlo se supera gli stessi test con meno lavoro e dipendenze.</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Disponibilità controllata</h3>
+<p>Qui sono presenti il runtime OpenJDK 21 e Godot per Linux. Mancano un JDK completo, SDK Android, adb, Gradle e i modelli di esportazione Godot. Matrice candidata e fonti Maven sono in tecnica.md.</p></div></div>
+<div>
+<div class="unit">
+<h3>Una verifica da non saltare</h3>
+<p>Nel backend Android di libGDX 1.14.2 i metodi setForegroundFPS e setVSync hanno corpo vuoto. Provare la cadenza a disegno su richiesta e misurare la superficie reale a 60 e 120 Hz.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Decisione tecnica proposta · Master §§ 69–71 · Verifiche documentali in tecnica.md § 2</a><span>20</span></footer></section>
+<section id="p21" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>VII   /   Moduli e contratti</span></header>
+<main>
+<h2>Una sola fonte per ogni saldo</h2>
+<div class="flow">
+<div><b>Origine</b>Oggi, avviso o arena</div><span>→</span>
+<div><b>Comando</b>ID e revisione attesa</div><span>→</span>
+<div><b>Dominio Kotlin</b>Verifica delle regole</div><span>→</span>
+<div><b>Room</b>Esito e ricevuta</div></div>
+<div class="grid small" style="">
+<div>
+<div class="unit">
+<div class="k">Modulo 1</div>
+<h3>App Android</h3>
+<p>Compose e Navigation per le schermate. Il coordinatore riceve i comandi e apre la transazione. Una coda persistente completa gli effetti esterni, come riprogrammare un allarme. Flow restituisce lo stato confermato alle viste.</p></div>
+<div class="unit">
+<div class="k">Modulo 2</div>
+<h3>Dominio</h3>
+<p>Regole di ricorrenza, economia, tempo ed esiti dello scontro. Ingressi espliciti per orologio e casualità. Nessuna dipendenza dal disegno. La stessa sequenza deve dare lo stesso risultato.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Modulo 3</div>
+<h3>Arena a partire dalla Fase 2</h3>
+<p>Una Activity dedicata gestisce input, scena e risorse grafiche. Disegna lo stato della simulazione e propone comandi. L’app convalida i costi sul saldo più recente, incluso un eventuale accredito dalla notifica.</p></div>
+<div class="unit">
+<div class="k">Confine dei dati</div>
+<h3>Preferenze</h3>
+<p>DataStore conserva profilo visivo, volumi e movimento. Difficoltà, dati di agenda e risorse restano in Room. Non inserire testo personale nei registri tecnici. Le schermate di gioco ricevono solo le informazioni necessarie.</p></div></div></div>
+<div class="strip"><b>Esempio di concorrenza.</b> La notifica e Oggi chiedono entrambe di completare la lettura. La prima richiesta chiude l’occorrenza. La seconda trova la stessa ricevuta. Il risultato atteso rimane 40 XP e una sola fornitura.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Technical Design Document · Schema e contratti in tecnica.md §§ 3–5</a><span>21</span></footer></section>
+<section id="p22" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>VII   /   Dati e continuità</span></header>
+<main>
+<h2>Cosa deve sopravvivere a una chiusura</h2>
+<p class="lead">Nessun servizio permanente. Il lavoro matura nel tempo civile, mentre la simulazione si arresta in background. Le funzioni essenziali restano disponibili senza connessione.</p>
+<table class="tight">
+<colgroup><col style="width:24%"><col style="width:37%"><col style="width:39%"></colgroup>
+<tr>
+<th>Relazione</th>
+<th>Regola da mantenere</th>
+<th>Ripresa o errore</th></tr>
+<tr>
+<td>Profilo → serie → occorrenza → avvisi</td>
+<td>L’identità della data d’origine resta stabile nei rinvii. Ogni avviso ha una revisione.</td>
+<td>Ricalcolare dopo riavvio, variazione del fuso e ora legale. Una consegna tardiva conserva l’impegno.</td></tr>
+<tr>
+<td>Operazione → movimenti → saldo</td>
+<td>Un unico esito per causa e occorrenza. Regole, origine, istante e variazioni nella ricevuta.</td>
+<td>Annullare con movimento collegato. Se il premio è già stato speso, mostrare la compensazione futura proposta.</td></tr>
+<tr>
+<td>Incontro → stato → risultato</td>
+<td>Salvare fase, attori, proiettili, rischi, tempi, casualità e consumi a ogni evento critico.</td>
+<td>Riapertura in pausa. Nessun nuovo tiro. Fra salvataggi periodici si può perdere movimento recente.</td></tr>
+<tr>
+<td>Famiglio → ciclo vitale → memoria</td>
+<td>Una sola morte per ciclo. Un rituale valido apre il ciclo successivo sullo stesso ID.</td>
+<td>Conservare il memoriale. Riaprire l’app non modifica l’esito.</td></tr></table>
+<div class="grid spaced small" style="">
+<div>
+<div class="unit">
+<h3>Notifiche locali</h3>
+<p>Chiedere i permessi quando servono. AlarmManager per avvisi precisi consentiti. Altrimenti indicare l’approssimazione. WorkManager serve al lavoro differibile. Al rientro riconciliare in ordine cronologico.</p></div></div>
+<div>
+<div class="unit">
+<h3>Backup e privacy</h3>
+<p>Archivio locale versionato, esportazione tramite selettore Android, verifica e migrazione in area separata. Conservare la copia precedente fino al successo. Consentire il recupero dei soli dati personali e la cancellazione.</p></div></div></div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Funzioni offline · Master §§ 72–77 · Schema esteso e casi limite in tecnica.md §§ 4–7</a><span>22</span></footer></section>
+<section id="p23" class="dark">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>VIII   /   Prestazioni</span></header>
+<main>
+<h2>Il banco di prova è il Galaxy A54</h2>
+<p class="lead">Samsung SM-A546B di riferimento, Exynos 1380, Mali-G68 MP5 e schermo 1080 × 2340. Il gioco usa 60 passi logici al secondo, indipendenti dalle immagini disegnate. La Frattura dura 240 passi.</p>
+<div class="grid three" style="">
+<div>
+<div class="unit">
+<div class="k">Avvio utile</div>
+<div class="figure">≤ 3 s</div>
+<p class="small">Oggi da processo chiuso. Stesso limite per l’arena a cache pronta.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Cadenza</div>
+<div class="figure">30 FPS</div>
+<p class="small">Almeno il 95% degli intervalli entro circa 33,33 ms dopo il riscaldamento.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Memoria PSS</div>
+<div class="figure">250–400 MB</div>
+<p class="small">Fascia per il picco in arena. Verificare anche la memoria residua.</p></div></div></div>
+<div style="height:25px"></div>
+<table class="tight">
+<colgroup><col style="width:15%"><col style="width:24%"><col style="width:22%"><col style="width:39%"></colgroup>
+<tr>
+<th>Profilo</th>
+<th>Riferimento interno</th>
+<th>Effetti simultanei</th>
+<th>Condizione</th></tr>
+<tr>
+<td>Eco</td>
+<td>960 × 540 · 30 FPS</td>
+<td>30–60 particelle</td>
+<td>Decori statici. Stessi segnali di pericolo.</td></tr>
+<tr>
+<td>Standard</td>
+<td>1280 × 720 · 30 FPS</td>
+<td>80–150 particelle</td>
+<td>2–3 livelli leggeri. Un solo effetto grande.</td></tr>
+<tr>
+<td>Fluidità</td>
+<td>60 FPS · 16,67 ms</td>
+<td>Da misurare</td>
+<td>Solo dopo la prova prolungata di Standard.</td></tr></table>
+<div class="strip"><b>Fattibilità.</b> Una scena con tre comuni oppure un boss e circa 20 proiettili è un obiettivo plausibile. Eco riduce i pixel interni del 43,75% rispetto a Standard. Il risultato dipenderà anche da trasparenze, copie delle texture, temperatura e ritmo di presentazione. Misurare separatamente APK, AAB e dimensione installata del nucleo, con obiettivo 100–180 MB.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Obiettivi da misurare · Master §§ 78–79 · Nessun benchmark sul telefono eseguito</a><span>23</span></footer></section>
+<section id="p24" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>VIII   /   Collaudo</span></header>
+<main>
+<h2>Quali prove autorizzano il passo seguente</h2>
+<p class="lead">Prima si verifica la tenuta dell’agenda. Solo dopo si passa al ciclo completo di Aetherion. Una perdita di dati reali o un addebito duplicato blocca la distribuzione.</p>
+<table class="tight">
+<colgroup><col style="width:22%"><col style="width:40%"><col style="width:38%"></colgroup>
+<tr>
+<th>Prova pianificata</th>
+<th>Metodo</th>
+<th>Condizione di superamento</th></tr>
+<tr>
+<td>01 · Funzioni quotidiane</td>
+<td>Modalità aereo, 10 avvii a freddo, ricorrenze a cavallo dei cambi d’ora, Doze, permessi revocati, sospensione e posticipo.</td>
+<td>Una sola operazione per occorrenza. La modalità di consegna è visibile. Nessuna penalità per un compito facoltativo.</td></tr>
+<tr>
+<td>02 · Recupero</td>
+<td>Interrompere importazione, migrazione, creazione di una pozione e assegnazione del bottino. Provare spazio esaurito.</td>
+<td>Copia precedente leggibile. Nessun doppio costo, premio o lutto. L’agenda si recupera anche da sola.</td></tr>
+<tr>
+<td>03 · Accessibilità</td>
+<td>Solo TalkBack nelle azioni quotidiane. Testo al 200%, silenzio, movimento ridotto e passi direzionali in arena.</td>
+<td>Creazione, modifica e annullamento accessibili. Lo scontro guidato si conclude senza dover riconoscere un colore o un suono.</td></tr>
+<tr>
+<td>04 · Carico reale</td>
+<td>Build release, 20 minuti per profilo dopo riscaldamento. Almeno 10 cambi scena, rotazione, blocco e ripresa.</td>
+<td>Registrare tempi, 1% low, PSS, batteria e stato termico. Nessuna crescita persistente o seconda simulazione.</td></tr></table>
+<div class="strip"><b>Prima di confrontare i profili.</b> Annotare versione OS, build, RAM, spazio, luminosità, frequenza, temperatura ambiente, carica e alimentazione. Acquisire tracce Perfetto includendo la superficie del gioco. Se la cadenza peggiora, ridurre risoluzione e particelle, poi ripetere lo stesso percorso.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Piano QA · Master §§ 79–82 · Moduli di prova e criteri in tecnica.md §§ 8–9</a><span>24</span></footer></section>
+<section id="p25" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>IX   /   Roadmap</span></header>
+<main>
+<h2>Dall’agenda alla prima arena</h2>
+<p class="lead">Ogni fase ha un risultato osservabile. Si amplia il catalogo dopo aver dimostrato che le operazioni precedenti restano affidabili.</p>
+<table class="tight">
+<colgroup><col style="width:22%"><col style="width:40%"><col style="width:38%"></colgroup>
+<tr>
+<th>Fase</th>
+<th>Consegna prevista</th>
+<th>Criterio di passaggio</th></tr>
+<tr>
+<td>0 · Progettazione</td>
+<td>Requisiti, percorso, tavole, regole, architettura e prove.</td>
+<td>Autorizzazione alla Fase 1 e scelte necessarie per le regole.</td></tr>
+<tr>
+<td>1 · Produttività</td>
+<td>Attività, checklist, agenda, abitudini, avvisi, profilo, XP, statistiche, penali, backup, impostazioni.</td>
+<td>Dati e promemoria verificati offline, dopo riavvio e ripristino. Test sulle rettifiche.</td></tr>
+<tr>
+<td>2 · Aetherion</td>
+<td>Una regione parziale, laboratorio, due pozioni, gufo, maledizione e scontro. Audio approvato o silenzio.</td>
+<td>Intero percorso recuperabile. Esiti e accessibilità verificati. Misure A54 e approvazione prima di espandere.</td></tr>
+<tr>
+<td>3 · Sistemi RPG</td>
+<td>Magia, alchimia, equipaggiamento, Forgia Arcana, famigli, rituale, redenzione, primo mini-dungeon.</td>
+<td>Prove di interazione tra oggetti, risorse e salvataggi prima di moltiplicare i contenuti.</td></tr>
+<tr>
+<td>4 · Mondo</td>
+<td>Altre regioni in sequenza, Ordini, Torre, Serra, Mercato, eventi astronomici, reliquie, magia proibita e Giardino.</td>
+<td>Ogni regione deve avere un capitolo, incontri e un budget verificati. Riutilizzare i componenti dell’Accademia.</td></tr>
+<tr>
+<td>5 · Rifinitura</td>
+<td>Diario, analisi, widget, audio, animazioni, bilanciamento e accessibilità estesa.</td>
+<td>Nessuna regressione nel nucleo. Prove su dati storici e controlli adattivi.</td></tr>
+<tr>
+<td>6 · Distribuzione</td>
+<td>APK di prova, AAB, sorgenti, asset, firma, istruzioni e rapporto dei test.</td>
+<td>Verifica licenze, ripristino, chiavi di rilascio, compatibilità e limitazioni note.</td></tr></table></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Master §§ 83–92 · Le funzioni rinviate restano in programma</a><span>25</span></footer></section>
+<section id="p26" class="">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>IX   /   Capacità e rischi</span></header>
+<main>
+<h2>Una stima per il primo ciclo completo</h2>
+<p class="lead">Intervalli di pianificazione per un piccolo gruppo con esperienza Android e 2D. Le giornate comprendono il lavoro artistico. Rivedere la stima dopo il primo ripristino riuscito e la prima prova dell’arena.</p>
+<div class="grid three" style="">
+<div>
+<div class="unit">
+<div class="k">Fase 1 · giornate persona</div>
+<div class="figure">38–60</div>
+<p class="small">Fondamenta 8–12, funzioni quotidiane 14–22, avvisi 6–10, migrazioni e test 10–16.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Fase 2 · giornate persona</div>
+<div class="figure">65–106</div>
+<p class="small">Arena 20–32, sistemi 14–22, arte e animazione 17–30, prove e correzioni 14–22.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Totale parziale</div>
+<div class="figure">103–166</div>
+<p class="small">Circa 21–34 settimane di lavoro per una persona a tempo pieno, prima delle attese esterne.</p></div></div></div>
+<div style="height:25px"></div>
+<table class="tight">
+<colgroup><col style="width:23%"><col style="width:32%"><col style="width:45%"></colgroup>
+<tr>
+<th>Rischio</th>
+<th>Primo segnale</th>
+<th>Intervento</th></tr>
+<tr>
+<td>Dati e calendario</td>
+<td>Saldo doppio, avviso obsoleto o importazione parziale.</td>
+<td>Bloccare il rilascio. Riprodurre con la stessa occorrenza e verificare ricevute e migrazione.</td></tr>
+<tr>
+<td>Economia</td>
+<td>Troppa XP da compiti minuti, poco oro per recuperare Nox.</td>
+<td>Provare checklist a premio unico e indicare il risparmio necessario senza spedizioni.</td></tr>
+<tr>
+<td>Produzione visiva</td>
+<td>Ogni variante moltiplica le pose o rende opachi i segnali.</td>
+<td>Una sagoma componibile, prova in scala reale e controllo dei bordi prima di estendere il set.</td></tr>
+<tr>
+<td>Calore e memoria</td>
+<td>Peggioramento nel tempo o PSS crescente dopo l’uscita.</td>
+<td>Misurare i due renderer. Ridurre effetti e immagini residenti prima di aggiungere regioni.</td></tr></table></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Stima preliminare per attività · Escluse le fasi 3–6, la produzione musicale e le attese di approvazione</a><span>26</span></footer></section>
+<section id="p27" class="dark">
+<header><a class="mark" href="#p2">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M5 25L16 2L27 25M9 18H23M16 14L20 18L16 23L12 18Z M16 23V31"/></svg> ARCANUM</a><span>X   /   Registro delle decisioni</span></header>
+<main>
+<h2>Prima di aprire la Fase 1</h2>
+<p class="lead">La decisione immediata riguarda il nucleo di produttività e il suo regolamento provvisorio. La scelta finale del motore grafico e la produzione audio possono attendere le rispettive prove.</p>
+<div class="grid " style="">
+<div>
+<div class="unit">
+<div class="k">Decisione 01   /   Sviluppo</div>
+<h3>Autorizzare il nucleo Android</h3>
+<p>La proposta è iniziare con Kotlin, Compose, Room e un modulo di regole puro. La prima prova consiste nel creare una voce offline, riaprire l’app, completarla e annullare il premio.</p></div>
+<div class="unit">
+<div class="k">Decisione 02   /   Economia</div>
+<h3>Confermare le regole di prova</h3>
+<p>Usare gli importi della Bible come configurazione di prova. Arrotondare per attività e applicare le fasce al totale giornaliero. Verificare vincolo esplicito, grazia, periodi sospesi e compensazione delle risorse già spese.</p></div></div>
+<div>
+<div class="unit">
+<div class="k">Decisione 03   /   Prima della Fase 2</div>
+<h3>Riservare una prova al renderer</h3>
+<p>Per la Fase 2 propongo l’arena orizzontale, la pausa tattica completa e il confronto libGDX e SurfaceView. Prima di produrre le animazioni servono un giudizio sulle tavole, sulla scala e sul numero di varianti.</p></div>
+<div class="unit">
+<div class="k">Decisione 04   /   Prima dell’audio</div>
+<h3>Valutare le tracce separatamente</h3>
+<p>La Fiamma Interiore v2 è abbastanza luminosa? Il Rituale dell’Oblio v2 regge più ascolti? La Biblioteca delle Ombre v1 è vicina alla resa finale? Le risposte guideranno produzione e mix. L’agenda può partire in silenzio.</p></div></div></div>
+<div class="strip"><b>Riferimento GitHub.</b> Il clone di CodingCat92/ARCANUM- era privo di commit al momento della lettura. Il pacchetto contiene il quaderno modificabile, quattro specifiche di dettaglio, le tavole e i dati di verifica. Nessun APK o codice applicativo in questa fase.</div></main>
+<footer><a href="#p2">Fase 0 &nbsp; / &nbsp; Master Prompt 4.0 § 93 · Progettazione per revisione</a><span>27</span></footer></section></body></html>

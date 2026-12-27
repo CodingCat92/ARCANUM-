@@ -1,0 +1,5 @@
+ID;studio;percorso;larghezza_px;altezza_px;formato;byte;fotogrammi;pivot;origine;variante;stato;uso_app;diritti;sha256
+ART-001;Veduta dell’Accademia;concept/aetherion.png;1536;1024;PNG;2709571;1;N/A;Generazione immagini OpenAI per ARCANUM;v01;Studio statico;Nessuno;Verificare prima della distribuzione;7a54f1c79fada41a7063afcb762f68c14e724b23cfb35e1465fc4875348617db
+ART-002;Arena del Custode;concept/cortile.png;1672;941;PNG;2632200;1;N/A;Generazione immagini OpenAI per ARCANUM;v01;Studio statico;Nessuno;Verificare prima della distribuzione;27062ba448a1a86375e94db08735d9afb2a416b9015c8bea5284a7f747662d1b
+ART-003;Banco di magia e alchimia;concept/laboratorio.png;1672;941;PNG;2781026;1;N/A;Generazione immagini OpenAI per ARCANUM;v01;Studio statico;Nessuno;Verificare prima della distribuzione;a64174d5b451d4418ddb9f22c11eeea0c6de93cc7092bb424e7c4408a7460a5d
+ART-004;Ritratto di Elia e Nox;concept/nox.png;1024;1536;PNG;2883417;1;N/A;Generazione immagini OpenAI per ARCANUM;v01;Studio statico;Nessuno;Verificare prima della distribuzione;6c529bb09650ded4d085eb5c0898d6c5327f9a9f5b4f751d6482c3c16455524d

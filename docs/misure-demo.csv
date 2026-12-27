@@ -1,0 +1,6 @@
+id;allegato_originale;formato;frequenza_Hz;canali;durata_decodificata_s;I_LUFS;LRA_LU;picco_dBTP;giudizio_dossier;sha256
+DEMO-01-v1;ARCANUM_01_La_Fiamma_Interiore.mp3;MP3;48000;2;48,00;-20,1;12,6;-5,7;2/5;350437fb81fdcc297d5b2663d7c59f0e436d9d93bea7a8e4fdb4c01b29154775
+DEMO-01-v2;ARCANUM_01_La_Fiamma_Interiore_v2.mp3;MP3;48000;2;48,00;-21,1;5,1;-5,6;Da valutare;8b593dd4e7d1f68b0b5dc8e271ab2cb06bc4951d6b790bdcd5b21b3dbbadbed6
+DEMO-02-v1;ARCANUM_02_La_Biblioteca_delle_Ombre.mp3;MP3;48000;2;48,00;-21,7;6,4;-6,1;4/5;79b0f2a93c433122f0fbef324830dc4203567de076b7b11b0953abfaeda693cd
+DEMO-03-v1;ARCANUM_03_Il_Rituale_dell_Oblio.mp3;MP3;48000;2;48,00;-22,4;2,8;-7,0;1/5;f19bdb760b780618608b5de899a95a72edd27a21a1ae3dd8a240d15166ee9c7b
+DEMO-03-v2;ARCANUM_03_Il_Rituale_dell_Oblio_v2.mp3;MP3;48000;2;48,00;-22,5;6,1;-6,7;Da valutare;0a9bb5a3553b004930b4136fb771a61e7cf438e4b2dfc09abba6f7e61d719d27

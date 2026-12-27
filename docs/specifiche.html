@@ -1,0 +1,2698 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCANUM · Specifiche di progetto</title>
+<style>
+@font-face{font-family:Corpo;src:url('font/NotoSans-Regular.ttf')}
+@font-face{font-family:Corpo;font-weight:bold;src:url('font/NotoSans-Bold.ttf')}
+@font-face{font-family:Titoli;src:url('font/NotoSerif-Regular.ttf')}
+*{box-sizing:border-box}
+html{scroll-padding-top:18px}
+body{margin:0;color:#101522;background:#f8f6f0;font:17px/1.65 Corpo,sans-serif}
+article,nav,header,footer{max-width:1000px;margin:auto;padding:20px clamp(18px,5vw,52px)}
+header{padding-top:56px;padding-bottom:56px}
+header h1{font-size:clamp(35px,6vw,64px);letter-spacing:.07em;margin:4px 0}
+header a{color:#e7dbc2}
+address{background:#101522;color:#e7dbc2;font-style:normal}
+address b,nav b{letter-spacing:.1em;font-size:13px;text-transform:uppercase}
+a{color:#225b53;text-underline-offset:3px;overflow-wrap:anywhere}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:20px;padding-top:36px}
+nav a{display:block;text-decoration:none;padding:3px 0;font-size:15px}
+nav a:hover{text-decoration:underline}
+nav b a{font-size:17px;color:#765021}
+article{border-top:1px solid #b9b097;margin-top:35px}
+h1,h2,h3{font-family:Titoli,serif;font-weight:400;line-height:1.28;text-wrap:pretty}
+h2{font-size:1.65em;margin:2.1em 0 .45em}
+h3{font-size:1.25em;color:#795621;margin-top:1.7em}
+p,li{max-width:80ch}
+li{margin:7px 0}
+blockquote{border-left:2px solid #c5a365;margin:28px 0;padding-left:22px;font:1.17em/1.6 Titoli,serif}
+.scorri{overflow:auto;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.44}
+td,th{padding:10px 12px;border-bottom:1px solid #d6d4ca;vertical-align:top;min-width:9ch}
+th{text-align:left;color:#e7dbc2;background:#222c42}
+td:first-child{font-weight:bold;min-width:13ch}
+tr:nth-child(even){background:#efebe2}
+@media(max-width:720px){body{font-size:16px}table{width:max-content;max-width:none}td,th{max-width:min(65vw,330px)}section{min-width:0}ul,ol{padding-left:22px}}
+@media print{body{font-size:10pt}a{text-decoration:none}table{font-size:8pt}td,th{padding:5px 6px;min-width:0}h2,h3{break-after:avoid}tr{break-inside:avoid}article{break-before:page}.scorri{overflow:visible}}
+</style></head>
+<body id="inizio"><address><header><b>Fase 0 &nbsp; / &nbsp; Specifiche di progetto</b>
+<h1>ARCANUM</h1><p>Il percorso nell’Accademia, le regole del mondo e le prove da eseguire prima di ampliarlo. Sui telefoni le tabelle più larghe scorrono orizzontalmente.</p>
+<a href="progetto.html">Apri il quaderno illustrato</a></header></address><nav><div><b><a href="#gioco">Gioco e mondo</a></b><a href="#gioco-1-una-giornata-due-ritmi">1. Una giornata, due ritmi</a><a href="#gioco-2-la-pagina-mancante-dallagenda-al-cortile">2. La pagina mancante, dall'agenda al cortile</a><a href="#gioco-3-magia-e-alchimia">3. Magia e alchimia</a><a href="#gioco-4-cortile-del-quadrante">4. Cortile del Quadrante</a><a href="#gioco-5-perdere-e-ricominciare">5. Perdere e ricominciare</a><a href="#gioco-6-guida-al-mondo-e-scrittura-della-campagna">6. Guida al mondo e scrittura della campagna</a><a href="#gioco-7-prove-che-decidono-se-ampliare-il-gioco">7. Prove che decidono se ampliare il gioco</a></div>
+<div><b><a href="#economia">Economia e rischio</a></b><a href="#economia-1-tre-decisioni-che-cambiano-lesperienza">1. Tre decisioni che cambiano l’esperienza</a><a href="#economia-2-unazione-reale-una-sola-ricompensa">2. Un’azione reale, una sola ricompensa</a><a href="#economia-3-progressione-e-statistiche">3. Progressione e statistiche</a><a href="#economia-4-magia-e-alchimia">4. Magia e alchimia</a><a href="#economia-5-combattimento-in-tempo-reale">5. Combattimento in tempo reale</a><a href="#economia-6-corruzione-e-mortalità">6. Corruzione e mortalità</a><a href="#economia-7-verifiche-cronologiche-a-7-30-90-e-365-giorni">7. Verifiche cronologiche a 7, 30, 90 e 365 giorni</a><a href="#economia-8-condizioni-di-accettazione-per-lo-sviluppo-futuro">8. Condizioni di accettazione per lo sviluppo futuro</a></div>
+<div><b><a href="#tecnica">Progetto tecnico</a></b><a href="#tecnica-1-decisione-architetturale-proposta">1. Decisione architetturale proposta</a><a href="#tecnica-2-verifiche-svolte-e-dipendenze">2. Verifiche svolte e dipendenze</a><a href="#tecnica-3-moduli-e-autorità-dei-dati">3. Moduli e autorità dei dati</a><a href="#tecnica-4-schema-logico-e-vincoli">4. Schema logico e vincoli</a><a href="#tecnica-5-contratti-e-integrità-transazionale">5. Contratti e integrità transazionale</a><a href="#tecnica-6-tempo-civile-e-promemoria">6. Tempo civile e promemoria</a><a href="#tecnica-7-privacy-copie-locali-e-recupero">7. Privacy, copie locali e recupero</a><a href="#tecnica-8-prestazioni-e-collaudo-sul-dispositivo">8. Prestazioni e collaudo sul dispositivo</a><a href="#tecnica-9-criteri-di-accettazione-e-priorità-dei-rischi">9. Criteri di accettazione e priorità dei rischi</a></div>
+<div><b><a href="#produzione">Produzione e decisioni</a></b><a href="#produzione-1-decisioni-e-fonti">1. Decisioni e fonti</a><a href="#produzione-2-sequenza-di-lavoro-e-criteri-di-uscita">2. Sequenza di lavoro e criteri di uscita</a><a href="#produzione-3-asset-e-criteri-di-produzione-2d">3. Asset e criteri di produzione 2D</a><a href="#produzione-4-catalogo-audio-per-la-revisione">4. Catalogo audio per la revisione</a><a href="#produzione-5-registro-delle-modifiche-e-stato-delle-verifiche">5. Registro delle modifiche e stato delle verifiche</a></div></nav><article id="gioco"><a href="#inizio">↑ Indice</a><h1 id="gioco-arcanum--la-pagina-mancante">ARCANUM · La pagina mancante</h1>
+<p><strong>Game Design Document e guida al mondo</strong> · Fase 0 · Proposta per la prima esperienza ad Aetherion</p>
+<blockquote>
+<p>Dalla finestra della biblioteca si vede il quadrante del cortile. La lancetta più lunga avanza di una tacca. Su tutti i libri aperti scompare la stessa parola. Livia passa il dito sul frontespizio del registro degli apprendisti.</p>
+<p>«Qui c'era il mio nome. Posso vivere senza vederlo scritto. Il guaio è che il Custode ha già dimenticato chi deve lasciar passare.»</p>
+</blockquote>
+<p>L'apprendista riaccende una riga di quel registro con un'azione reale. Può chiudere il libro e tornare ai suoi impegni, oppure usare ciò che ha guadagnato per prepararsi ad attraversare il cortile. La prima avventura deve dimostrare entrambe le possibilità.</p>
+<h3 id="gioco-come-leggere-il-progetto">Come leggere il progetto</h3>
+<ul>
+<li><strong>Confermato nel dossier</strong>. Android, italiano, giocatore singolo offline, produttività con progressione, mondo illustrato in 2D, azione in tempo reale con decisione tattica, difficoltà iniziale Arcimago. Il protagonista sopravvive. Le perdite virtuali e la morte del famiglio hanno conseguenze persistenti. La storia può finire e l'agenda resta utilizzabile.</li>
+<li><strong>Riferimento provvisorio</strong>. Costi, probabilità, curve ed effetti numerici derivano dal Master 4.0, dall'Economy Bible 1.0 e dal Combat Design consolidato. Per i calcoli e le divergenze si veda <a href="#economia">l'analisi economica</a>. Per le garanzie di salvataggio e le verifiche Android si veda <a href="#tecnica">il progetto tecnico</a>.</li>
+<li><strong>Proposta da provare</strong>. Le scene, i dialoghi, le regole mancanti, i personaggi aggiuntivi, gli ingredienti e i valori specifici dell'incontro nelle sezioni seguenti servono a rendere la prova riproducibile. Nessuna scena o funzione descritta qui è già implementata.</li>
+</ul>
+<p>Riferimenti di lettura nel dossier consolidato del 27 dicembre 2026, pp. 5–8, 9–12 e 48–51. I numeri di pagina nelle sezioni seguenti si riferiscono allo stesso volume.</p>
+<h2 id="gioco-1-una-giornata-due-ritmi">1. Una giornata, due ritmi</h2>
+<p><strong>Obiettivo di prodotto</strong>. Chi ha pochi secondi deve poter organizzare la giornata con un titolo e un tocco di conferma. Chi si ferma per giocare deve riconoscere il risultato di una scelta reale nella prossima decisione tattica. La difficoltà misura il rischio scelto nel gioco. L'app evita giudizi sulla persona, richieste di prove e messaggi colpevolizzanti.</p>
+<h3 id="gioco-primo-ingresso">Primo ingresso</h3>
+<ol type="1">
+<li><strong>Apri Oggi</strong> è sempre disponibile. Chi salta il prologo ritrova il tutorial dal Regno. Le impostazioni possono essere completate in un secondo momento, senza account, connessione o permessi obbligatori.</li>
+<li><strong>Crea il profilo</strong>. Nome, varianti di capelli e mantello su una stessa silhouette, orientamento magico, aree della vita. La scelta iniziale suggerisce rune, senza bloccare altre scuole. Nox è il nome suggerito per il solo gufo astrale della prova. Si possono cambiare nome e dettaglio del piumaggio, oppure rinviare la scelta del compagno. Le specie aggiuntive richiedono animazioni e prove dedicate.</li>
+<li><strong>Scegli il rischio</strong>. Arcimago è preselezionato. Prima del primo impegno vincolante la scheda mostra perdita prevista, scadenza, grazia e protezioni. I cambi di difficoltà valgono per il futuro. L'assistenza ai comandi è indipendente da Adepto, Magister, Arcimago, Hardcore o da un futuro profilo personalizzato.</li>
+<li><strong>Crea una prima attività</strong>. Il solo titolo basta. La data e il vincolo sono scelte distinte. Si richiede il permesso per le notifiche nel momento in cui l'utente imposta un avviso. Se lo nega, l'agenda conserva la scadenza e indica la disponibilità effettiva degli avvisi.</li>
+<li><strong>Scopri il Regno</strong>. Dopo il primo completamento appare un invito discreto e rinviabile. Livia parla di una riga riapparsa, senza leggere titoli, note, allegati o contenuto del diario. La campagna non crea impegni reali a insaputa dell'utente.</li>
+</ol>
+<h3 id="gioco-cinque-destinazioni">Cinque destinazioni</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Destinazione</th>
+<th>Primo gesto utile</th>
+<th>Informazione che deve sopravvivere al ritorno</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oggi</td>
+<td>Aggiungere, spuntare, rinviare o annullare</td>
+<td>Prossimo evento, avvisi, avanzamento dell'attività, riepilogo della variazione e accesso allo storico</td>
+</tr>
+<tr class="even">
+<td>Agenda</td>
+<td>Cambiare giorno, prenotare un intervallo o spostare un'occorrenza</td>
+<td>Data, vista, fuso, attività senza orario, carico giornaliero e conflitti</td>
+</tr>
+<tr class="odd">
+<td>Personaggio</td>
+<td>Aprire statistiche, inventario o famiglio</td>
+<td>Valori correnti, massimo storico, condizioni, cause degli effetti e azioni di recupero</td>
+</tr>
+<tr class="even">
+<td>Magia</td>
+<td>Scegliere Forgia degli Incantesimi, ricettario o laboratorio</td>
+<td>Bozza, componenti posseduti, costo di creazione, costo d'uso e motivo di ogni indisponibilità</td>
+</tr>
+<tr class="odd">
+<td>Regno</td>
+<td>Selezionare una località o riprendere la spedizione</td>
+<td>Ultimo luogo sicuro, stato della storia, esplorazione, rischio e scontro eventualmente in pausa</td>
+</tr>
+</tbody>
+</table></div>
+<p>La creazione rapida resta raggiungibile dalle schermate operative. Il menu del profilo offre scorciatoie a inventario, famiglio, statistiche, diario, traguardi, impostazioni e notifiche. <strong>Oggi immersivo</strong> include ritratto, livello, XP, risorse, corruzione e salute del famiglio. <strong>Oggi essenziale</strong> mette in primo piano la lista e lascia i dettagli di gioco a richiesta. Entrambi usano gli stessi dati. Agenda e concentrazione offrono silenzio o ambienza non musicale facoltativa. Nessuna fanfara accompagna il completamento.</p>
+<h3 id="gioco-dove-finisce-un-impegno-reale">Dove finisce un impegno reale</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Caso</th>
+<th>Comportamento proposto</th>
+<th>Conseguenza</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Attività libera senza scadenza</td>
+<td>Da iniziare → In corso → Completata. Si può completare anche direttamente</td>
+<td>Un solo accredito. Nessuna penalità per l'attesa</td>
+</tr>
+<tr class="even">
+<td>Attività facoltativa scaduta</td>
+<td>Rimane visibile come in ritardo. Si può riprogrammare, completare o archiviare</td>
+<td>Nessun malus</td>
+</tr>
+<tr class="odd">
+<td>Vincolo esplicito</td>
+<td>Riepilogo prima della conferma. La grazia include l'ultimo istante indicato. A parità di orario prevale l'azione confermata</td>
+<td>Un solo insuccesso per occorrenza se il termine trascorre senza completamento, sospensione valida o proroga</td>
+</tr>
+<tr class="even">
+<td>Rinvio</td>
+<td>L'utente sceglie occorrenza, successive o intera serie e vede le eccezioni coinvolte</td>
+<td>Il rinvio valido conserva l'identità. Cambiare data non cancella una conseguenza già maturata</td>
+</tr>
+<tr class="odd">
+<td>Sospensione per impedimento</td>
+<td>Singola attività, abitudine, categoria o tutte le penalità temporali per un intervallo</td>
+<td>Nessun premio per lavoro non svolto. Le occorrenze coperte sono neutre per la serie. Restano le conseguenze belliche già registrate</td>
+</tr>
+<tr class="even">
+<td>Fallita → svolta in ritardo</td>
+<td>Lo storico distingue la scadenza mancata dall'effettiva esecuzione. Si può segnalare un errore temporale</td>
+<td>La semplice annotazione tardiva non paga di nuovo. Una correzione motivata ricalcola il saldo con una compensazione visibile</td>
+</tr>
+<tr class="odd">
+<td>Completamento errato</td>
+<td>«Annulla» riapre la stessa occorrenza e mostra quali movimenti devono essere compensati</td>
+<td>Si conserva la traccia dell'operazione originaria. Una spesa dipendente già avvenuta richiede la regola di compensazione del progetto economico</td>
+</tr>
+<tr class="even">
+<td>Archiviazione, eliminazione o copia</td>
+<td>Archivio consultabile, eliminazione esplicita con riepilogo, copia della struttura senza esiti</td>
+<td>Nessun duplicato di premi, serie, sospensioni o eccezioni già liquidate</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Grimorio delle missioni</strong>. La scheda estesa raccoglie descrizione, note, tag, categoria, priorità, grado, date, durate, avvisi multipli, frequenza, statistiche, grazia, anteprima dei saldi, allegati locali e storico. Una voce di checklist misura l'avanzamento. Se le sottoattività hanno un premio, va esplicitata la quota del totale per evitare il doppio conteggio al completamento del progetto. Ricerca, filtri, ordinamento e selezione multipla includono un riepilogo prima delle modifiche di serie.</p>
+<p><strong>Rituali e agenda</strong>. «Leggere 20 pagine il martedì e il sabato» può ricevere due registrazioni da 8 e 12 pagine nello stesso giorno. La prima mostra 8/20. La seconda chiude l'occorrenza e accredita una volta. Una terza registrazione aggiorna il totale. Il calendario distingue serie consecutive e cumulative, pause ed eccezioni. Per obiettivi settimanali, mensili o personalizzati conta la finestra scelta. L'agenda usa viste giorno, settimana, mese e cronologia, eventi di più giorni e blocchi di tempo. Collegare un appuntamento a un'attività evita di ricompensare due volte lo stesso lavoro.</p>
+<p><strong>Promemoria</strong>. «Più tardi» sposta l'avviso, «Riprogramma» modifica l'impegno. «Completata» dalla notifica segue le stesse verifiche della spunta in app. Canali, riepiloghi mattutini e serali, fasce di silenzio e avvisi narrativi sono configurabili. L'app segnala se Android consente solo una consegna approssimativa. Una notifica mancata non costituisce prova di mancato svolgimento.</p>
+<p><strong>Clessidra Arcana e diario</strong>. Le sessioni libere o a intervalli prevedono pause brevi e lunghe, ripristino e tempo effettivo. Il timer può essere collegato all'attività. Nella prova il premio si ottiene solo completando l'attività, senza generare XP a ogni riavvio del timer. Diario, ricerca, esportazione e protezione locale facoltativa restano distinti dai registri economici. Le analisi separano tempo e abitudini reali da livelli e risorse virtuali. Il mentore locale propone interventi motivati, per esempio suddividere un carico eccessivo, e non legge il diario per applicare penalità.</p>
+<p>Fonti · §§ 8–15, 48–52, 60–65, pp. 12–16, 33–35, 38–40. Per l'audio prevalgono le pp. 5–7 e il volume IV.</p>
+<h2 id="gioco-2-la-pagina-mancante-dallagenda-al-cortile">2. La pagina mancante, dall'agenda al cortile</h2>
+<p><strong>Premessa del mondo</strong>. L'Aether nasce dalla conoscenza, dalla volontà e dalle azioni degli abitanti. Oblivion ha spezzato il Cristallo Originario. L'Accademia di Aetherion accoglie il protagonista, capace di trasformare le azioni della vita reale in energia magica. La ricerca dei frammenti conduce al confronto con Oblivion e al rango di Arcimago.</p>
+<p><strong>Idea di regia</strong>. Il primo sintomo locale è un indice di biblioteca che perde un nome alla volta. Il Custode protegge ancora l'accesso al deposito del Cristallo. Ora che i nomi spariscono, respinge chiunque. Il giocatore deve spezzare il sigillo evocato dal Custode e restituire un nome al registro. L'obiettivo del combattimento spiega il funzionamento della Frattura.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Momento</th>
+<th>Interazione</th>
+<th>Cosa cambia nel salvataggio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · Sala degli Indici</td>
+<td>Livia mostra una riga vuota. Si può selezionare «Conosco già il percorso»</td>
+<td>Il prologo risulta visto o saltato. La mappa resta consultabile</td>
+</tr>
+<tr class="even">
+<td>2 · Oggi</td>
+<td>Completare un'azione personale a scelta, in questo esempio «Leggere un capitolo»</td>
+<td>Accredito, progressione della statistica e prima fornitura giornaliera. La condizione di storia riconosce anche un primo completamento già avvenuto</td>
+</tr>
+<tr class="odd">
+<td>3 · Laboratorio</td>
+<td>Dal banco runico si assembla, nomina e prepara una magia. Dal calderone si sceglie tra cura e mana</td>
+<td>Ogni creazione consuma una sola volta le risorse indicate. Le bozze sono gratuite</td>
+</tr>
+<tr class="even">
+<td>4 · Mappa di Aetherion</td>
+<td>Ingrandire e spostare la mappa oppure aprire l'elenco dei tre luoghi. Selezionare Cortile del Quadrante</td>
+<td>Compare la scheda del rischio. L'accesso richiede il primo completamento valido. Eventuali rinvii riportano al punto di partenza</td>
+</tr>
+<tr class="odd">
+<td>5 · Cortile</td>
+<td>Scegliere carico e partecipazione del gufo, leggere i rischi e confermare. Affrontare il Raschiatore, poi il Custode d'Ossidiana</td>
+<td>Un solo scontro a due ondate. L'intervallo consente di riprendere fiato senza ripristinare consumi o assegnare premi</td>
+</tr>
+<tr class="even">
+<td>6 · Esito</td>
+<td>Vittoria, ritirata volontaria o sconfitta</td>
+<td>Unico rendiconto. Gli insuccessi lasciano accessibili l'agenda e la preparazione. La vittoria rende leggibile la Pagina del Primo Nome</td>
+</tr>
+<tr class="odd">
+<td>7 · Sala degli Indici</td>
+<td>Scegliere come conservare la pagina oppure rimandare la decisione</td>
+<td>Una scelta persistente e una voce di archivio. Il nuovo testo si può rileggere. «Torna a Oggi» non genera un compito</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le tre destinazioni hanno un nome, uno stato testuale e un motivo per ogni blocco. Il Regno ricorda il percorso sulla mappa. La sala è un fondale narrativo, il laboratorio una scena operativa. Solo il cortile richiede movimento libero a tre quarti. L'obiettivo di prova è completare il tratto di gioco in una breve sessione, interrompibile in ogni passaggio.</p>
+<h3 id="gioco-il-primo-bilancio-dellapprendista">Il primo bilancio dell'apprendista</h3>
+<p>Profilo di livello 1, statistiche a 10, nessuna maledizione, nessuna XP nei sette giorni precedenti, difficoltà Arcimago. La lettura è di grado III, priorità <strong>Bassa</strong> (×1,00), senza serie, con corruzione zero. L'esempio assume due pozioni curative iniziali e nessuna spesa diversa da quelle indicate.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Operazione</th>
+<th style="text-align: right;">XP correnti</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">Essenza</th>
+<th style="text-align: right;">Mana</th>
+<th>Altra conseguenza</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingresso</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">100/100</td>
+<td>Nox ha 100 HP e 0 XP</td>
+</tr>
+<tr class="even">
+<td>Completamento</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">100/100</td>
+<td>Sapienza 10, avanzamento 4/20. Nox ottiene 8 XP aggiuntive. Una fornitura</td>
+</tr>
+<tr class="odd">
+<td>Creazione di Filo di brace</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100/100</td>
+<td>La magia ora compare nel Grimorio</td>
+</tr>
+<tr class="even">
+<td>Preparazione della pozione di mana</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100/100</td>
+<td>Una nuova ampolla. Restano una goccia e una foglia</td>
+</tr>
+<tr class="odd">
+<td>Primo lancio</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">74/100</td>
+<td>Consumo anche di 40 Risonanza</td>
+</tr>
+<tr class="even">
+<td>Uso della pozione di mana</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100/100</td>
+<td>Si recuperano 26 MP dei 30 possibili</td>
+</tr>
+<tr class="odd">
+<td>Vittoria senza altri lanci</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">100/100</td>
+<td>Pagina del Primo Nome, una sola volta</td>
+</tr>
+</tbody>
+</table></div>
+<p>La proposta assegna 2 MP per punto crescita base. A serbatoio pieno gli 8 MP della lettura non si accumulano. Ripetendo il caso con 74 MP iniziali si arriva a 82. I 4 punti crescita avanzano un contatore, senza portare Sapienza a 14. A parità di livello il boss offre nominalmente 100 XP, 75 oro e 15 essenza. Il margine bellico è 30% di 40, cioè 12 XP. Il comune funge da prima ondata, senza un secondo bottino. La pagina è un premio narrativo distinto e non assegna XP supplementari.</p>
+<p>Fonti · §§ 4–7, 17–19, 28, 85, pp. 10–12, 17–19, 25, 48, 54–59, 67, 82–83. Fornitura, conversione di mana, ricette ed esito unico a due ondate sono proposte di prova.</p>
+<h2 id="gioco-3-magia-e-alchimia">3. Magia e alchimia</h2>
+<p>La Forgia degli Incantesimi compone gli effetti. Il laboratorio prepara consumabili. La Forgia Arcana, dedicata a riparazioni ed equipaggiamenti, ha una funzione separata. Il primo allestimento riunisce banco runico e calderone sul medesimo fondale.</p>
+<h3 id="gioco-comporre-un-incantesimo">Comporre un incantesimo</h3>
+<p>Si selezionano elemento, forma, modificatore e catalizzatore. Nella prova il catalizzatore è l'essenza già inclusa nel prezzo di creazione. Il banco evidenzia rune mancanti, incompatibilità, potenza disponibile, saldi prima e dopo, costo per lancio e comportamento previsto. Confermando, la magia entra nel Grimorio con un nome scelto dall'utente. Il tutorial usa la stessa procedura. Si può rinominare senza ricreare l'incantesimo.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Esempio</th>
+<th>Combinazione</th>
+<th style="text-align: right;">Potenza Q su 28</th>
+<th style="text-align: right;">Oro / essenza</th>
+<th style="text-align: right;">MP / Risonanza</th>
+<th>Scelta tattica</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Filo di brace</td>
+<td>Fuoco 4 + Dardo 8 + Potenza 10</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">88 / 14</td>
+<td style="text-align: right;">26 / 40</td>
+<td>Tiro diretto per la prima fase</td>
+</tr>
+<tr class="even">
+<td>Sfera d'inverno</td>
+<td>Ghiaccio 5 + Sfera 12 + Efficienza 6</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">92 / 14</td>
+<td style="text-align: right;">22 / 41</td>
+<td>Proiettile più largo per la seconda fase</td>
+</tr>
+<tr class="odd">
+<td>Luna di vetro</td>
+<td>Ghiaccio 5 + Sfera 12 + Potenza 10</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">108 / 17</td>
+<td style="text-align: right;">30 / 46</td>
+<td>Supera l'oro iniziale. La lettura ne rende possibile la creazione</td>
+</tr>
+</tbody>
+</table></div>
+<p>I tre esempi sono <strong>alternative</strong>. Con le risorse di una sola lettura si può preparare una di queste formule. Il primo catalogo propone due elementi, due forme e due modificatori, quindi otto combinazioni da verificare. Per esempio, con Creatività 5 il budget scende a 24 e Luna di vetro resta visibile ma inutilizzabile. Nessun costo scatta aprendo l'anteprima. Una modifica strutturale richiede una nuova validazione. Rimborsi di scomposizione, potenziamenti, compatibilità ulteriori e nuovi catalizzatori attendono una regola economica dedicata.</p>
+<p>La <strong>Magia della Conoscenza</strong> rivela proprietà, la <strong>Volontà</strong> sostiene le difese, la <strong>Vita</strong> cura, l'<strong>Immaginazione</strong> trasforma le forme, l'<strong>Equilibrio</strong> purifica e il <strong>Coraggio</strong> favorisce interruzioni. Queste specializzazioni proposte orientano i futuri alberi di sblocco. La Magia Proibita attraversa le scuole. Prima di ogni uso ad alto rischio occorrerà indicare cosa si perde, probabilità e protezioni, inclusi i rischi per il compagno. Resta fuori dalla prova iniziale.</p>
+<h3 id="gioco-due-ricette-una-scelta-di-spesa">Due ricette, una scelta di spesa</h3>
+<p>La prima attività reale completata nel giorno assegna, come proposta, due gocce di rugiada, una foglia di salvia stellata e un fiore di vetroluna. La fornitura è una sola per profilo e giornata contabile. Questi ingredienti comuni hanno così una fonte garantita, indipendente dalle estrazioni casuali.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Ricetta</th>
+<th>Ingredienti e oro</th>
+<th>Effetto proposto</th>
+<th>Cosa mostra il comando</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pozione curativa minore</td>
+<td>1 goccia + 1 foglia + 10 oro</td>
+<td>+25 HP al mago o, previa selezione esplicita, al gufo vivo</td>
+<td>Bersaglio e salute dopo l'uso</td>
+</tr>
+<tr class="even">
+<td>Pozione di mana</td>
+<td>1 goccia + 1 fiore + 16 oro</td>
+<td>+30 MP fino al massimo</td>
+<td>Mana effettivo recuperato, per esempio +26 da 74/100</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dopo Filo di brace restano 24 oro. Le due ricette insieme ne richiedono 26. L'utente può investire in una sola ampolla o conservare il denaro. A salute o mana già al massimo l'uso è disabilitato con spiegazione. Le combinazioni prive di ricetta conservano gli ingredienti. All'accettazione si scalano quantità e oro e si aggiunge la pozione in un'unica operazione. Si può saltare l'animazione. Scoperte rischiose, fallimenti alchemici, Serra e produzione avanzata arrivano dopo questa prova.</p>
+<p>Fonti · §§ 20–24, 40–42, pp. 19–22, 30–31, 59–62, 81.</p>
+<h2 id="gioco-4-cortile-del-quadrante">4. Cortile del Quadrante</h2>
+<p>Si entra da sud. Al centro, il disegno di una meridiana divide il pavimento. Le arcate sul fondo e le colonne ai bordi suggeriscono profondità. Nessuna colonna copre il personaggio. Il giocatore deve poter percorrere l'intero anello esterno senza incontrare un ostacolo invisibile. L'ombra sotto i piedi indica la posizione utile ai colpi. La parte alta dell'alabarda e le ali del gufo non allargano arbitrariamente le zone colpibili.</p>
+<h3 id="gioco-regole-della-prova">Regole della prova</h3>
+<ul>
+<li><strong>Tempo</strong>. Si propone una simulazione di 60 aggiornamenti al secondo con disegno a 30 FPS. Le finestre sono espresse in tempo simulato. La Sospensione Astrale congela completamente il combattimento, compresi attacchi, proiettili, danni periodici, rigenerazione e recuperi. La variante al 5% richiederebbe una regola aggiuntiva per evitare vantaggi durante la selezione. Per la prova si preferisce lo stesso arresto completo per tutti.</li>
+<li><strong>Comandi</strong>. Movimento, attacco, parata, schivata, aggancio e Grimorio. Nell'assetto assistito si possono invertire i lati, agganciare il bersaglio, sostituire il trascinamento con passi direzionali, leggere l'attacco in pausa e scegliere una risposta prima della ripresa. L'alternativa testuale annuncia, per esempio, «Affondo verso sud. Spazio libero a est e a ovest». I tempi e le perdite economiche restano gli stessi.</li>
+<li><strong>Ordine</strong>. In pausa si seleziona una sola azione o si annulla. Alla ripresa si ricontrollano bersaglio, risorse, stato e disponibilità. Il costo diventa effettivo all'avvio dell'azione valida. Un lancio già partito che manca il bersaglio resta pagato. Uno rifiutato prima della partenza conserva le risorse. Se l'app viene coperta, al ritorno lo scontro resta fermo finché l'utente sceglie «Riprendi».</li>
+<li><strong>Vigore</strong>. Si parte con 100. Parata 10, schivata 20, eventuale scatto 15. Il recupero proposto è 12/s dopo un intervallo senza spese. La camminata e il colpo base rimangono disponibili a zero. La schivata sposta fuori dalla traiettoria. Nella prova non è necessario affidarsi a fotogrammi invisibili di invulnerabilità.</li>
+<li><strong>Risonanza</strong>. Da 0 a 100 nello scontro. Un colpo a segno dà 9, una parata efficace 8 o perfetta 15, una schivata riuscita 5, un'interruzione 12. Una singola azione genera il premio più alto applicabile una volta sola. La crescita attiva candidata di 2,5/s vale esclusivamente durante un pericolo effettivo. Una parata perfetta e tre colpi garantiscono almeno 42, sufficienti a lanciare Filo di brace. Una parata normale e quattro colpi ne danno 44.</li>
+<li><strong>Leggibilità</strong>. Ogni attacco attraversa preparazione, blocco della direzione, esecuzione e recupero. Il segnale delimita l'area prima dell'impatto. Una volta fissato il bersaglio, la traiettoria è stabile. Si può evitare ogni attacco a piedi se ci si muove dal primo segnale. Audio, colore e vibrazione sono rinforzi. Profilo Eco, silenzio e movimento ridotto conservano contorni, simboli e voce testuale del pericolo.</li>
+</ul>
+<h3 id="gioco-prima-ondata--raschiatore">Prima ondata · Raschiatore</h3>
+<p>Un piccolo costrutto da biblioteca raccoglieva le sbavature d'inchiostro. Ha cominciato a raccogliere anche le lettere. La lama piatta da raschietto, visibile di profilo, distingue la sua direzione di carica. Entra da nord e si arresta a distanza. Sul pavimento compare una corsia bordata, larga quanto il colpo. Quando i due bordi si uniscono, scatta lungo la traccia e si ferma prima del muro.</p>
+<p>Il primo segnale sospende facoltativamente la prova per spiegare parata e uscita laterale. Una difesa riuscita apre il suggerimento sul Vigore. Il recupero lungo del costrutto permette di provare l'attacco base. La sua sconfitta fa rotolare l'ultima lettera al centro del quadrante. Si chiude la prima ondata. HP, MP, consumi, Vigore e Risonanza passano alla seconda. Se il mago cade prima di questo punto, si applica il rischio da nemico comune.</p>
+<h3 id="gioco-seconda-ondata--custode-dossidiana">Seconda ondata · Custode d'Ossidiana</h3>
+<p>Il Custode indossa un'armatura d'ossidiana. Gli anelli della sfera armillare che gli fa da testa indicano quale sigillo sta evocando. L'alabarda funziona come una lancetta. Le sue incisioni ripetono i segni del pavimento. Il bestiario conserva attacchi già osservati e debolezze scoperte. Nella modalità guidata mostra la risposta suggerita fin dal primo incontro.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Fase e soglia indicativa</th>
+<th>Segnale leggibile</th>
+<th>Azione e risposta</th>
+<th>Punto debole proposto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I · Il guardiano, sopra due terzi degli HP</td>
+<td>Alabarda orizzontale, due bordi paralleli e freccia verso il bersaglio</td>
+<td>Affondo rettilineo. Passo laterale o parata frontale. Dopo il colpo la punta resta incastrata</td>
+<td>Fuoco ×1,50 sul sigillo esposto. Ghiaccio neutro</td>
+</tr>
+<tr class="even">
+<td>II · Il copista, fra uno e due terzi</td>
+<td>Un anello si allarga sul pavimento. Un settore aperto ha il simbolo di una porta</td>
+<td>Spazzata ad arco. Camminare verso l'apertura o uscire dall'anello. L'arma ricade per alcuni istanti</td>
+<td>Ghiaccio ×1,50. Fuoco neutro. Una parata precisa sull'affondo successivo incide il sigillo</td>
+</tr>
+<tr class="odd">
+<td>III · Il nome perduto, ultimo terzo</td>
+<td>Tre tacche convergono su una runa centrale. Un disco tratteggiato fissa l'ultima posizione dell'apprendista</td>
+<td>Interrompere il rituale colpendo la runa o uscire dal disco. Dopo ogni rituale ricompare l'affondo</td>
+<td>Entrambi gli elementi neutri. L'interruzione apre la via alla Frattura</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ogni cambio di fase annulla i pericoli precedenti, mostra il nuovo simbolo e concede una ripresa senza danno inevitabile. Il primo colpo successivo richiede una preparazione completa. Le soglie si attraversano una volta sola. Un colpo conclusivo risolve l'esito prima di avviare altre transizioni. Nessun bottino intermedio.</p>
+<p><strong>Ipotesi di messa a punto da sottoporre a prova</strong>. Raschiatore con 60 HP e resistenza magica 10, Custode con 360 HP e resistenza magica 25. I due terzi del Custode corrispondono a 240 HP, l'ultimo terzo a 120. Primo riferimento per gli annunci di affondo, spazzata e rituale rispettivamente 1,2 s, 1,8 s e 2 s. A 60 aggiornamenti/s sono 72, 108 e 120 passi. Le traiettorie e le distanze dovranno garantire una via di uscita anche dai bordi. Se l'area proposta la impedisce, si restringe l'area o si prolunga l'annuncio.</p>
+<p><strong>Frattura Runica</strong>. Proposta per la prima prova del boss con tre segmenti di Integrità. Un colpo su debolezza, una parata perfetta o un'interruzione ne rimuove uno, al massimo uno per azione. Per chi parte senza mana, anche il colpo base sul sigillo esposto dopo un attacco evitato rimuove un segmento una volta per apertura. A zero si interrompe l'azione del Custode e si apre per 4 s la vulnerabilità ×1,50. L'azione che apre la finestra non beneficia del bonus. Il Custode recupera poi i tre segmenti e resta immune a nuove interruzioni fino alla fine della sua prossima sequenza annunciata. Attraversare una soglia di fase durante la Frattura rinvia la transizione alla sua conclusione, salvo vittoria.</p>
+<p><strong>Un colpo verificabile</strong>. Per Filo di brace si propone danno base 28. Con potenza magica 20, resistenza magica 25 e senza critico, il danno neutro è (28 + 0,6 × 20) × 100/125 = 32. Diventa 48 sulla debolezza al fuoco e 72 se la Frattura è già attiva. Con critico, il prodotto 1,50 × 1,50 × 1,75 supera il tetto 3,50. Il danno si ferma a 112. Si applica una sola difesa per colpo. L'eventuale immunità elementale prevale sul danno minimo. Un bersaglio colpito con precisione visiva non subisce un secondo tiro casuale per decidere se è stato raggiunto.</p>
+<p>La versione successiva potrà introdurre stati temporanei, compatibilità, reazioni elementali, Convergenza con il famiglio e Apoteosi. Le loro durate e condizioni di accumulo restano aperte. Le maledizioni persistenti hanno un proprio orologio. Le risorse tattiche temporanee scompaiono all'esito della spedizione.</p>
+<h3 id="gioco-uscire-dallo-scontro">Uscire dallo scontro</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Esito</th>
+<th>Stato risultante</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Vittoria</td>
+<td>Si salvano il bottino ammesso, la prima vittoria, lo stato della pagina e le risorse rimaste. Ripetere lo scontro è una missione libera. Si può ottenere soltanto il premio ordinario ancora ammesso</td>
+</tr>
+<tr class="even">
+<td>Ritirata</td>
+<td>La conferma riepiloga consumi, ferite e rinuncia al bottino. Proposta senza penalità aggiuntiva. Nessun avanzamento della storia e nessun ripristino delle risorse spese</td>
+</tr>
+<tr class="odd">
+<td>Sconfitta</td>
+<td>Il protagonista torna alla Sala degli Indici. Si conserva lo storico, si applica una sola penalità per l'ondata raggiunta e si mostra il recupero disponibile. Il mago può ripartire dopo la convalescenza</td>
+</tr>
+<tr class="even">
+<td>Interruzione di sistema</td>
+<td>Il gioco attende la ripresa. Chiudere l'app non equivale a ritirarsi. Il salvataggio conserva fase, azioni già impegnate, posizioni, pericoli, tempi residui e consumi. Nessun nuovo tiro di perdita al riavvio</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fonti · §§ 25–29, 62–63, pp. 23–26, 39, 79–83. Geometria dell'incontro, tempi, statistiche dei nemici e gestione delle transizioni sono proposte da verificare. Rimangono da fissare danni fisici, velocità, parata perfetta, recuperi ed eventuali invulnerabilità. Per ogni attacco, la prova assistita senza audio deve poter raggiungere la zona sicura prima dell'impatto.</p>
+<h2 id="gioco-5-perdere-e-ricominciare">5. Perdere e ricominciare</h2>
+<h3 id="gioco-prima-del-rischio">Prima del rischio</h3>
+<p>Prima della partenza si vedono le due fasce di rischio, gli oggetti vulnerabili, condizioni del gufo descritte in parole semplici e l'eventuale protezione. <strong>Arcimago contro un boss</strong> comporta, in caso di sconfitta, −15% oro, −3% XP con limite al costo del prossimo livello, +10 corruzione e −30 durabilità. La prima ondata usa −5% oro, −1% XP, +3 corruzione e −10 durabilità. Se il Custode sconfigge il mago si applica soltanto la riga del boss.</p>
+<p>«In caso di sconfitta, la bacchetta integra rischia di andare perduta nell'8% dei casi. Con la protezione il rischio scende al 2,4%.» Il caso usa corruzione zero e durabilità 100 prima del colpo. Il sorteggio riguarda al massimo un oggetto vulnerabile. Un oggetto integro prima dello scontro che sopravvive alla perdita di 30 durabilità rimane a 70. Se il suo valore è 120 oro, ripararlo costa 15 oro. A durabilità zero è inutilizzabile ma riparabile. Un oggetto distrutto esce dalla dotazione e rimane nello storico.</p>
+<h3 id="gioco-dal-primo-malus-alla-redenzione">Dal primo malus alla redenzione</h3>
+<p><strong>Caso separato dalla lettura</strong>. Un impegno di grado III dichiarato vincolante scade senza esito. Alla fine della grazia, in Arcimago e senza protezioni, il modello sottrae 32 XP, 10 oro e 3 punti crescita dalla statistica associata, aggiungendo 5 punti di corruzione. Da 15 si passa a 20. Si propone di usare questo ingresso in Contaminazione per mostrare la prima maledizione, <strong>Chronos I</strong>. La scheda ne mostra causa, azioni interessate, −25% XP temporale e un percorso di rimozione con tre missioni puntuali distinte. La lettura libera senza orario non rientra tra le missioni temporali.</p>
+<p>Per la prova Chronos scatta una volta per episodio. Scendere sotto 20 e risalire mentre è ancora attiva non crea una copia. Dopo tre completamenti puntuali la scheda si chiude anche se la corruzione non è ancora a zero. L'evoluzione dei gradi e l'interazione con le altre undici maledizioni richiedono un test separato.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Corruzione</th>
+<th>Stadio</th>
+<th>Conseguenza progettuale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Da 0 a meno di 20</td>
+<td>Purezza Arcana</td>
+<td>Nessuna nuova maledizione ambientale automatica</td>
+</tr>
+<tr class="even">
+<td>Da 20 a meno di 40</td>
+<td>Contaminazione</td>
+<td>Prima maledizione. Si leggono i costi e il percorso di uscita</td>
+</tr>
+<tr class="odd">
+<td>Da 40 a meno di 60</td>
+<td>Oscuramento</td>
+<td>Inizia il danno periodico al gufo secondo la tabella specifica. Da bilanciare il decadimento di oro e mana</td>
+</tr>
+<tr class="even">
+<td>Da 60 a meno di 80</td>
+<td>Corruzione Profonda</td>
+<td>Perdite di statistiche e aggravamento del rischio per il compagno</td>
+</tr>
+<tr class="odd">
+<td>Da 80 a meno di 100</td>
+<td>Decadenza</td>
+<td>Deterioramento degli oggetti e blocchi magici da circoscrivere</td>
+</tr>
+<tr class="even">
+<td>100</td>
+<td>Eclissi Arcana</td>
+<td>Un evento per episodio, maledizione maggiore e Via della Redenzione. Il meccanismo si riarma solo tornando sotto 60</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il danno al gufo parte da 40 secondo le pp. 29 e 67. Il riepilogo generale di p. 64 cita il rischio a 60, soglia alla quale il danno sale da 2 a 5 HP base al giorno. La prima entrata in Eclissi sottrae il 10% dell'oro, il 5% dell'XP entro il limite previsto, 2 punti da due statistiche, 20 durabilità e 15 HP al famiglio. Occorre stabilire prima della prova quali statistiche colpire e quali protezioni applicare. Le quattro ambientazioni di prosperità, contaminazione, decadenza ed eclissi usano variazioni dello stesso fondale. Le scadenze conservano leggibilità costante.</p>
+<p><strong>Via di uscita proposta</strong>. Con zero oro, zero mana, attrezzatura persa e compagno assente restano possibili le attività reali. Lo sportello dell'Accademia propone un incarico di recupero facoltativo collegato a un'azione scelta dalla persona. Al primo completamento valido dà accesso a una bacchetta di servizio priva di valore di scambio se manca ogni strumento utilizzabile. Un riposo in Accademia ripristina una soglia minima di salute prima di ripartire. Il percorso deve consentire un colpo base e l'uscita dall'arena senza consumi obbligatori. Ricostruire il materiale, sciogliere maledizioni e ridurre la corruzione rimangono obiettivi distinti. La ripetizione del recupero non concede premi narrativi o materiali rivendibili.</p>
+<h3 id="gioco-nox-gufo-astrale">Nox, gufo astrale</h3>
+<p>Nome, ritratto, variante, identità, livello, esperienza, salute, energia, affinità, corruzione, resistenza, abilità e cronaca seguono il compagno tra le scene. Valori candidati iniziali di 100 HP, 100 energia, 20 affinità, resistenza magica 10, livello 1 e corruzione zero. Ogni livello aggiunge 5 HP massimi. La quota aggiuntiva del 20% delle XP reali non sottrae nulla al mago. Il contributo della partecipazione agli scontri va bilanciato a parte.</p>
+<ul>
+<li><strong>In viaggio</strong>. Nox accompagna il mago o resta al riparo. Si propone una segnalazione della runa esposta con le ali e un comando di protezione indiretto. L'indicatore sul pavimento resta autonomo anche senza Nox. Un intervento che lo espone al danno mostra il rischio prima della conferma. Nessun controllo diretto del volo.</li>
+<li><strong>Ferito</strong>. La scheda mostra HP, cause, prossimo deterioramento e cure possibili. A 25 HP o meno compare un avviso discreto. Con corruzione 75 ed Empatia 20, la perdita giornaliera candidata è 5 × 0,90 = 4,5 HP. Da 100, sette giorni senza cure portano a 68,5. Si mantengono le frazioni tra gli aggiornamenti.</li>
+<li><strong>In pericolo</strong>. Per verificare la mortalità usare un profilo di prova con 4,5 HP, corruzione 75, Empatia 20 e nessuna protezione aggiuntiva. Al prossimo deterioramento si arriva a zero. In una seconda prova una pozione da 25 HP somministrata prima del danno lascia il gufo a 25 HP. Riaprire l'app non applica una seconda perdita per lo stesso intervallo. La sospensione temporale fa vedere esattamente quali effetti copre.</li>
+<li><strong>Morto</strong>. Si spegne la costellazione delle ali. Un memoriale conserva nome, data, livello, imprese e ricordi. Il gufo non interviene più, neppure dopo riavvio o cura ordinaria. La storia prevede una via praticabile in solitaria. La prima prova può limitarsi alla scheda commemorativa. Il Giardino delle Anime illustrato arriva con l'espansione del mondo.</li>
+<li><strong>Seconda Alba</strong>. Il rituale successivo richiede livello 20, 3.000 oro, 400 essenza, una Lacrima della Fenice, un Cristallo dell'Anima, tre Fiori dell'Eternità, sette missioni di redenzione e una congiunzione fantastica di 72 ore. Si propone una fonte garantita per ciascun ingrediente tramite imprese selezionabili e ripetibili per il rituale, senza dipendere da un'estrazione. Il medesimo compagno ritorna con −20% XP, −10% affinità, metà degli HP massimi ricalcolati e un quarto dell'energia. Ogni ritorno successivo aggiunge 1.500 oro e 200 essenza al costo precedente. Le abilità rispettano i nuovi prerequisiti.</li>
+</ul>
+<p>Fonti · §§ 29–41, 47, 68, pp. 25–31, 33, 41, 62–69, 75–76, 82. Scelta di Chronos, protezione del gufo e percorso di emergenza sono ipotesi per la prova.</p>
+<h2 id="gioco-6-guida-al-mondo-e-scrittura-della-campagna">6. Guida al mondo e scrittura della campagna</h2>
+<h3 id="gioco-il-nome-di-chi-non-è-ancora-arrivato">Il nome di chi non è ancora arrivato</h3>
+<p>Livia ha rilegato a mano il registro degli apprendisti. Riconosce ciascuna cucitura, persino quella di un volume che sostiene di non avere mai aperto. Quando la sfera del Custode si ferma, nell'ultimo anello rimane una striscia di carta. Il primo nome salvato appartiene a un'allieva che deve ancora varcare il portone.</p>
+<blockquote>
+<p><strong>Livia</strong> · «Lo spazio sotto il suo nome è bianco. Nessun voto, nessuna data, neanche una macchia.»</p>
+<p><strong>Apprendista</strong> · «Come fai a sapere che verrà?»</p>
+<p><strong>Livia</strong> · «Non lo so. È per questo che le avevo lasciato il posto.»</p>
+</blockquote>
+<p>La <strong>Pagina del Primo Nome</strong> è la prima traccia del Cristallo Originario. Il frammento di Aetherion resta da conquistare nel capitolo esteso. Il Custode rimane in piedi e abbassa l'alabarda. La porta si apre senza una scena di morte. La pagina è un oggetto narrativo unico, escluso dalle perdite di equipaggiamento e dalla vendita.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Scelta in Sala</th>
+<th>Conseguenza immediata</th>
+<th>Memoria per il capitolo successivo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>«Rimetti la pagina nel registro»</td>
+<td>Nell'indice compare la prima iniziale. Livia ricuce il dorso</td>
+<td>Si ritroverà la stessa iniziale nel libro dei prestiti a Sylvaris</td>
+</tr>
+<tr class="even">
+<td>«Lascia la pagina al Custode»</td>
+<td>Un anello della sfera torna a muoversi. Il Custode conserva l'originale e l'archivio ne registra la copia</td>
+<td>Il sigillo del Custode permetterà di riconoscere quella stessa iniziale su una pietra di confine</td>
+</tr>
+<tr class="odd">
+<td>«Ne riparliamo»</td>
+<td>L'archivio custodisce la pagina senza assegnarla</td>
+<td>La decisione resta disponibile. Il bottino non viene liquidato di nuovo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Entrambe le strade definitive conducono alla stessa pista e richiedono un'unica risorsa grafica con una variante. Cambiano testimone, testo del diario di viaggio e segno sulla mappa. Nessuna opzione conferisce un vantaggio economico permanente. La voce può essere riletta nell'archivio narrativo, separato dal diario personale.</p>
+<h3 id="gioco-regole-di-continuità">Regole di continuità</h3>
+<ol type="1">
+<li><strong>L'Aether lascia tracce.</strong> Ogni regione conserva le proprie in un supporto diverso. Ad Aetherion sono i nomi, a Sylvaris gli anelli degli alberi, a Cryosthal i suoni intrappolati nel ghiaccio. Recuperare un frammento restituisce alla regione un modo di ricordare.</li>
+<li><strong>Oblivion designa sia l'entità sia la cittadella conclusiva.</strong> Il testo operativo usa «l'entità Oblivion» per l'avversario e «Cittadella Perduta» per la destinazione. L'Eclissi Arcana è uno stato del personaggio. Un'eclissi nel calendario fantastico è un evento del mondo.</li>
+<li><strong>La scuola suggerisce una soluzione.</strong> Le missioni necessarie alla storia ammettono sempre una via indipendente da una scuola, dalla presenza del famiglio o da un singolo oggetto perdibile.</li>
+<li><strong>Il racconto rispetta la vita privata.</strong> Livia può osservare il ritorno della luce e spiegare una regola. Non cita il contenuto di un impegno reale né associa la difficoltà a un giudizio morale. Ogni suggerimento riporta una causa comprensibile e si può ignorare.</li>
+<li><strong>La storia ricorda le conquiste.</strong> L'accesso a un capitolo già concluso non viene cancellato dalla regressione del livello corrente. Titoli storici, reliquie e ricordi del gufo restano consultabili. I requisiti delle abilità attive vengono rivalutati.</li>
+</ol>
+<h3 id="gioco-sette-regioni-la-prima-prova-riguarda-aetherion">Sette regioni, la prima prova riguarda Aetherion</h3>
+<p>Nomi e ambienti di riferimento vengono dal § 6. I conflitti e gli oggetti seguenti sono spunti originali per il lavoro successivo. Non richiedono la produzione anticipata di sei mappe.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Regione</th>
+<th>Conflitto e prova</th>
+<th>Traccia, risorsa o incontro</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aetherion · L'Accademia</td>
+<td>Restituire i nomi al registro senza cancellare quelli ancora vuoti</td>
+<td>Pagina del Primo Nome, vetroluna, Raschiatore e Custode d'Ossidiana</td>
+</tr>
+<tr class="even">
+<td>Sylvaris · La Foresta Eterna</td>
+<td>Seguire un sentiero che ricompare soltanto dopo aver registrato una crescita</td>
+<td>Anelli di corteccia, seme d'ambra, Cervo dei Cerchi. Introduce la Serra</td>
+</tr>
+<tr class="odd">
+<td>Cryosthal · Le Terre del Gelo</td>
+<td>Liberare una campana da un ghiacciaio senza spezzare le voci conservate all'interno</td>
+<td>Eco di quarzo, Cantore di Brina. Introduce stanze con percorsi alternativi</td>
+</tr>
+<tr class="even">
+<td>Ignaroth · Il Regno delle Fiamme</td>
+<td>Ricostruire il marchio degli artigiani su una fornace abbandonata</td>
+<td>Ferro di cenere, Fabbra del Cratere. Approfondisce riparazioni e affissi</td>
+</tr>
+<tr class="odd">
+<td>Astralis · Le Isole Celesti</td>
+<td>Ricomporre una carta del cielo con costellazioni visibili in finestre diverse</td>
+<td>Vetro siderale, Cartografa del Meridiano. Rende leggibile il calendario fantastico</td>
+</tr>
+<tr class="even">
+<td>Umbrael · Le Terre dell'Ombra</td>
+<td>Identificare quale ricordo è stato offerto per proteggere la regione</td>
+<td>Filo d'ombra, Notaio delle Soglie. Offre un percorso alternativo alla Magia Proibita</td>
+</tr>
+<tr class="odd">
+<td>Oblivion · La Cittadella Perduta</td>
+<td>Ricomporre il Cristallo lasciando spazio a nomi e azioni future</td>
+<td>Confronto con l'entità, ritorno della prima pagina e decisione sul nuovo archivio</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Svolta proposta</strong>. L'accademia aveva tentato di scrivere il destino di ogni allievo per proteggerlo da Oblivion. Livia aveva rimosso la prima pagina per sottrarre almeno un futuro a quella decisione. La frattura del Cristallo ha trasformato l'assenza in un varco. Nel finale la pagina può tornare al centro del registro oppure essere affidata ai custodi delle regioni. Nei due epiloghi l'Accademia rimane aperta. Missioni libere, restauri, progressione e agenda continuano dopo i titoli.</p>
+<h3 id="gioco-espansioni-che-dipendono-dalla-prima-prova">Espansioni che dipendono dalla prima prova</h3>
+<ul>
+<li><strong>Spedizioni</strong>. Il primo piccolo dungeon riutilizza il cortile, una biforcazione tra enigma e avversario, un riposo e una chiusura. Rischio, inventario della spedizione e stanza corrente devono essere recuperabili prima di consentire percorsi più lunghi.</li>
+<li><strong>Ordini</strong>. Una proposta contrappone i Rilegatori, che privilegiano la protezione del sapere, ai Cartografi, che privilegiano l'esplorazione. Reputazione e cambio di affiliazione devono offrire specializzazioni reversibili. Le componenti di storia non possono dipendere da una scelta esclusiva.</li>
+<li><strong>Serra, Torre, Mercato</strong>. Abitudini e tempo fanno maturare le piante. I materiali servono alla forgia. L'oro viene speso anche in manutenzione e arredi. La prima stanza della Torre espone traguardi storici. Prezzi e riciclo devono essere verificati prima di introdurre compravendita e smontaggio.</li>
+<li><strong>Calendario</strong>. Congiunzioni e tempeste di Aether si calcolano offline. Le finestre sono annunciate, ricorrenti e consultabili in anticipo. Nessun ingrediente indispensabile richiede un accesso notturno. Gli eventi sono finzione esplicita, senza finta presenza di altri giocatori.</li>
+<li><strong>Famigli e memoria</strong>. Fenice solare, drago d'ossidiana, volpe eterea e corvo dell'ombra arrivano dopo il collaudo del gufo. Sala delle Reliquie e Giardino delle Anime raccolgono gli eventi già salvati. Il ritorno di un famiglio conserva la traccia della sua morte precedente.</li>
+</ul>
+<p>Le sei estensioni economiche delle pp. 76–77 restano da decidere. Lo stesso vale per controllo diretto del famiglio, levitazione, assetti, arene avanzate, gesti ed evocazioni ancestrali. Nessuna è necessaria a questa prima esperienza.</p>
+<p>Fonti · §§ 5–7, 23–24, 28, 36–49, 86–90, pp. 11–12, 22–25, 29–33, 48–50, 76–77, 83.</p>
+<h2 id="gioco-7-prove-che-decidono-se-ampliare-il-gioco">7. Prove che decidono se ampliare il gioco</h2>
+<p>Queste sono verifiche pianificate. Le cifre nelle sezioni precedenti sono esempi calcolati. Per le misure fisiche su Galaxy A54 si applica il protocollo del <a href="#tecnica">progetto tecnico</a>.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Prova</th>
+<th>Condizione di superamento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A · Agenda senza avventura</td>
+<td>In modalità aereo e senza permesso notifiche si può saltare il prologo, creare con il solo titolo, spuntare, annullare e ritrovare la voce dopo riavvio senza aprire l'arena</td>
+</tr>
+<tr class="even">
+<td>B · Occorrenza e limiti</td>
+<td>Con l'abitudine da 20 pagine, 8 + 12 + 1 produce 21 pagine e un solo accredito. Completamento e notifica simultanei non raddoppiano il premio. Il rinvio dell'avviso lascia invariata la scadenza</td>
+</tr>
+<tr class="odd">
+<td>C · Primo bilancio</td>
+<td>I saldi coincidono con la tabella della lettura. Ripetendo il caso con 74 MP iniziali si leggono 82 MP dopo il completamento. Due richieste simultanee per la stessa ampolla non consumano due volte la fornitura</td>
+</tr>
+<tr class="even">
+<td>D · Incanto e ripristino</td>
+<td>Con Creatività 5 il banco spiega perché Q 27 è eccessivo. Con Creatività 10 ma oro 100 mostra il costo mancante. Una creazione valida sopravvive alla chiusura durante l'effetto visivo</td>
+</tr>
+<tr class="odd">
+<td>E · Primo combattimento</td>
+<td>Con avatar base, senza audio, con movimento ridotto e poi in modalità assistita si possono evitare i tre attacchi, aprire una Frattura e vincere senza dipendere dal gufo. Annotare i punti di errore prima di fissare i tempi</td>
+</tr>
+<tr class="even">
+<td>F · Pausa e transizione</td>
+<td>Durante 60 s di pausa non cambia alcun tempo tattico. Un avviso dell'agenda continua a essere gestito. Riprendendo durante una transizione, il Custode non ripete la fase, il colpo o il premio</td>
+</tr>
+<tr class="odd">
+<td>G · Tre esiti</td>
+<td>Una vittoria finale, una ritirata in ciascuna ondata e una sconfitta in ciascuna ondata generano un solo rendiconto per prova. Una sconfitta con oggetto perduto, ripristinata da salvataggio, conserva la perdita. I documenti personali sono integri</td>
+</tr>
+<tr class="even">
+<td>H · Cronologia di Chronos</td>
+<td>La missione vincolante di grado III porta la corruzione da 15 a 20. Si registra una maledizione. Riaprire non la duplica. Tre missioni puntuali distinte la rimuovono. Un compito libero scaduto non la riattiva</td>
+</tr>
+<tr class="odd">
+<td>I · Morte e ripresa</td>
+<td>I due casi da 4,5 HP producono rispettivamente morte persistente e 25 HP. La partita prosegue senza compagno. Quando sarà disponibile, la Seconda Alba dovrà recuperare la stessa identità</td>
+</tr>
+<tr class="even">
+<td>L · Autonomia e memoria</td>
+<td>Si può ripartire senza oro, mana o equipaggiamento. La scelta sulla pagina rimane dopo una regressione, un altro scontro e il ripristino. La storia non genera attività vincolanti</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Prima della produzione estesa</strong> vanno esaminate la chiarezza della scheda di rischio, la possibilità di vincere senza una scuola specifica, la frequenza delle morti, il tempo necessario al recupero, la comprensione della Frattura e la sostenibilità tecnica. Se una di queste prove fallisce, si corregge la regola o la scena coinvolta prima di moltiplicare regioni e cataloghi.</p>
+<p>Fonti · §§ 67–68, 73–82, 84–85 e 91–93, pp. 40–47 e 48–51.</p>
+</article>
+<article id="economia"><a href="#inizio">↑ Indice</a><h1 id="economia-arcanum--economia-rischio-e-riconquista">ARCANUM · Economia, rischio e riconquista</h1>
+<p><strong>Fase 0 · Verifica numerica e proposte per Aetherion</strong></p>
+<p>La progressione può regredire. L’agenda e la memoria dei traguardi restano integre. La domanda che orienta questa verifica è se un apprendista senza oro, mana o equipaggiamento possa riprendere il percorso attraverso impegni reali.</p>
+<p>Il dossier consolidato del 27 dicembre 2026 stabilisce la precedenza delle fonti alle pp. 5–8. Il Master 4.0 definisce il gioco, la Game Economy Bible 1.0 (GEB, pp. 53–78) propone i valori, il Combat Design consolidato (CDD, pp. 79–83) adatta l’azione al tempo reale. I numeri restano da approvare. Qui <strong>riferimento</strong> indica una regola del dossier, <strong>verifica</strong> un calcolo riproducibile, <strong>proposta</strong> una scelta da mettere alla prova. I calcoli riguardano il modello matematico.</p>
+<h2 id="economia-1-tre-decisioni-che-cambiano-lesperienza">1. Tre decisioni che cambiano l’esperienza</h2>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Evidenza</th>
+<th>Rischio</th>
+<th>Proposta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Il profilo Costante raggiunge il livello 10 al giorno 7, Equilibrato al giorno 11.</td>
+<td>La sola XP può esaurire Aetherion prima di imparare le difese.</td>
+<td>Conservare la curva. Richiedere anche il capitolo, la prova magica e il Custode per avanzare nella storia. Lasciare libera l’agenda.</td>
+</tr>
+<tr class="even">
+<td>A due sconfitte contro boss a settimana, il massimo giornaliero di Equilibrato in un anno è 1.079 oro. Il primo rituale di resurrezione costa 3.000.</td>
+<td>Chi ripete incessantemente i tentativi può restare lontano dal rituale.</td>
+<td>Rendere riconoscibile un percorso senza rischio bellico. Mostrare il costo della prossima sconfitta e il tempo di risparmio senza spedizioni.</td>
+</tr>
+<tr class="odd">
+<td>Dopo il 7º giorno in crisi restano 42,7 HP al famiglio. Se nulla cambia, muore al giorno 11.</td>
+<td>Un avviso alla sola soglia di 25 HP può arrivare tardi.</td>
+<td>Preavviso con danno prossimo, opzioni di sospensione e purificazione. Presentare l’effetto dell’intervento prima di consumare risorse.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="verifica-profili.csv">Scarica la serie giornaliera dei tre profili</a> · 1.095 righe di dati · separatore punto e virgola · virgola decimale. Le colonne delle perdite indicano quanto viene effettivamente sottratto, espresso in positivo. Le quattro colonne finali valgono 1 soltanto nel giorno dell’evento.</p>
+<h2 id="economia-2-unazione-reale-una-sola-ricompensa">2. Un’azione reale, una sola ricompensa</h2>
+<h3 id="economia-bilancio-della-prima-sessione">Bilancio della prima sessione</h3>
+<p>Riferimenti alle pp. 19, 21, 54–55, 60–61 e 81–82. Si parte a difficoltà Arcimago con statistiche a 10, bacchetta, tunica, due pozioni curative, rune elementari e un famiglio. «Leggere un capitolo» è una missione ordinaria, priorità bassa, senza serie, con corruzione a zero. La tabella mostra <strong>saldi dopo ciascun passaggio</strong>. La fornitura, il recupero MP, la ricetta e lo scontro a due ondate sono proposte.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Passaggio</th>
+<th style="text-align: right;">XP</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">Essenza</th>
+<th style="text-align: right;">MP</th>
+<th>Cosa cambia</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingresso</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">100</td>
+<td>Livello 1, Sapienza 10</td>
+</tr>
+<tr class="even">
+<td>Lettura completata</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">100</td>
+<td>4 punti crescita su 20 per Sapienza, 8 XP aggiuntive al famiglio. Il mana è già pieno.</td>
+</tr>
+<tr class="odd">
+<td>Creazione di Filo di brace</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100</td>
+<td>88 oro e 14 essenza. La magia entra nel Grimorio.</td>
+</tr>
+<tr class="even">
+<td>Preparazione della pozione di mana</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100</td>
+<td>Spesi 16 oro, una goccia di rugiada e un fiore di vetroluna.</td>
+</tr>
+<tr class="odd">
+<td>Lancio contro il Custode</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">74</td>
+<td>26 MP e 40 Risonanza. Il costo di creazione è già saldato.</td>
+</tr>
+<tr class="even">
+<td>Consumo della pozione</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100</td>
+<td>Recuperati 26 dei 30 MP possibili.</td>
+</tr>
+<tr class="odd">
+<td>Vittoria</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">100</td>
+<td>12 XP disponibili su 100 nominali, 75 oro e 15 essenza.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Una parata perfetta e tre attacchi a segno generano almeno 42 Risonanza. Il comune introduce le difese prima del boss. L’incontro assegna un solo bottino finale, come descritto nel <a href="#gioco">disegno dell’incontro</a>. Il progresso di storia si registra una sola volta e qui non aggiunge XP. Alla fine della sessione rimangono una goccia di rugiada e una foglia di salvia stellata. Prima della vittoria gli 8 oro non bastano per preparare entrambe le pozioni. La scelta va mostrata in anticipo.</p>
+<h3 id="economia-missioni-e-difficoltà">Missioni e difficoltà</h3>
+<p>GEB §§3–6 e 15–16, Master §§19, 31 e 65. K indica punti di corruzione fra 0 e 100. PC indica punti crescita assegnati alla statistica dell’attività. Il bonus della serie e la priorità agiscono solo sull’esperienza.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Grado</th>
+<th style="text-align: right;">XP base</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">Essenza</th>
+<th style="text-align: right;">PC</th>
+<th style="text-align: right;">ΔK completata</th>
+<th>Fallimento vincolante in Arcimago · XP / oro / PC / K</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I · Minore</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">−0,5</td>
+<td>−8 / −2 / −1 / +2</td>
+</tr>
+<tr class="even">
+<td>II · Semplice</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">−1</td>
+<td>−16 / −5 / −2 / +3</td>
+</tr>
+<tr class="odd">
+<td>III · Ordinaria</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−1,5</td>
+<td>−32 / −10 / −3 / +5</td>
+</tr>
+<tr class="even">
+<td>IV · Impegnativa</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">−2,5</td>
+<td>−60 / −18 / −5 / +8</td>
+</tr>
+<tr class="odd">
+<td>V · Epica</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">−4</td>
+<td>−120 / −36 / −10 / +12</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un impegno facoltativo scaduto, una voce priva di scadenza vincolante e un’occorrenza sospesa non producono malus. Una sospensione non dà premi. Controllare scadenza, proroga, grazia e protezioni prima di applicare la singola perdita. La scelta della difficoltà vale in avanti. L’assistenza ai comandi e il profilo grafico non incidono sull’economia.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Modalità</th>
+<th style="text-align: right;">Penalità</th>
+<th style="text-align: right;">Danni nemici</th>
+<th style="text-align: right;">Premi bellici</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Adepto</td>
+<td style="text-align: right;">×0,50</td>
+<td style="text-align: right;">×0,80</td>
+<td style="text-align: right;">×0,85</td>
+</tr>
+<tr class="even">
+<td>Magister</td>
+<td style="text-align: right;">×0,75</td>
+<td style="text-align: right;">×0,95</td>
+<td style="text-align: right;">×0,95</td>
+</tr>
+<tr class="odd">
+<td>Arcimago · predefinita</td>
+<td style="text-align: right;">×1</td>
+<td style="text-align: right;">×1</td>
+<td style="text-align: right;">×1</td>
+</tr>
+<tr class="even">
+<td>Hardcore</td>
+<td style="text-align: right;">×1,50</td>
+<td style="text-align: right;">×1,25</td>
+<td style="text-align: right;">×1,15</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Proposta.</strong> Congelare la versione delle regole e la difficoltà all’assunzione di un vincolo o alla partenza per la spedizione. Per le penalità discrete da missione arrotondare la perdita positiva all’intero più vicino, a metà verso l’alto, prima di sottrarla. Mantenere K frazionario. Prezzi, arrotondamenti e applicabilità dei moltiplicatori a durabilità, Eclissi e maledizioni richiedono convalida separata. I calcoli seguenti usano Arcimago.</p>
+<h3 id="economia-formula-e-soglie">Formula e soglie</h3>
+<ol type="1">
+<li>Si osservano la serie precedente della stessa abitudine e K prima della purificazione naturale. Priorità bassa, normale, alta e critica usano rispettivamente 1, 1,10, 1,20 e 1,30.</li>
+<li>Calcolare il moltiplicatore M = P × (1 + 0,01 × min(serie, 20)) × (1 − 0,004K) × fattore maledizioni. Se M è inferiore a 0,40 riportarlo a 0,40. <strong>XP lorda evento</strong> = ⌊base × M⌋. In assenza di maledizioni il relativo fattore è 1.</li>
+<li>Si applica il rendimento marginale al totale lordo giornaliero X delle attività reali. Su 0–300 si conserva il 100%, sui successivi 300 il 75%, sui successivi 400 il 40%, oltre 1.000 il 15%. Si indica con F(X) la somma di queste quote prima dell’arrotondamento.</li>
+<li><strong>Proposta per evitare perdite di frazioni.</strong> Accreditare ⌊F(X + XP lorda evento)⌋ − ⌊F(X)⌋. In questo modo 300 + 4 XP valgono 303 anche se gli ultimi quattro punti provengono da quattro accrediti distinti. Un malus non libera spazio nelle fasce giornaliere.</li>
+<li>Oro, essenza e PC seguono la tabella. Aggiornare K e la serie soltanto dopo l’accredito. Conservare separatamente il giorno economico, la data locale destinata all’agenda e l’istante dell’evento.</li>
+</ol>
+<p><strong>Controlli.</strong> La scheda di p. 55 dà ⌊40 × 1,10 × 1,07 × 0,94⌋ = 44 XP, 12 oro, 4 essenza e 4 PC. Con K 100, priorità bassa e Chronos III, il prodotto 0,60 × 0,50 scende a 0,30. La soglia riporta la missione ordinaria a 16 XP prima del rendimento giornaliero. I valori interi di F a 300, 600, 1.000 e 1.100 sono 300, 525, 685 e 700. Passare da 290 a 330 accredita 32 XP, conservando la frazione nel totale giornaliero.</p>
+<p><strong>Limite effettivo.</strong> Cento missioni di grado I con P = 1, serie nulla e K = 0 danno ancora 685 XP, 300 oro, 100 essenza e 100 PC. Una sola epica dà 150 XP, 45 oro, 15 essenza e 15 PC. Il rendimento marginale da solo non impedisce la frammentazione. Per la prima prova si propone una sola ricompensa condivisa da progetto e checklist, una per occorrenza di abitudine al raggiungimento dell’obiettivo e nessun secondo premio per il timer associato. Per attività indipendenti auto-dichiarate resta possibile sovrastimare il lavoro. Evitare sorveglianza e limiti alla lista.</p>
+<h2 id="economia-3-progressione-e-statistiche">3. Progressione e statistiche</h2>
+<p>GEB §§7–10, Master §§17–19 e CDD §3. La soglia per L è T(L) = 10(L − 1)(L + 8). Passare al livello successivo costa T(L+1) − T(L) = 100 + 20(L − 1). Dalle XP cumulative si ricava L = ⌊(√(81 + 0,4 × XP) − 7) / 2⌋, minimo 1. Conservare separatamente il massimo storico. Se viene meno un prerequisito, mettere in pausa la capacità o l’oggetto finché il requisito torna valido.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Livello</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">20</th>
+<th style="text-align: right;">25</th>
+<th style="text-align: right;">27</th>
+<th style="text-align: right;">50</th>
+<th style="text-align: right;">100</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>XP cumulative</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">520</td>
+<td style="text-align: right;">1.620</td>
+<td style="text-align: right;">5.320</td>
+<td style="text-align: right;">7.920</td>
+<td style="text-align: right;">9.100</td>
+<td style="text-align: right;">28.420</td>
+<td style="text-align: right;">106.920</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il livello 50 richiede circa 205 giorni alla media teorica di 180 XP per giorno attivo, sei giorni su sette e perdite del 10%. È un calcolo a ritmo costante, ⌈28.420 / (180 × 0,9 × 6/7)⌉. Una percentuale persa ripetutamente sull’intero patrimonio può produrre tempi molto diversi.</p>
+<p>Ogni statistica parte da 10 con minimo 5. Salire da S a S+1 costa 20 + 2(S − 10) = 2S PC. <strong>Proposta reversibile.</strong> Il costo cumulativo relativo alla partenza è S(S − 1) − 90. Con 19 PC si resta a 10, con 20 si sale a 11, con 42 a 12. Il minimo è −70 PC rispetto all’origine. Una perdita di 3 PC su un saldo di 21 lascia 18, quindi si torna a 10 con 18/20. Dichiarare questa possibile regressione prima del vincolo. Una dimensione personale ripartisce lo stesso totale fra le otto statistiche, senza duplicarlo.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Derivata</th>
+<th>Regola candidata</th>
+<th style="text-align: right;">Tutte le statistiche a 10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HP massimi</td>
+<td>50 + 5 × Vitalità</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>MP massimi</td>
+<td>50 + 3 × Sapienza + 2 × Concentrazione</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>Potenza magica</td>
+<td>⌊1,5 × Sapienza + 0,5 × Creatività⌋</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Difesa fisica</td>
+<td>⌊1,2 × Disciplina + 0,8 × Vitalità⌋</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td>Resistenza magica</td>
+<td>⌊1,2 × Equilibrio + 0,3 × Sapienza⌋</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Precisione</td>
+<td>75 + 0,3 × Concentrazione, fino a 98%</td>
+<td style="text-align: right;">78%</td>
+</tr>
+<tr class="odd">
+<td>Critico</td>
+<td>5 + 0,35 × Coraggio, fino a 40%</td>
+<td style="text-align: right;">8,5%</td>
+</tr>
+<tr class="even">
+<td>Protezione famiglio</td>
+<td>0,5 × Empatia, fino a 50%</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="odd">
+<td>Resistenza alla corruzione</td>
+<td>0,3 × Disciplina + 0,2 × Equilibrio, fino a 40%</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="even">
+<td>Budget runico</td>
+<td>20 + ⌊0,8 × Creatività⌋</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="odd">
+<td>Reattività</td>
+<td>10 + 0,4 × Coraggio + 0,6 × Concentrazione</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Scelte da misurare.</strong> Applicare la precisione alla tolleranza del puntamento prima del tiro. Una collisione valida produce sempre l’esito previsto. Usare la reattività per tempi di lancio e recupero entro limiti leggibili. La GEB non specifica su quali incrementi di K operi la resistenza. La serie di controllo sotto conserva gli incrementi interi di riferimento. Definire le fonti interessate prima di mettere in prova la mitigazione.</p>
+<h2 id="economia-4-magia-e-alchimia">4. Magia e alchimia</h2>
+<p>Riferimenti alle pp. 20–23, 60–62 e 81. Q è la somma dei costi della configurazione effettiva. Prima della creazione verificare sblocco, compatibilità, budget, catalizzatore e disponibilità. Un componente con costo ignoto resta fuori dal catalogo di prova. Il totale uguale al budget è valido.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Combinazione numerica</th>
+<th style="text-align: right;">Q</th>
+<th style="text-align: right;">Oro · 4Q</th>
+<th style="text-align: right;">Essenza · ⌈0,6Q⌉</th>
+<th style="text-align: right;">MP · ⌈(8 + 0,8Q) × efficienza⌉</th>
+<th style="text-align: right;">Risonanza · min(100, 12 + ⌈1,25Q⌉)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fuoco 4 + Dardo 8 + Potenza 10</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="even">
+<td>Fuoco 4 + Dardo 8 + Efficienza 6</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="odd">
+<td>Caso teorico Q = 30, efficienza 1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">50</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il coefficiente di Efficienza vale 0,8, altrimenti 1. Nella seconda riga il modificatore fa già parte di Q. Il confronto a Q fisso della p. 81 produce 26 MP con Efficienza per Q 30. A Creatività 10 tale combinazione supera il budget di 2 e non va addebitata. A Creatività 20 il budget è 36. La perdita di Creatività può sospendere una magia conservandone la ricetta.</p>
+<p><strong>Proposte per Aetherion.</strong></p>
+<ul>
+<li>Ogni ricompensa reale valida ripristina fino a 2 MP per PC base, limitati al massimo corrente. Il primo completamento premiato del giorno fornisce due gocce di rugiada, una foglia di salvia stellata e un fiore di vetroluna. Fornitura giornaliera e premio hanno chiavi distinte per evitare duplicazioni. Una prima missione gratificante resta possibile con MP a zero.</li>
+<li>Una goccia più una foglia e 10 oro danno una pozione curativa minore da 25 HP. Una goccia più un fiore e 16 oro danno una pozione da 30 MP. I costi proposti valgono il 40% dei prezzi di riferimento di 25 e 40 oro, con arrotondamento per eccesso. La differenza remunera gli ingredienti. Nessun fallimento casuale per queste due ricette. Mostrare l’eventuale recupero eccedente prima di consumare.</li>
+<li>Verificare insieme gli ingredienti e l’oro, applicare una volta il consumo e la creazione. Saltare l’animazione lascia invariato il saldo. Evitare margini infiniti tra fabbricazione, vendita e smontaggio. Testare i prezzi di riacquisto prima di abilitare la rivendita.</li>
+</ul>
+<p>La tabella di rarità ordinaria somma a 100% per singola estrazione, con 55% comuni, 25% non comuni, 13% rare, 5% epiche, 1,8% leggendarie e 0,2% mitiche. Non dedurre da qui la probabilità di uno specifico ingrediente. Quelli indispensabili richiedono percorsi garantiti.</p>
+<h2 id="economia-5-combattimento-in-tempo-reale">5. Combattimento in tempo reale</h2>
+<p>Master §§25–29 e CDD §§2–8. Il combattimento usa un tempo simulato a passo fisso. Durante la Sospensione Astrale completa e in sottofondo il tempo di arena si ferma. Se si sperimenta il rallentamento al 5%, movimento, pericolo, consumo del tempo e rigenerazione devono condividere lo stesso orologio. I promemoria e le scadenze dell’agenda seguono il tempo reale.</p>
+<h3 id="economia-risorse-e-danno">Risorse e danno</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Risorsa</th>
+<th>Riferimento</th>
+<th>Verifica prevista</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Vigore</td>
+<td>Massimo 100. Parata 10, schivata 20, scatto 15. Recupero di 12/s dopo una pausa nei consumi.</td>
+<td>Cinque schivate consecutive esauriscono il saldo se il recupero è ancora fermo. Nessuna sesta schivata gratuita.</td>
+</tr>
+<tr class="even">
+<td>Risonanza</td>
+<td>Massimo 100. Colpo riuscito +9, parata +8 o perfetta +15, schivata riuscita +5, interruzione +12, rigenerazione attiva 2,5/s.</td>
+<td>Quattro colpi e una parata perfetta danno 51 prima della rigenerazione. Rifiutare colpi a vuoto, ripetizioni sullo stesso bersaglio per lo stesso impatto e accumulo fuori pericolo.</td>
+</tr>
+<tr class="odd">
+<td>Integrità</td>
+<td>Cala con debolezze, interruzioni e combinazioni. A zero si apre la Frattura.</td>
+<td>Una finestra proposta di 4 s corrisponde a 120 passi a 30 Hz o 240 a 60 Hz. Il profilo grafico non cambia la durata.</td>
+</tr>
+<tr class="even">
+<td>Convergenza e Apoteosi</td>
+<td>La prima dipende da affinità, salute e azioni coordinate. La seconda premia anche difese e Fratture.</td>
+<td>Verificare che resti possibile vincere con il famiglio indisponibile. Evitare vantaggi sistematici per chi subisce volontariamente danni.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Danno di magia.</strong> Un’immunità produce zero. Negli altri casi si limita il prodotto offensivo E × C × F a 3,5. Il danno è la parte intera di (B + 0,6M) × 100/(100 + difesa applicabile) × prodotto offensivo limitato, con minimo 1. Qui B è la base, M la potenza magica, E l’elemento, C il critico e F la Frattura. Usare una sola difesa per colpo. La proposta distingue difesa fisica e resistenza magica, senza moltiplicare due mitigazioni per lo stesso attacco.</p>
+<ul>
+<li><strong>Riprova del CDD, pp. 80–81.</strong> Con B = 50, M = 40, difesa 40, il valore intermedio è 52,857… Resistenza ×0,50, neutralità, vulnerabilità ×1,50 e critico neutro ×1,75 danno rispettivamente 26, 52, 79 e 92. Con vulnerabilità estrema ×2, critico ×1,75 e Frattura ×1,50, il prodotto 5,25 scende a 3,5 e dà 185. L’immunità prevale anche in Frattura.</li>
+<li><strong>Proposta per Filo di brace.</strong> Con B = 28, M = 20, resistenza magica 25 e debolezza al fuoco ×1,50, un lancio ordinario infligge 48 danni. In Frattura senza critico ne infligge 72. Con entrambi i bonus e la debolezza, il tetto porta il risultato a 112. Arrotondare soltanto alla fine.</li>
+<li><strong>Vincoli da collaudare.</strong> Risolvere una sola volta l’impatto di ciascun attacco per bersaglio, consumare una sola volta le risorse e registrare il risultato del critico. Il passaggio di fase del Custode deve essere monotono anche se un colpo supera più soglie. Durante la Frattura impedire una seconda apertura, poi ripristinare l’Integrità e applicare una finestra di immunità temporanea da misurare. Servono ancora prove su durata dei segnali, recupero, invulnerabilità e danno degli attacchi base.</li>
+</ul>
+<h3 id="economia-vittoria-e-limite-settimanale">Vittoria e limite settimanale</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Vittoria a parità di livello in Arcimago</th>
+<th style="text-align: right;">XP nominale</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">Essenza</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Comune</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>Élite</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td>Boss</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Boss leggendario</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">35</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nella finestra mobile di sette giorni, calcolare R sommando XP effettive delle attività reali, malus da impegni e rettifiche pertinenti con il rispettivo segno. W è la somma di XP ordinarie già assegnate per combattimenti. La disponibilità è il massimo fra zero e ⌊0,30 × max(0, R)⌋ − W. Concedere la minore fra disponibilità e premio scalato. Tenere separati i premi di storia, unici per evento.</p>
+<p><strong>Proposta.</strong> Usare gli istanti dell’intervallo aperto a sinistra e chiuso a destra, dalle 168 ore precedenti fino all’istante corrente. Se R cala o scade dalla finestra, sospendere le nuove concessioni fino al rientro. Nessun recupero retroattivo di un premio legittimo. Con R = 400 e W = 110, il boss riconosce 10 XP. A R ≤ 0 il premio ordinario è zero, la battaglia resta disponibile.</p>
+<p><strong>Punto aperto.</strong> Il limite riguarda le XP. Cinque vittorie ripetibili contro un boss, anche a quota XP esaurita, potrebbero generare 375 oro e 75 essenze. Il reddito giornaliero netto delle missioni di Equilibrato è 48 oro e 19 essenze. Prima di aprire la ripetizione illimitata, confrontare premio pieno, rendimento ridotto dopo il primo completamento e materiali in luogo delle valute nelle ripetizioni. Prezzi e ricompense scalate per differenza di livello vanno approvati insieme.</p>
+<h3 id="economia-sconfitta-ritirata-e-oggetti">Sconfitta, ritirata e oggetti</h3>
+<p>GEB §§17 e 21–23, Master §29 e CDD §8. Il protagonista sopravvive. Una ritirata proposta mantiene danni e risorse già consumate, rinuncia al bottino provvisorio e non applica una seconda penale. Mostrare le condizioni prima della conferma. Sospensione dell’app e ripresa non equivalgono a una ritirata.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Sconfitta in Arcimago</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">XP posseduta</th>
+<th style="text-align: right;">ΔK</th>
+<th style="text-align: right;">Δdurabilità</th>
+<th style="text-align: right;">Rischio base di perdita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Comune</td>
+<td style="text-align: right;">−5%</td>
+<td style="text-align: right;">−1%</td>
+<td style="text-align: right;">+3</td>
+<td style="text-align: right;">−10</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr class="even">
+<td>Élite</td>
+<td style="text-align: right;">−10%</td>
+<td style="text-align: right;">−2%</td>
+<td style="text-align: right;">+6</td>
+<td style="text-align: right;">−20</td>
+<td style="text-align: right;">3%</td>
+</tr>
+<tr class="odd">
+<td>Boss</td>
+<td style="text-align: right;">−15%</td>
+<td style="text-align: right;">−3%</td>
+<td style="text-align: right;">+10</td>
+<td style="text-align: right;">−30</td>
+<td style="text-align: right;">8%</td>
+</tr>
+<tr class="even">
+<td>Dungeon leggendario</td>
+<td style="text-align: right;">−20%</td>
+<td style="text-align: right;">−5%</td>
+<td style="text-align: right;">+15</td>
+<td style="text-align: right;">−40</td>
+<td style="text-align: right;">15%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per singola sconfitta in Arcimago si perde al massimo il costo del passaggio dal livello attuale al prossimo. <strong>Attenzione alla dicitura.</strong> Il tetto in XP non garantisce di scendere di un solo livello. A 106.920 XP il livello è 100. Il 3% vale 3.207 XP intere, il limite è 2.080. Restano 104.840 XP, 20 in meno della soglia 99 di 104.860. Il risultato è livello 98. Mantenere il tetto del Master e anticipare il livello risultante. Se si desidera una sola retrocessione, occorre approvare un secondo limite pari alla distanza dalla soglia del livello precedente.</p>
+<p><strong>Oggetti.</strong> Prima della penalità di sconfitta, fotografare durabilità D e, per la proposta, K allo stesso istante. Il rischio condizionato alla sconfitta è il minore fra 60% e la somma in punti percentuali di rischio base + 0,15K + 0,2(100 − D). Applicare poi ×0,3 con protezione. Con i coefficienti attuali il massimo teorico della somma è 50%. Eseguire una sola estrazione su al massimo un oggetto vulnerabile, selezionato con criterio esplicito prima del tiro. Se manca un candidato, nessun oggetto scompare.</p>
+<p>Il bastone epico da 1.200 oro, a D 70 e K 35 contro un boss, rischia 19,25% senza protezione o 5,775% con protezione. Il prezzo di riparazione è ⌈valore × 0,4 × (100 − D)/100⌉, quindi 144 oro. Se sopravvive a quella sconfitta, D scende a 40 e la riparazione costa 288 oro. Mostrare anche il nuovo prezzo. Il rischio va dichiarato come probabilità <strong>in caso di sconfitta</strong>. Il tiro e l’eventuale consumo della protezione si salvano insieme all’esito.</p>
+<p>A D pari a 81–100, 61–80, 41–60, 21–40, 1–20 e 0 l’efficacia è rispettivamente 100%, 95%, 80%, 60%, 35% e 0%. A zero l’oggetto può essere riparato se la sua identità è ancora presente. Un oggetto definitivamente perduto non torna mediante riparazione.</p>
+<h2 id="economia-6-corruzione-e-mortalità">6. Corruzione e mortalità</h2>
+<p>GEB §§18–27 e Master §§30–39. Usare intervalli chiusi al limite inferiore e aperti al successivo. K 39,5 rimane in Contaminazione. A K 100 l’Eclissi è uno stato persistente con un evento d’ingresso separato.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>K</th>
+<th>Stadio</th>
+<th style="text-align: right;">Danno giornaliero base al famiglio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 ≤ K &lt; 20</td>
+<td>Purezza Arcana</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>20 ≤ K &lt; 40</td>
+<td>Contaminazione</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>40 ≤ K &lt; 60</td>
+<td>Oscuramento</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>60 ≤ K &lt; 80</td>
+<td>Corruzione Profonda</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td>80 ≤ K &lt; 100</td>
+<td>Decadenza</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>K = 100</td>
+<td>Eclissi Arcana</td>
+<td style="text-align: right;">15</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Maledizioni.</strong> In Arcimago il massimo proposto è cinque contemporanee, con intensità numeriche ×1, ×1,5 e ×2 per i tre gradi. Un aggravamento modifica il grado della stessa maledizione. Blocchi di scuole e componenti hanno regole proprie. La riduzione di XP di Chronos vale solo per i premi interessati. Per Exsanguis usare il parametro esplicito di p. 28, −20% HP massimi al grado I. Evitare di sottrarre anche Vitalità. A ogni effetto associare origine, prossimo istante, condizione di rimozione e rimedio accessibile senza acquisti.</p>
+<p><strong>Eclissi.</strong> La prima entrata abilitata a K 100 produce −10% oro, −5% XP entro il tetto di riferimento, −2 a due statistiche, −20 durabilità equipaggiata, −15 HP del famiglio, una maledizione maggiore e la Via della Redenzione. Il medesimo episodio non si replica dopo riavvio, backup o ritorno da 99 a 100. Occorre prima scendere <strong>sotto</strong> 60. A 60 il blocco resta, a 59,5 si riabilita. Mostrare separatamente un malus di sconfitta e l’eventuale Eclissi conseguente. La protezione si valuta prima della perdita cui è destinata.</p>
+<p><strong>Famiglio.</strong> A livello 1 possiede 100 HP, 100 energia e affinità 20. Il massimo sale a 100 + 5 × (livello del famiglio − 1). Riceve una quota aggiuntiva del 20% dell’XP reale. Proposta di arrotondamento per differenza su un contatore cumulativo, così cinque premi da 1 XP generano nel complesso 1 XP per il famiglio. La curva di livello del famiglio e la quota bellica sono aperte.</p>
+<p>Per ogni intervallo maturato, applicare le cure effettivamente ricevute entro gli HP massimi, poi il danno base × (1 − protezione) e gli eventuali danni separati. La protezione è Empatia × 0,005 con massimo 0,50. A K 75 ed Empatia 20, 5 × 0,9 = 4,5 HP al giorno. Dopo sette giorni da 100 HP restano 68,5. Con Maledictio Bestiae di grado I attiva per gli stessi sette giorni restano 33,5. A Empatia 10 il danno da K sarebbe 4,75, perciò memorizzare le frazioni. Non arrotondare gli HP a ogni apertura. A zero, registrare una sola morte, preservando memoriale e identità. Le cure ordinarie non la revocano.</p>
+<p><strong>Rituale della Seconda Alba.</strong> Livello minimo 20, una Lacrima della Fenice, un Cristallo dell’Anima, tre Fiori dell’Eternità, sette missioni di redenzione e congiunzione astrale offline di 72 ore. Se n è il numero di resurrezioni precedenti dello stesso famiglio, moltiplicare i costi base di 3.000 oro e 400 essenza per 1 + 0,5n. I primi tre costi sono 3.000/400, 4.500/600 e 6.000/800. Ridurre l’XP del 20% e l’affinità del 10%, ricalcolare livello e abilità, poi riportare lo stesso famiglio al 50% degli HP massimi e al 25% di energia, con i soli oggetti sopravvissuti. Garantire percorsi di ottenimento e una successiva congiunzione visibile. La dimostrazione iniziale può fermarsi alla morte persistente e al memoriale, con il rituale completo in una fase successiva.</p>
+<h2 id="economia-7-verifiche-cronologiche-a-7-30-90-e-365-giorni">7. Verifiche cronologiche a 7, 30, 90 e 365 giorni</h2>
+<h3 id="economia-come-leggere-la-serie-di-controllo">Come leggere la serie di controllo</h3>
+<p>La <a href="verifica-profili.csv">tabella giornaliera</a> riproduce la scheda statica della GEB §30, pp. 71–72, a difficoltà Arcimago. Ogni profilo ripete le stesse attività quotidiane con sconfitte a intervalli prestabiliti. Le tre serie sono deterministiche. Non stimano la frequenza dei comportamenti reali. Lo scopo è rendere confrontabili varianti future a parità di ipotesi.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Profilo</th>
+<th style="text-align: right;">Grado II al giorno</th>
+<th style="text-align: right;">III</th>
+<th style="text-align: right;">IV</th>
+<th style="text-align: right;">III vincolanti fallite</th>
+<th style="text-align: right;">Boss persi a settimana</th>
+<th>Purificazione automatica nella simulazione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Costante</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>Sì</td>
+</tr>
+<tr class="even">
+<td>Equilibrato</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td>Sì</td>
+</tr>
+<tr class="odd">
+<td>In crisi</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per ripetere il calcolo, si indichino con a, b, c i completamenti di II, III, IV, con f i fallimenti e con w le sconfitte settimanali. Si parte con 0 XP, 100 oro, 20 essenza, K 0, famiglio a 100 HP ed Eclissi attivabile.</p>
+<ol type="1">
+<li>Calcolare R = (20a + 40b + 75c) × (1 − 0,004K iniziale). Aggiungere ⌊F(R)⌋ XP, 6a + 12b + 22c oro e 2a + 4b + 7c essenza. Sottrarre 32f XP e 10f oro con minimo zero. Aggiornare K di 5f − a − 1,5b − 2,5c entro 0–100.</li>
+<li>Al giorno d, con d da 1 a 365, applicare ⌊dw/7⌋ − ⌊(d−1)w/7⌋ sconfitte. Ognuna costa il 3% delle XP entro il tetto di livello e il 15% dell’oro, arrotondando entrambe le perdite per difetto. Aggiungere 10 K con massimo 100.</li>
+<li>All’ingresso abilitato in Eclissi sottrarre il 5% delle XP con tetto ricalcolato, il 10% dell’oro e 15 HP al famiglio ancora in vita. La scheda non simula il resto degli effetti dell’Eclissi.</li>
+<li>Se l’opzione è attiva, K ≥ 40 e i fondi bastano, acquistare al massimo una purificazione al giorno. Costo 40 oro e 10 essenza, effetto −15 K. A K &lt; 60 riabilitare l’Eclissi. L’automatismo è un parametro dello scenario, non un’autorizzazione a spendere le risorse dell’utente.</li>
+<li>Sottrarre il danno giornaliero del famiglio ×0,9 calcolato sul K finale. Registrare la prima morte. Il fattore 0,9 corrisponde a Empatia 20 nella scheda, mentre la dotazione iniziale a Empatia 10 darebbe 0,95. La salute massima nella serie resta fissa.</li>
+</ol>
+<p>Calcoli con frazioni esatte e arrotondamenti ai soli passaggi indicati. Per ogni riga è verificata la condizione T(L) ≤ XP &lt; T(L+1). La relazione contabile della singola giornata è XP finale = XP precedente + XP accreditata − perdite effettive per missioni, boss ed Eclissi.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Profilo</th>
+<th style="text-align: right;">Giorno</th>
+<th style="text-align: right;">XP</th>
+<th style="text-align: right;">Livello</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">Essenza</th>
+<th style="text-align: right;">K</th>
+<th style="text-align: right;">HP famiglio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Costante</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1.732</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">538</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>Costante</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">7.090</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">1.647</td>
+<td style="text-align: right;">770</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>Costante</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">19.092</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">3.058</td>
+<td style="text-align: right;">2.270</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>Costante</td>
+<td style="text-align: right;">365</td>
+<td style="text-align: right;">45.975</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">3.091</td>
+<td style="text-align: right;">9.145</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>Equilibrato</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1.071</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">335</td>
+<td style="text-align: right;">153</td>
+<td style="text-align: right;">12,5</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>Equilibrato</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">4.086</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">810</td>
+<td style="text-align: right;">590</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>Equilibrato</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">9.116</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1.014</td>
+<td style="text-align: right;">1.720</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>Equilibrato</td>
+<td style="text-align: right;">365</td>
+<td style="text-align: right;">15.398</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">979</td>
+<td style="text-align: right;">6.885</td>
+<td style="text-align: right;">32,5</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>In crisi</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">42,7</td>
+</tr>
+<tr class="even">
+<td>In crisi</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>In crisi</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">560</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>In crisi</td>
+<td style="text-align: right;">365</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.210</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Riscontro sul documento.</strong> I nove valori di p. 72 coincidono per Equilibrato a 90 giorni. I sei saldi indicati nella tabella si accompagnano a una purificazione al giorno 84, 25 sconfitte e nessuna Eclissi. Nel profilo In crisi l’Eclissi si attiva al giorno 6 e la morte si registra al giorno 11. Le 365 giornate non modellano acquisti ordinari, vittorie, bottino, equipaggiamento, statistiche in evoluzione, resurrezione o catene di maledizioni.</p>
+<h3 id="economia-perché-il-calcolo-per-evento-dà-risultati-diversi">Perché il calcolo per evento dà risultati diversi</h3>
+<p>A p. 73 il confronto semplificato di 30 giorni esclude i combattimenti e la corruzione. Costante ottiene 255 × 30 = 7.650 XP, livello 24. Equilibrato ottiene (195 − 32) × 30 = 4.890 XP, livello 19. In crisi perde più di quanto guadagna e resta al livello 1. Il confronto cronologico qui sopra include anche i boss e K.</p>
+<p>Una seconda differenza compare fra le formule di missione alle pp. 19 e 55 e la somma giornaliera della p. 71. La tabella seguente varia un’ipotesi alla volta nel profilo Equilibrato a 90 giorni. Serie assente, nessuna maledizione, stesso calendario dei boss, purificazioni e danno al famiglio a fine giornata.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Trattamento dei completamenti</th>
+<th style="text-align: right;">XP</th>
+<th style="text-align: right;">Livello</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">K</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Totale giornaliero della scheda, priorità implicita ×1</td>
+<td style="text-align: right;">9.116</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">1.014</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Arrotondamento per singola missione, K iniziale costante nel giorno, ×1</td>
+<td style="text-align: right;">9.029</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1.014</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td>K aggiornato dopo ogni completamento II, II, III, III, IV, poi il fallimento III, ×1</td>
+<td style="text-align: right;">9.057</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">1.031</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="even">
+<td>Stesso ordine, con priorità normale ×1,10</td>
+<td style="text-align: right;">10.166</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">1.031</td>
+<td style="text-align: right;">25</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il <a href="confronto-regole.csv">confronto completo fra le regole</a> contiene 365 giorni per ciascuna delle quattro righe, nello stesso ordine della tabella. La variante cronologica a priorità bassa aggiorna K dopo ogni singolo esito. La variante normale usa anche il coefficiente 1,10. Nella colonna corruzione si legge il valore a fine giornata.</p>
+<p>La soglia del livello 27 è 9.100 XP. Anche 87 XP di differenza contano. Quando il K iniziale è basso, applicare prima la purificazione e troncare a zero può inoltre anticipare un acquisto successivo. <strong>Raccomandazione.</strong> Conservare la serie storica per il confronto e usare nell’app il completamento cronologico per singola occorrenza. Concordare esplicitamente la priorità predefinita. Il caso guida «Leggere un capitolo» seleziona quella bassa.</p>
+<h3 id="economia-prezzi-e-possibilità-concreta-di-recupero">Prezzi e possibilità concreta di recupero</h3>
+<p>La GEB §§13 e 32 considera il risparmio da zero. Con cinque completamenti e un fallimento giornalieri Equilibrato guadagna 48 oro e 19 essenza prima di altre spese. Per un acquisto che richiede G oro ed E essenza occorrono almeno il maggiore tra ⌈G/48⌉ e ⌈E/19⌉ giorni.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Acquisto</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">Essenza</th>
+<th style="text-align: right;">Giorni minimi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Purificazione minore</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td>Bacchetta comune</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td>Bastone raro</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>Equipaggiamento epico</td>
+<td style="text-align: right;">1.200</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td>Equipaggiamento leggendario</td>
+<td style="text-align: right;">3.500</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">73</td>
+</tr>
+<tr class="even">
+<td>Prima Seconda Alba, sole valute</td>
+<td style="text-align: right;">3.000</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">63</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Cosa cambia con le sconfitte.</strong> A parità di attività e algoritmo, al giorno 365 Equilibrato presenta 17.620 oro senza sconfitte, 1.952 con una a settimana, 979 con due, 417 con quattro. A due sconfitte il massimo di fine giornata è 1.079 al giorno 206. Una sconfitta sottrae una percentuale del patrimonio, perciò l’accumulo rallenta. I 63 giorni sono un minimo in assenza di spese. Dal giorno 90 con 1.014 oro, evitando i boss per 42 giorni e mantenendo lo stesso ritmo di attività, si arriva a 3.030 oro. A K 20 in diminuzione non servono altre purificazioni nello scenario. I requisiti narrativi, materiali e astronomici restano autonomi.</p>
+<p><strong>Salvare il famiglio prima della morte.</strong> Ripartire dalla fine del giorno 7 di In crisi. Dal giorno 8, conservare soltanto una semplice e una ordinaria completate, nessun altro fallimento o scontro, e acquistare una purificazione appena possibile. Il modello aggregato produce i saldi seguenti. Queste sette giornate rappresentano una variante separata rispetto al CSV.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Giorno</th>
+<th style="text-align: right;">XP</th>
+<th style="text-align: right;">Oro</th>
+<th style="text-align: right;">Essenza</th>
+<th style="text-align: right;">K</th>
+<th style="text-align: right;">HP</th>
+<th>Intervento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>8</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">97,5</td>
+<td style="text-align: right;">33,7</td>
+<td>Solo attività</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">24,7</td>
+<td>Stato critico</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">77,5</td>
+<td style="text-align: right;">20,2</td>
+<td>Prima purificazione</td>
+</tr>
+<tr class="even">
+<td>11</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">15,7</td>
+<td>Solo attività</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">57,5</td>
+<td style="text-align: right;">13,9</td>
+<td>Seconda purificazione</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td style="text-align: right;">238</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">12,1</td>
+<td>Solo attività</td>
+</tr>
+<tr class="odd">
+<td>14</td>
+<td style="text-align: right;">284</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">37,5</td>
+<td style="text-align: right;">12,1</td>
+<td>Terza purificazione</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il danno giornaliero da K si arresta al giorno 14. Restano necessari cura e monitoraggio. Con Maledictio Bestiae attiva o Empatia ridotta la sopravvivenza va ricalcolata. La proiezione presume che gli impegni successivi possano davvero essere rimodulati. Nessun recupero richiede di marcare come svolto un impegno ignorato.</p>
+<h2 id="economia-8-condizioni-di-accettazione-per-lo-sviluppo-futuro">8. Condizioni di accettazione per lo sviluppo futuro</h2>
+<p>Il <a href="#tecnica">registro delle operazioni</a> previsto alle pp. 43–44 e 75–76 deve poter spiegare ogni saldo con identificatore, data, causa, versione, stato precedente, movimenti, protezioni, stato risultante ed effetti secondari. Il primo criterio è poter prevedere la conseguenza di una scelta e ritrovarla identica dopo un’interruzione.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Prova proposta</th>
+<th>Esito da osservare</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Completamento da notifica e da Oggi sullo stesso identificatore</td>
+<td>Un solo accredito. Per «Leggere un capitolo» restano 40 XP, un solo avanzamento della serie e una sola fornitura.</td>
+</tr>
+<tr class="even">
+<td>Completamento all’ultimo istante della grazia</td>
+<td>A parità di istante prevale il completamento valido. Un avviso consegnato tardi non determina la perdita.</td>
+</tr>
+<tr class="odd">
+<td>Sospensione personale e Sospensione Astrale</td>
+<td>La prima agisce sui vincoli scelti. La sospensione globale delle penalità temporali proposta interrompe anche il danno temporale al famiglio, senza arretrati. La seconda riguarda soltanto l’arena. Restano gli esiti bellici già maturati.</td>
+</tr>
+<tr class="even">
+<td>Annullamento dopo spese, poi nuovo completamento</td>
+<td>Storno collegato alla ricevuta. Registrare per la sola quota già spesa una rettifica sui premi futuri della medesima risorsa. Saldi disponibili mai negativi. Preservare i materiali indispensabili al recupero. Nessun doppio guadagno netto.</td>
+</tr>
+<tr class="odd">
+<td>Cambio di fuso o ora legale</td>
+<td>Il giorno economico segue il fuso del profilo fissato a inizio giornata. Un cambio ha effetto dalla giornata successiva. Le 168 ore della finestra bellica restano assolute. Nessun secondo accredito della stessa occorrenza.</td>
+</tr>
+<tr class="even">
+<td>Chiusura in fase di creazione, tiro di perdita o vittoria</td>
+<td>Operazione interamente presente o assente. Ripresa dallo stato confermato, senza ripetere consumo, tiro o premio.</td>
+</tr>
+<tr class="odd">
+<td>Riapertura dopo 30 giorni</td>
+<td>Stesso risultato del calcolo cronologico con pari eventi e sospensioni. Una sola morte e una sola Eclissi per episodio. Protezioni consumate prima della perdita coperta.</td>
+</tr>
+<tr class="even">
+<td>Stessi ingressi di arena a diversi profili grafici</td>
+<td>Identico esito di impatti, risorse, fasi, ritirata ed eventuale perdita. Nessun avanzamento tattico in sottofondo.</td>
+</tr>
+<tr class="odd">
+<td>XP, oro e MP a zero, equipaggiamento e famiglio assenti</td>
+<td>Resta disponibile una missione reale di base senza costo. Nessun capitolo obbliga a una resurrezione per poter proseguire.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Prima di estendere il catalogo.</strong> Validare con prove distinte le regole di arrotondamento, il tempo necessario al primo lancio, il reddito delle ripetizioni, la frequenza delle purificazioni, le probabilità di perdita per diverse durabilità, il motivo di ogni morte del famiglio e il tempo di ripresa dopo una crisi. Il dossier non fissa una percentuale ottimale di vittorie. Determinarla dopo osservazioni sul primo incontro, separando difficoltà economica e accessibilità.</p>
+<p>Restano fuori dai conteggi Banca Arcana, Patti, Assicurazione artefatti come modulo aggiuntivo, Trasmutazione equivalente, Sacrificio arcano e Contratti di spedizione. Le protezioni già previste dal Master rimangono nel modello. Qualunque variante richiede un confronto con la stessa serie di controllo e una decisione tracciata sui coefficienti.</p>
+</article>
+<article id="tecnica"><a href="#inizio">↑ Indice</a><h1 id="tecnica-arcanum--progetto-tecnico-android">ARCANUM · Progetto tecnico Android</h1>
+<p><strong>Fase 0 · Proposta da valutare</strong></p>
+<p>Il riferimento è il Master Prompt 4.0, §§ 8–15, 25–29 e 60–93. Per gli importi valgono le ipotesi dell’audit economico. Per suono e memoria audio prevale il volume IV, §§ 10–15. Le verifiche sui materiali pubblicati sono riportate al § 2. Le prove su telefono sono ancora da eseguire.</p>
+<p>La scelta da decidere è come far convivere due usi molto diversi dello stesso dispositivo. Chi apre Oggi con pochi secondi a disposizione deve poter completare una missione anche dopo un’interruzione dell’arena. Chi rientra in arena deve ritrovare la partita ferma e la ricompensa accreditata una volta sola. Questi due casi guidano la separazione fra interfacce, simulazione e archivio.</p>
+<h2 id="tecnica-1-decisione-architetturale-proposta">1. Decisione architetturale proposta</h2>
+<p>Adottare <strong>Kotlin e Jetpack Compose per le schermate Android</strong>, Room per lo stato persistente e una simulazione Kotlin/JVM indipendente. Per l’arena propongo di provare per primo <strong>libGDX in una Activity dedicata</strong>, avviata solo all’ingresso in scena. Conservare il disegno su SurfaceView come alternativa misurabile sulla stessa simulazione. La scelta del renderer resta reversibile fino al collaudo.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Criterio</th>
+<th>Kotlin + libGDX</th>
+<th>Godot 4 Compatibility</th>
+<th>Canvas nativo e SurfaceView</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oggi, testo adattivo e TalkBack</td>
+<td>Compose senza avvio del gioco</td>
+<td>Se anche l’agenda usa il motore, occorre verificare la semantica dei controlli e il costo di avvio</td>
+<td>Stesso vantaggio di Compose</td>
+</tr>
+<tr class="even">
+<td>Android e persistenza</td>
+<td>Room e servizi Android nello stesso processo</td>
+<td>Plugin Android o inserimento del motore in una vista nativa. Occorrono contratti fra linguaggi e cicli di vita</td>
+<td>API dirette e sola piattaforma Android</td>
+</tr>
+<tr class="odd">
+<td>Arene e contenuti</td>
+<td>Atlas, SpriteBatch, caricamento asset, input e viewport disponibili</td>
+<td>Editor di scene, animazioni 2D e strumenti per gli artisti più estesi</td>
+<td>Disegno e input disponibili. Vanno costruiti gestione degli atlas, ordinamento, cache, particelle e strumenti di ispezione</td>
+</tr>
+<tr class="even">
+<td>Test del regolamento</td>
+<td>Test JVM senza GPU</td>
+<td>Se la logica è in GDScript servono anche test del motore. Mantenerla in Kotlin richiede passaggi attraverso il plugin</td>
+<td>Test JVM identici alla prima opzione</td>
+</tr>
+<tr class="odd">
+<td>Rischio da dimostrare</td>
+<td>Librerie native per ABI, superficie GL e cadenza dei fotogrammi</td>
+<td>Peso base, tempi, plugin e coerenza del salvataggio tra motore e Android</td>
+<td>Costo di sviluppo degli strumenti e tempi di disegno a carico elevato</td>
+</tr>
+<tr class="even">
+<td>Quando preferirlo</td>
+<td>Più arene future e riuso sistematico di sprite ed effetti</td>
+<td>Produzione affidata soprattutto all’editor di scene, con integrazione Android collaudata</td>
+<td>Arena contenuta, benefici misurati di semplicità, peso o consumo</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Come convalidare la scelta dopo il via libera.</strong> Portare lo stesso replay, lo stesso atlas e gli stessi comandi su libGDX e SurfaceView. Usare sullo stesso A54 una prova breve per escludere problemi di avvio, perdita del contesto, input, accessibilità o duplicazione delle operazioni. Portare i candidati idonei alla prova prolungata del § 8. Se Canvas soddisfa gli stessi limiti con meno dipendenze e senza richiedere un motore grafico artigianale, preferirlo per il primo rilascio. Se entrambi falliscono, identificare il collo di bottiglia prima di estendere il confronto a Godot. Nessun sistema di gioco deve dipendere dal vincitore della prova.</p>
+<p><strong>Fattibilità sull’A54.</strong> Una sola scena alla volta, tre avversari comuni oppure un boss, circa venti proiettili e nessuna simulazione 3D rendono plausibile puntare a 30 FPS. La quantità di pixel ridisegnati più volte, le copie delle texture, la memoria dei decoder e la stabilità termica possono limitare il risultato anche con pochi personaggi. Il modello di riferimento SM-A546B ha, secondo il dossier, Exynos 1380, Mali-G68 MP5 e schermo 1080 × 2340 fino a 120 Hz. La disponibilità effettiva di RAM, la versione Android, lo spazio e le condizioni del singolo telefono restano da rilevare. La frequenza del pannello non decide la frequenza del gioco.</p>
+<h2 id="tecnica-2-verifiche-svolte-e-dipendenze">2. Verifiche svolte e dipendenze</h2>
+<h3 id="tecnica-ambiente-osservato">Ambiente osservato</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Controllo eseguito</th>
+<th>Esito</th>
+<th>Conseguenza</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sistema e strumenti Java</td>
+<td>Linux x86-64, runtime OpenJDK 21.0.13. Nessun compilatore javac nel percorso o nella directory dei binari del runtime</td>
+<td>Per la build occorrerà un JDK completo</td>
+</tr>
+<tr class="even">
+<td>Percorso dei comandi e cartelle usuali</td>
+<td>Nessun gradle, kotlinc, sdkmanager, adb, aapt2 o emulator trovato. Nessun SDK configurato nelle variabili Android</td>
+<td>Il wrapper Gradle e i plugin del progetto potranno fornire Gradle e il compilatore Kotlin. SDK, piattaforme e strumenti Android andranno predisposti</td>
+</tr>
+<tr class="odd">
+<td>Motore alternativo</td>
+<td>Godot 4.7.2 per Linux disponibile. Nessun modello di esportazione trovato nella cartella utente standard</td>
+<td>Disponibilità dell’editor accertata. Esportazione Android da provare</td>
+</tr>
+<tr class="even">
+<td>Cataloghi Maven</td>
+<td>Metadati delle coordinate sotto consultati su Google Maven e Maven Central</td>
+<td>Possibile definire una matrice candidata. Grafo completo e build da verificare</td>
+</tr>
+<tr class="odd">
+<td>Backend Android libGDX</td>
+<td>Letti manifest dell’AAR, sorgenti Android e libreria nativa ARM64 pubblicati</td>
+<td>Esiti circoscritti ai file indicati sotto</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nessuna dipendenza è stata installata. Non sono stati prodotti pacchetti, eseguiti test applicativi o raccolte misure sul Galaxy A54.</p>
+<h3 id="tecnica-matrice-candidata-per-la-prima-prova">Matrice candidata per la prima prova</h3>
+<p>Queste versioni individuano un insieme riproducibile da provare, senza attribuirgli lo stato di configurazione definitiva. Il gruppo di versioni di AndroidX Compose è gestito dalla distinta delle dipendenze, o BOM.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Riferimenti controllati</th>
+<th>Verifica da chiudere</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Compilazione</td>
+<td>JDK 17, Gradle 8.13, Android Gradle Plugin 8.13.2, compileSdk 36</td>
+<td>La tabella AGP 8.13 riporta Gradle 8.13, JDK 17 e API fino a 36.1. Rivalutare il target richiesto dal canale di distribuzione alla data di rilascio</td>
+</tr>
+<tr class="even">
+<td>Kotlin</td>
+<td>Plugin Kotlin e Compose Compiler 2.3.20, KSP 2.3.6, coroutines-android 1.10.2</td>
+<td>Compatibilità dichiarata di Kotlin con AGP e Gradle consultata. Provare generazione Room e build con ottimizzazione R8</td>
+</tr>
+<tr class="odd">
+<td>Interfaccia</td>
+<td>Compose BOM 2025.10.01, Material 3 1.4.0, activity-compose 1.11.0, navigation-compose 2.9.5, core-ktx 1.17.0</td>
+<td>Contrasto, accessibilità, navigazione e ripristino dello stato</td>
+</tr>
+<tr class="even">
+<td>Dati e lavoro differibile</td>
+<td>room-runtime e room-compiler 2.8.4, datastore-preferences 1.2.0, work-runtime-ktx 2.11.0</td>
+<td>Migrazioni, regole temporali e riavvio. AlarmManager appartiene al sistema Android</td>
+</tr>
+<tr class="odd">
+<td>Arena</td>
+<td>gdx, gdx-backend-android e gdx-platform 1.14.2, gdx-jnigen-loader 2.5.2</td>
+<td>Inclusione delle librerie native per ogni ABI distribuita e verifica del pacchetto</td>
+</tr>
+<tr class="even">
+<td>Alternativa</td>
+<td>Godot 4 Compatibility</td>
+<td>Licenza MIT del motore. Mantenere anche avvisi e attribuzioni delle sue dipendenze se selezionato</td>
+</tr>
+</tbody>
+</table></div>
+<p>I metadati Maven consultati dei componenti applicativi e dei plugin elencati dichiarano <strong>Apache 2.0</strong>. Inventariare separatamente JDK, SDK, strumenti di build, dipendenze transitive, font e asset. Prima di distribuire conservare testi delle licenze, avvisi applicabili, origini, versioni, impronte dei file ed eventuali modifiche. Usare versioni bloccate e verificare la distinta finale dei componenti inclusi in ciascun pacchetto.</p>
+<p><strong>Tre riscontri specifici sulla versione 1.14.2</strong></p>
+<ol type="1">
+<li>Il manifest del backend Android dichiara il livello API minimo 21 e OpenGL ES 2.0 richiesto. Il minimo dell’app dipenderà dall’intero insieme delle dipendenze e dai dispositivi collaudati.</li>
+<li>Nella libreria libgdx.so del pacchetto arm64-v8a, i tre segmenti ELF di caricamento letti con readelf hanno allineamento 0x4000, pari a 16 KiB. Restano da controllare tutte le altre librerie, l’allineamento nel pacchetto finale e l’avvio su un sistema a pagine da 16 KiB.</li>
+<li>Nei sorgenti AndroidGraphics i metodi setForegroundFPS e setVSync hanno corpo vuoto. Per limitare il consumo provare il disegno su richiesta sincronizzato con il display, verificando i ridisegni causati dagli eventi touch. A 60 Hz l’obiettivo di 30 FPS corrisponde a un fotogramma ogni due aggiornamenti, a 120 Hz ogni quattro. Misurare i fotogrammi realmente presentati. Con frequenza variabile governare la cadenza con i tempi di presentazione.</li>
+</ol>
+<h3 id="tecnica-fonti-direttamente-consultate">Fonti direttamente consultate</h3>
+<ul>
+<li><a href="https://developer.android.com/build/releases/agp-8-13-0-release-notes">Compatibilità AGP</a>, <a href="https://kotlinlang.org/docs/gradle-configure-project.html">Kotlin e Gradle</a>, <a href="https://developer.android.com/build/kotlin-support">Kotlin e R8</a>.</li>
+<li><a href="https://dl.google.com/dl/android/maven2/androidx/compose/compose-bom/2025.10.01/compose-bom-2025.10.01.pom">Compose BOM</a>, <a href="https://dl.google.com/dl/android/maven2/androidx/room/room-runtime/2.8.4/room-runtime-2.8.4.pom">Room</a>, <a href="https://dl.google.com/dl/android/maven2/androidx/work/work-runtime-ktx/2.11.0/work-runtime-ktx-2.11.0.pom">WorkManager</a>, <a href="https://dl.google.com/dl/android/maven2/androidx/datastore/datastore-preferences/1.2.0/datastore-preferences-1.2.0.pom">DataStore</a>.</li>
+<li><a href="https://repo.maven.apache.org/maven2/com/badlogicgames/gdx/gdx-backend-android/1.14.2/gdx-backend-android-1.14.2.pom">Metadati del backend</a>, <a href="https://repo.maven.apache.org/maven2/com/badlogicgames/gdx/gdx-backend-android/1.14.2/gdx-backend-android-1.14.2-sources.jar">sorgenti Android</a>, <a href="https://repo.maven.apache.org/maven2/com/badlogicgames/gdx/gdx-platform/1.14.2/gdx-platform-1.14.2-natives-arm64-v8a.jar">binario ARM64</a>, <a href="https://developer.android.com/guide/practices/page-sizes">pagine da 16 KiB</a>, <a href="https://docs.godotengine.org/en/stable/about/complying_with_licenses.html">licenze Godot</a>.</li>
+</ul>
+<h2 id="tecnica-3-moduli-e-autorità-dei-dati">3. Moduli e autorità dei dati</h2>
+<p>Tre moduli fisici bastano per rappresentare questa separazione. Per il primo traguardo ne bastano due. I moduli descritti sono proposte di progetto.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Modulo</th>
+<th>Dipendenze interne</th>
+<th>Responsabilità</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dominio Kotlin/JVM</td>
+<td>Nessuna</td>
+<td>Tipi, regole temporali ed economiche, validatori, combattimento deterministico, contratti di lettura e scrittura. Riceve tempo e casualità come ingressi espliciti</td>
+</tr>
+<tr class="even">
+<td>App Android</td>
+<td>Dominio, poi Arena</td>
+<td>Compose, navigazione, stato osservabile, coordinamento dei comandi, Room, allegati, DataStore, backup, allarmi e servizi Android. Compone le dipendenze esplicitamente</td>
+</tr>
+<tr class="odd">
+<td>Arena Android, dalla fase 2</td>
+<td>Dominio</td>
+<td>Activity, adattamento degli input, caricamento scene, disegno, controlli accessibili e segnali sonori. Riceve le interfacce dal processo dell’app</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Percorso di una modifica</strong></p>
+<ol type="1">
+<li>Oggi, la notifica, il lavoro differibile o l’arena inviano una richiesta con identità dell’operazione e dell’oggetto interessato.</li>
+<li>Il coordinatore dell’app apre una transazione Room. Legge lo stato rilevante e la sua revisione, poi chiede al dominio di calcolare l’esito secondo il regolamento applicabile.</li>
+<li>La transazione registra insieme fatti, effetti, ricevuta ed eventuali allarmi da ripianificare. In caso di errore nessuna di queste modifiche diventa visibile.</li>
+<li>Le schermate ricevono lo stato aggiornato tramite Flow. Una coda persistente completa gli effetti esterni a Room, come cancellare un allarme. Un nuovo tentativo è sicuro.</li>
+<li>Il renderer riceve un quadro immutabile dello scontro. Può interpolare una posizione senza alterare la posizione autorevole della simulazione.</li>
+</ol>
+<p><strong>Confine di fiducia.</strong> Una sola base Room contiene impegni, risorse, inventario, sessioni e ricevute. DataStore conserva preferenze di presentazione come profilo visivo, movimento e volumi. Difficoltà, fuso delle ricorrenze, versioni delle regole e condizioni del premio risiedono in Room. Nessun file di preferenze può riscrivere l’oro. Il livello corrente deriva dall’XP, il massimo storico è un fatto distinto. Il registro conserva le variazioni. Le viste statistiche e le cache sono ricostruibili.</p>
+<h2 id="tecnica-4-schema-logico-e-vincoli">4. Schema logico e vincoli</h2>
+<p>Identificatori locali stabili, creati offline. Le relazioni utente includono l’identità del profilo. Le chiavi esterne impediscono riferimenti tra profili e le revisioni crescono a ogni modifica confermata. Gli istanti assoluti sono in UTC con precisione in millisecondi, le date civili conservano il fuso IANA o la scelta esplicita di seguire il dispositivo. Importi interi e unità frazionarie a scala fissa evitano divergenze di arrotondamento.</p>
+<h3 id="tecnica-archivio-operativo-della-fase-1">Archivio operativo della fase 1</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Entità e relazioni</th>
+<th>Attributi e vincoli principali</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Profilo → personaggio</td>
+<td>Un personaggio per profilo. Nome, aspetto, orientamento, storico di difficoltà con inizio validità, versione regole e massimo livello raggiunto</td>
+</tr>
+<tr class="even">
+<td>Profilo → progetto → attività</td>
+<td>Progetto facoltativo. Titolo, descrizione, note, origine personale o narrativa, categoria, priorità, grado, durata, date, grado di vincolo, grazia, previsione e stato. Le missioni narrative non diventano impegni personali automaticamente</td>
+</tr>
+<tr class="odd">
+<td>Attività → sottoattività e checklist</td>
+<td>Padre facoltativo, nessun ciclo. Posizione univoca per lista e stato per voce. Una voce non assegna automaticamente un premio indipendente</td>
+</tr>
+<tr class="even">
+<td>Attività ↔︎ tag e statistica</td>
+<td>Associazioni univoche per coppia. Pesi delle statistiche validati nel totale. La quota distribuita non supera i punti guadagnati</td>
+</tr>
+<tr class="odd">
+<td>Abitudine → periodo → registrazione</td>
+<td>Frequenza, misura, obiettivo, sospensioni. Più misure per periodo, una sola maturazione della ricompensa al raggiungimento del requisito. Serie ricostruibili dai periodi</td>
+</tr>
+<tr class="even">
+<td>Appuntamento ↔︎ attività</td>
+<td>Inizio e fine, eventi di più giorni e giornata intera con fine esclusiva. Un blocco di tempo pianifica il lavoro senza completarlo</td>
+</tr>
+<tr class="odd">
+<td>Serie → occorrenza → eccezione</td>
+<td>Identità univoca per serie e occorrenza originaria. Inizio e termine effettivi, eccezione di spostamento o esclusione, istante ultimo valido, stato e revisione. Anche la missione singola ha un’occorrenza</td>
+</tr>
+<tr class="even">
+<td>Occorrenza → promemoria → consegna</td>
+<td>Molti anticipi o istanti assoluti. Identità per avviso, occorrenza e revisione della pianificazione. Un posticipo conserva il legame con la stessa attività</td>
+</tr>
+<tr class="odd">
+<td>Sospensione → ambito</td>
+<td>Inizio incluso, fine esclusa. Singola missione, abitudine, categoria o tutte le penali temporali. Intervalli sovrapposti uniti in lettura</td>
+</tr>
+<tr class="even">
+<td>Sessione focus → intervalli</td>
+<td>Attività facoltativa, durata prevista, tempo attivo, pause, identificativo dell’avvio del dispositivo e stato. Una sola sessione attiva per profilo</td>
+</tr>
+<tr class="odd">
+<td>Allegato → elemento personale</td>
+<td>Identità opaca del file privato, tipo, dimensione e impronta. Collegamento separato per allegati esterni. Mai identificare un file a partire dal titolo digitato</td>
+</tr>
+<tr class="even">
+<td>Storico e diario</td>
+<td>Data, testo, tag, protezione, cronologia. Diario completo in una fase successiva. Le annotazioni private non entrano nelle formule</td>
+</tr>
+<tr class="odd">
+<td>Risorsa e statistica → saldo</td>
+<td>Una riga per profilo e risorsa o statistica. XP, oro, mana, essenza, punti crescita e abilità distinti. Corruzione fra 0 e 100. Limiti e regole per statistiche personalizzate versionati</td>
+</tr>
+<tr class="even">
+<td>Operazione → movimenti</td>
+<td>Causa, riferimento opaco, istante, sequenza, versione delle regole, valori prima e dopo, effetti secondari e riferimento all’eventuale rettifica. Identità dell’operazione unica</td>
+</tr>
+<tr class="odd">
+<td>Coda di consegna e controllo del tempo</td>
+<td>Esito atteso dell’allarme, revisione, tentativi e prossimo controllo. Ultimo intervallo riconciliato e operazioni periodiche già applicate</td>
+</tr>
+</tbody>
+</table></div>
+<p>Gli stati dell’attività sono da iniziare, in corso, completata, rinviata, sospesa, fallita e archiviata. Lo stato economico dell’occorrenza è separato. Archiviare un fatto già contabilizzato conserva la ricevuta. La cancellazione espressa dei dati personali rimuove anche note, allegati privati e indici di ricerca associati. Gli eventuali movimenti necessari all’integrità contabile restano privi di testo personale. La cancellazione dell’intero profilo elimina anche quelli.</p>
+<h3 id="tecnica-estensione-della-fase-2-e-del-mondo">Estensione della fase 2 e del mondo</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Entità e invarianti</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cataloghi locali</td>
+<td>Versioni di regole, definizioni di statistiche, oggetti, componenti, ricette, abilità, nemici, incontri e regioni. Le versioni necessarie a una sessione aperta restano leggibili</td>
+</tr>
+<tr class="even">
+<td>Inventario e Forgia</td>
+<td>Quantità impilabili per tipo e variante. Un ID per pezzo unico, proprietario, posizione, durabilità, stato, protezione e vincoli. Un pezzo distrutto non rientra in uso. Durabilità nulla conserva il diritto di riparazione se il pezzo esiste</td>
+</tr>
+<tr class="odd">
+<td>Magia e alchimia</td>
+<td>Incantesimo → revisioni → componenti ordinati, con formula e budget. Ricetta → ingredienti. Produzione → lotto, risultati ed eventuale scadenza. La sessione conserva la versione equipaggiata</td>
+</tr>
+<tr class="even">
+<td>Corruzione ed effetti</td>
+<td>Istanza della maledizione, origine, intensità, decorrenza, periodicità, fine o cura e prossimo indice dovuto. Unicità per istanza e indice. L’Eclissi registra il proprio ciclo e si riarma solo sotto il 60%</td>
+</tr>
+<tr class="odd">
+<td>Famiglio e memoriale</td>
+<td>Identità persistente, progresso, HP, energia, affinità, corruzione, stato e ciclo vitale. Una morte per ciclo. Un rituale valido apre il ciclo successivo sullo stesso ID e lascia consultabile il memoriale precedente</td>
+</tr>
+<tr class="even">
+<td>Spedizione e scontro</td>
+<td>Incontro, versione del catalogo, partecipanti, risorse impegnate, ultimo stato consistente e risultato. Una sessione attiva per profilo e un solo esito economico per spedizione iniziale</td>
+</tr>
+<tr class="odd">
+<td>Progressione futura</td>
+<td>Regione → luoghi e percorsi. Dungeon → stanze ed eventi. Missioni narrative, Ordini e reputazione, eventi astronomici, piante, serra, torre e arredi. Premi unici per profilo, definizione ed eventuale edizione</td>
+</tr>
+<tr class="even">
+<td>Storia e analisi</td>
+<td>Imprese, titoli, reliquie, bestiario e memoriali conservano la data di acquisizione. Le aggregazioni temporali separano produttività, progressione RPG e battaglie</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Indici da verificare su dati voluminosi.</strong> Profilo, stato e scadenza per Oggi. Profilo e inizio per il calendario, con controllo sulla fine per gli eventi già iniziati. Stato e prossimo istante per avvisi ed effetti. Profilo, tipo di fonte e istante per l’XP mobile. Sessione e sequenza per i salvataggi. Ricerca testuale limitata ai campi autorizzati, con esclusione del diario protetto dagli indici in chiaro. Verificare i piani delle query prima di introdurre aggregati persistenti.</p>
+<h2 id="tecnica-5-contratti-e-integrità-transazionale">5. Contratti e integrità transazionale</h2>
+<h3 id="tecnica-operazioni-persistenti">Operazioni persistenti</h3>
+<p>Ogni richiesta indica versione del contratto, profilo, identificativo dell’operazione, identità dell’oggetto, revisione attesa e parametri. Il coordinatore assegna istante di ricezione e ordine locale. Per le variazioni di stato conserva anche una <strong>chiave di effetto</strong>. Serve quando due sorgenti indipendenti assegnano due identificativi diversi alla medesima intenzione.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Richiesta</th>
+<th>Controllo nel dominio</th>
+<th>Risposta e scritture indivisibili</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Completa occorrenza</td>
+<td>Occorrenza corrente e completabile. Verifica dell’eventuale diritto già maturato</td>
+<td>Stato, ricevuta, premio effettivo, progressione, eventuale purificazione, avvisi da ritirare</td>
+</tr>
+<tr class="even">
+<td>Annulla completamento</td>
+<td>Ricevuta originale attiva e rettifica ancora assente</td>
+<td>Riapertura, movimento compensativo collegato e aggiornamento dei conteggi. Un secondo annullamento restituisce la ricevuta esistente</td>
+</tr>
+<tr class="odd">
+<td>Riconcilia scadenza</td>
+<td>Vincolo esplicito, termine superato, assenza di sospensione, stato compatibile, penale non già contabilizzata</td>
+<td>Esito dell’occorrenza, perdita effettiva, eventuale protezione consumata e conseguenze derivate</td>
+</tr>
+<tr class="even">
+<td>Crea magia o pozione</td>
+<td>Catalogo attivo, componenti compatibili, risorse libere, preventivo aggiornato</td>
+<td>Addebito, consumo dei materiali, registrazione del prodotto e nuova revisione dello stato</td>
+</tr>
+<tr class="odd">
+<td>Entra in arena</td>
+<td>Nessuna altra sessione attiva, costi e rischio mostrati, equipaggiamento ancora disponibile</td>
+<td>Sessione e stato iniziale, regole bloccate per lo scontro, risorse impegnate, identità del tentativo</td>
+</tr>
+<tr class="even">
+<td>Usa un oggetto</td>
+<td>Sessione e sequenza valide, pezzo presente e utilizzabile</td>
+<td>Consumo e stato della simulazione allo stesso punto. Un doppio invio non consuma il secondo oggetto</td>
+</tr>
+<tr class="odd">
+<td>Risolvi spedizione</td>
+<td>Esito generato dalla simulazione, ultimo stato valido e spedizione ancora aperta</td>
+<td>Esito, eventuali perdite e premi, modifica dell’inventario, salute, memoriale se dovuto, liberazione degli impegni e chiusura</td>
+</tr>
+<tr class="even">
+<td>Celebra il rituale</td>
+<td>Famiglio deceduto nel ciclo indicato, tutti i requisiti e costi disponibili</td>
+<td>Consumo completo delle risorse e nuova condizione dello stesso famiglio. Se manca un requisito non si addebita nulla</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il coordinatore restituisce ricevuta e revisione confermate, oppure un rifiuto motivato. Una richiesta identica già applicata riceve la stessa ricevuta. Lo stesso identificatore con parametri diversi è un conflitto. Con revisione superata si rilegge l’oggetto e si richiede nuova conferma se cambiano costo o rischio. Un errore di scrittura conserva l’ultimo stato confermato ed espone un’opzione per riprovare.</p>
+<p><strong>Due completamenti contemporanei.</strong> Un impegno ordinario scade alle 18 con dieci minuti di grazia. Due richieste di completamento, una dalla notifica e una da Oggi, sono ricevute alle 18:10:00.000. L’ultimo istante è valido e precede la valutazione della penale a parità di tempo. La chiave del premio identifica l’occorrenza e il relativo ciclo di completamento indipendentemente dall’interfaccia. A priorità base, senza serie, corruzione o riduzioni, entrambe le schermate leggono la stessa ricevuta di 40 XP, 12 oro, 4 essenza e 4 punti crescita. Dalle 18:10:00.001 il processo di riconciliazione trova l’occorrenza completata. Se l’elaborazione cambia l’ordine di arrivo, usare l’istante di ricezione registrato dal coordinatore e, se necessario, rettificare una valutazione prematura nel registro.</p>
+<p><strong>Rettifica proposta.</strong> Conservare l’esatto premio originario, inclusi arrotondamenti e fonti. Alla riapertura stornare ciò che è disponibile. Se 9 dei 12 ori erano già stati spesi e il saldo residuo è 3, addebitare 3 e registrare i 9 restanti come compensazione futura, limitata a quella risorsa. La stessa voce non può essere recuperata due volte. Un nuovo completamento della stessa occorrenza riattiva il diritto originario al netto di quanto ancora da compensare. Nell’esempio, se non vi sono stati altri accrediti, il nuovo saldo torna a 3 e i 9 pendenti sono estinti. Escludere materiali garantiti per il recupero, vietare saldi negativi e preservare oggetti e fatti già utilizzati in altre transazioni. Mostrare l’effetto prima della conferma. La correzione di un dato personale resta sempre disponibile, anche in assenza di risorse. Importi, limiti ed effetti a catena sono da validare con l’audit economico.</p>
+<h3 id="tecnica-comandi-durante-lo-scontro">Comandi durante lo scontro</h3>
+<ul>
+<li><strong>Il passo candidato è di 60 aggiornamenti logici al secondo.</strong> A 30 FPS il disegno rappresenta in media due aggiornamenti per immagine. L’input è ordinato per passo e sequenza. Posizioni, collisioni, esito di un colpo e durata degli stati dipendono dalla simulazione. La Frattura di quattro secondi occuperebbe 240 passi logici.</li>
+<li>Il dominio riceve movimento, attacco, schivata, parata, selezione, uso e conferma della ritirata. Emette stato dei partecipanti, attacchi annunciati, eventi confermati e risultati. I suoni di successo seguono la decisione logica. Una notifica Android può aprire l’agenda senza risolvere la battaglia.</li>
+<li>In Sospensione Astrale completa si arrestano passi, danno, rigenerazione e durata degli stati. L’elenco accessibile consente di scegliere bersaglio e azione. Alla ripresa si convalida la scelta una volta. Si scarta l’intervallo di tempo durante il quale il gioco è rimasto fermo.</li>
+<li>Un solo proprietario della sessione può produrre passi. Nel passaggio tra Activity, alla perdita del primo piano o del contesto GL si invalidano le richieste precedenti, si neutralizzano i tocchi mantenuti e si ricostruiscono gli asset a partire dagli ID. Il rientro mostra la pausa. Nessun recupero accelerato dei secondi trascorsi.</li>
+<li>Il salvataggio contiene versione, ID e revisione, passo, generatore casuale e posizione nella sequenza, fase del boss, attori, proiettili, indicatori di rischio, stati, timer, comandi accettati ed effetti già applicati. Conservare il precedente stato valido fino alla conferma del successivo. Niente riferimenti a texture o dispositivi audio.</li>
+<li>Salvare ai cambi di fase, al consumo di risorse, alle decisioni irreversibili, al passaggio in pausa e a intervalli brevi da misurare. Provare due secondi come intervallo massimo fra copie periodiche in condizioni ordinarie. In caso di arresto improvviso il movimento successivo all’ultima copia può andare perso. Gli effetti economici confermati devono sempre riapparire con la copia coerente. Se la scrittura fallisce sospendere le azioni irreversibili e rendere esplicito l’errore.</li>
+<li>Mantenere il carico di persistenza fuori dal thread grafico. Durante una scrittura critica il dominio conserva una barriera logica per le azioni dipendenti. L’animazione può proseguire senza annunciare un esito ancora incerto.</li>
+</ul>
+<p><strong>Concorrenza con l’agenda.</strong> Impegnare soltanto la dotazione necessaria allo scontro. Un’azione esterna che completa una missione può accreditare oro senza aspettare la fine della battaglia. Applicare gli esiti come variazioni sulle righe correnti. Sovrascrivere l’intero profilo con la vecchia copia della sessione farebbe perdere quell’accredito. Se nel frattempo cambia un requisito importante, come la disponibilità del famiglio, coordinare un punto di pausa e aggiornare lo scontro prima del comando successivo. I movimenti di risorse e la revisione della sessione interessata cambiano insieme.</p>
+<h2 id="tecnica-6-tempo-civile-e-promemoria">6. Tempo civile e promemoria</h2>
+<h3 id="tecnica-orologi-e-riconciliazione">Orologi e riconciliazione</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Caso</th>
+<th>Regola proposta</th>
+<th>Esempio verificabile</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Appuntamento con luogo e ora</td>
+<td>Memorizzare data e ora locali, fuso dell’evento, istante risultante e decisione in caso di ambiguità</td>
+<td>Un appuntamento fissato a Roma resta legato a Roma durante un viaggio</td>
+</tr>
+<tr class="even">
+<td>Abitudine alle 8 locali</td>
+<td>Generare dal calendario nel fuso prescelto. La serie può seguire esplicitamente il dispositivo</td>
+<td>Il passaggio all’ora legale conserva le 8. L’intervallo tra due giorni può essere di 23 ore</td>
+</tr>
+<tr class="odd">
+<td>Ora mancante o ripetuta</td>
+<td>Proporre lo spostamento in avanti della durata del salto o, se ambigua, la prima delle due occorrenze. Mostrare l’esito e consentire la scelta</td>
+<td>A Roma le 02:30 del 29 marzo 2026 diventano le 03:30. Il 25 ottobre 2026 le 02:30 hanno due possibili offset ma un solo diritto al premio</td>
+</tr>
+<tr class="even">
+<td>Giornata intera o attività senza orario</td>
+<td>Data civile, senza allarme implicito alla mezzanotte. Per una scadenza vincolante serve un termine visibile</td>
+<td>Aggiungere una voce senza scadenza non genera una futura perdita automatica</td>
+</tr>
+<tr class="odd">
+<td>XP giornaliera e finestra bellica</td>
+<td>Fuso economico fissato all’inizio della giornata. Cambi efficaci dal giorno successivo. Finestra mobile proposta delle ultime 168 ore, aperta all’inizio e chiusa alla fine</td>
+<td>Cambiare fuso non crea un secondo budget del giorno. Un accredito di 168 ore esatte esce dal conteggio</td>
+</tr>
+<tr class="even">
+<td>Focus e durata attiva</td>
+<td>Tempo monotono che include il sonno del sistema sullo stesso avvio, meno le pause. Dopo il riavvio controllare il tempo civile e segnalare intervalli dubbi</td>
+<td>Uno schermo spento non azzera la sessione. Una correzione di orologio non moltiplica le ricompense</td>
+</tr>
+<tr class="odd">
+<td>Effetti periodici</td>
+<td>Chiave per istanza e indice dovuto. Intervalli reali di 24 o 72 ore distinti dalle ricorrenze del calendario</td>
+<td>Due riaperture consecutive non addebitano di nuovo lo stesso effetto</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per una serie infinita generare solo una finestra utile di date, più le occorrenze passate ancora da riconciliare. Conservare l’identità originaria quando si rinvia una singola data. Con “questa e le successive” chiudere la vecchia regola e aprire la nuova dallo spartiacque concordato. Una modifica non riscrive il passato o ricrea premi per date già trattate.</p>
+<p>Alla riapertura, al riavvio, dopo un cambio del fuso e prima di operazioni sensibili, elaborare in ordine gli intervalli maturati. Il cursore di avanzamento e gli effetti corrispondenti avanzano nella stessa transazione. Per lunghe assenze usare lotti ripetibili, con visualizzazione degli impegni anche durante l’elaborazione. Conservare l’ordine quando un effetto modifica il successivo, per esempio un cambiamento di corruzione prima del danno al famiglio.</p>
+<p>Confrontare il tempo civile con quello monotono sullo stesso avvio. In caso di salto ambiguo o rientro con data inattendibile, mostrare il periodo da esaminare e sospendere le conseguenze irreversibili dubbie. Il ritorno indietro dell’orologio non riapre periodi già contabilizzati. L’app resta utilizzabile offline senza servizi di verifica esterni.</p>
+<p>La sospensione esplicita per malattia o vacanza esclude gli obblighi indicati per il periodo coperto, senza completamenti, premi o recupero retroattivo delle penali escluse. La proposta di sospensione globale comprende il deterioramento temporale del famiglio. Conservare gli esiti bellici già maturati. La normale chiusura dell’app non attiva la sospensione.</p>
+<h3 id="tecnica-pianificazione-degli-avvisi-android">Pianificazione degli avvisi Android</h3>
+<ol type="1">
+<li><strong>Al primo promemoria</strong> spiegare il beneficio e chiedere il permesso di notifica da Android 13. Verificare anche l’abilitazione del canale. Se il permesso o il canale è disattivato, mostrare nell’agenda lo stato reale e offrire le impostazioni. Nessun effetto punitivo deriva dal rifiuto del permesso.</li>
+<li><strong>Per una richiesta realmente puntuale</strong> controllare l’accesso agli allarmi esatti da Android 12. Proporre SCHEDULE_EXACT_ALARM soltanto per gli avvisi scelti dall’utente che lo richiedono. Senza accesso, indicare il possibile ritardo, offrire un avviso approssimativo e mantenere il termine visibile nell’app.</li>
+<li><strong>Per gli altri casi</strong> usare allarmi non esatti e lavoro differibile per riordino, riconciliazione e manutenzione. Il minimo di 15 minuti per un lavoro periodico di WorkManager e le restrizioni del sistema ne impediscono l’uso come timer puntuale. Calcolare il prossimo istante civile di una ricorrenza invece di ripeterla ogni 24 ore.</li>
+<li><strong>Per ogni consegna</strong> associare un’azione esplicita e immutabile a profilo, avviso e revisione mediante identità distinta. I parametri accessori da soli non distinguono due PendingIntent. Convalidare l’occorrenza prima di pubblicare, completare o posticipare. Una notifica obsoleta apre il dettaglio aggiornato senza operare su un’altra data.</li>
+<li><strong>Per il recupero</strong> ricostruire gli allarmi dopo il riavvio e lo sblocco, il ripristino, l’aggiornamento dell’app, il cambio di ora o fuso e la nuova concessione dell’accesso esatto. Android può arrestare l’app e cancellare gli allarmi esatti futuri alla revoca. Verificare i permessi al ritorno in primo piano e ripianificare. Durante l’arresto forzato non promettere consegne.</li>
+<li><strong>Per evitare duplicati</strong> conservare in Room la pianificazione desiderata e la revisione. Se l’app si chiude dopo la registrazione nel sistema ma prima della conferma locale, ripetere la registrazione con la stessa identità. Per un avviso già mostrato, aggiornare la stessa notifica senza ripetere il suono. Raggruppare gli arretrati superati in un riepilogo.</li>
+</ol>
+<p>Canali distinti per impegni e scadenze, focus, riepiloghi e avvisi del Regno. Le fasce di silenzio, le preferenze narrative, i controlli Android e il blocco schermo prevalgono sul contenuto decorativo. Consentire più promemoria, riepiloghi mattutini e serali, posticipo e completamento. Il posticipo di un avviso non estende automaticamente la scadenza. Su schermo bloccato oscurare i contenuti privati e richiedere lo sblocco per azioni sensibili. Nessuna notifica narrativa deve indurre senso di colpa.</p>
+<p>Fonti Android per <a href="https://developer.android.com/develop/background-work/services/alarms">allarmi e revoche</a>, <a href="https://developer.android.com/develop/ui/compose/notifications/notification-permission">permesso di notifica</a> e <a href="https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work">lavoro differibile</a>.</p>
+<h2 id="tecnica-7-privacy-copie-locali-e-recupero">7. Privacy, copie locali e recupero</h2>
+<p>L’applicazione principale opera in modalità aereo. Nessun accesso di rete, account, tracker o sincronizzazione è necessario al nucleo. Verificare il manifest risultante dopo l’unione delle dipendenze. Calendari di terzi e integrazioni di rete restano opzioni future. Non richiedere autorizzazioni per il calendario, l’intero archivio o sensori che la funzione attiva non usa.</p>
+<p>Conservare il database e gli allegati importati nell’area privata del profilo Android. Se l’utente preferisce un collegamento esterno, gestire la revoca dell’accesso, il documento spostato e l’indisponibilità offline. Le fotografie, i titoli, le note e i percorsi dei documenti non entrano nei log tecnici. Prevedere sblocco del diario tramite biometria o credenziale del dispositivo, chiave locale in Android Keystore e ricerca protetta disponibile solo dopo lo sblocco.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Passaggio</th>
+<th>Condizione per procedere</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Esportazione</td>
+<td>Offrire copia completa o archivio dei soli dati personali. Selezione tramite il selettore documenti di sistema. Evidenziare che la destinazione scelta può appartenere a un fornitore cloud e offrire un percorso locale</td>
+</tr>
+<tr class="even">
+<td>Coerenza</td>
+<td>Acquisire una revisione consistente delle tabelle con una lettura transazionale. Bloccare la rimozione dei file referenziati durante la copia. Evitare la semplice copia del file SQLite aperto, che può avere scritture nel registro WAL</td>
+</tr>
+<tr class="odd">
+<td>Formato</td>
+<td>Manifesto con versioni di formato, schema e catalogo, istante, perimetro, conteggi, identificativi dei file, dimensioni e impronte. Includere solo gli allegati scelti e segnalare quelli mancanti</td>
+</tr>
+<tr class="even">
+<td>Riservatezza</td>
+<td>Proporre una copia portabile cifrata e autenticata con libreria mantenuta e passphrase dell’utente. Prevedere conferma della passphrase e avviso sull’impossibilità di recuperarla. Una chiave del solo dispositivo non basta per il trasferimento. Segnalare esplicitamente le esportazioni leggibili in chiaro</td>
+</tr>
+<tr class="odd">
+<td>Validazione</td>
+<td>Aprire la copia in area isolata. Controllare integrità, autenticità ove prevista, dimensioni espanse, percorsi autorizzati, relazioni, unicità, saldi e compatibilità di versione. Un archivio futuro o danneggiato lascia intatti i dati correnti</td>
+</tr>
+<tr class="even">
+<td>Anteprima e migrazione</td>
+<td>Mostrare quantità, differenze, conflitti, conseguenze della sostituzione e allegati mancanti. Creare una copia di sicurezza dello stato attuale prima di migrazioni critiche. Provare il passaggio da ogni schema rilasciato senza ricreazione distruttiva</td>
+</tr>
+<tr class="odd">
+<td>Attivazione</td>
+<td>Sospendere scritture e notifiche obsolete, validare la nuova generazione di dati e allegati, quindi cambiare il riferimento alla generazione attiva con un passaggio recuperabile. Tenere quella precedente fino alla riapertura riuscita. Ricostruire allarmi e cache</td>
+</tr>
+<tr class="even">
+<td>Conferma</td>
+<td>Riaprire e controllare conteggi e ricevute. Mostrare il riepilogo e consentire di tornare alla copia precedente se l’attivazione non si completa</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Due modalità con conseguenze diverse.</strong> La copia completa sostituisce uno stato coerente, inclusi registro e sessioni. Non sommare due economie. Per i soli dati reali, confrontare ID e versioni, lasciare scegliere sui conflitti e importare lo storico senza erogare premi retroattivi o addebitare penali. Le nuove scadenze future vengono attivate nella modalità scelta dall’utente. In caso di incompatibilità del salvataggio RPG, mantenere disponibile il percorso per recuperare i dati personali.</p>
+<p>Disabilitare la copia cloud automatica dei dati privati ed escluderli esplicitamente dalle regole di estrazione e trasferimento previste per le diverse versioni Android. Verificare il trasferimento diretto tra telefoni Samsung. Su alcuni dispositivi la sola impostazione allowBackup non esclude quel canale. Alla cancellazione del profilo rimuovere anche indici, chiavi, avvisi, cache e copie interne. Informare che gli archivi già esportati restano nella destinazione scelta.</p>
+<p>Fonti Android per <a href="https://developer.android.com/training/data-storage/shared/documents-files">documenti e file</a>, <a href="https://developer.android.com/training/data-storage/room/migrating-db-versions">migrazioni Room</a>, <a href="https://developer.android.com/identity/data/autobackup">backup di sistema</a>, <a href="https://developer.android.com/privacy-and-security/keystore">Keystore</a> e <a href="https://developer.android.com/identity/sign-in/biometric-auth">autenticazione locale</a>.</p>
+<h2 id="tecnica-8-prestazioni-e-collaudo-sul-dispositivo">8. Prestazioni e collaudo sul dispositivo</h2>
+<h3 id="tecnica-budget-della-prima-arena">Budget della prima arena</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Voce</th>
+<th>Eco</th>
+<th>Standard</th>
+<th>Fluidità</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cadenza e intervallo grafico</td>
+<td>30 FPS, 33,33 ms</td>
+<td>30 FPS, 33,33 ms</td>
+<td>60 FPS, 16,67 ms su prova successiva</td>
+</tr>
+<tr class="even">
+<td>Superficie interna di riferimento</td>
+<td>960 × 540</td>
+<td>Fino a 1280 × 720</td>
+<td>Partire dalla configurazione che ha superato la prova</td>
+</tr>
+<tr class="odd">
+<td>Particelle contemporanee</td>
+<td>30–60</td>
+<td>80–150</td>
+<td>Conservare o ridurre in base alla misura</td>
+</tr>
+<tr class="even">
+<td>Livelli decorativi</td>
+<td>Statici</td>
+<td>Fino a 2–3 piani con movimento lieve</td>
+<td>Conservare la leggibilità e limitare il costo</td>
+</tr>
+<tr class="odd">
+<td>Ingressi, collisioni, pericoli, tempi</td>
+<td>Invariati</td>
+<td>Invariati</td>
+<td>Invariati</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sullo schermo lungo, mantenere il campo tattico interamente visibile e immutato. Riservare lo spazio aggiuntivo ai margini illustrati e ai comandi, rispettando fotocamera e aree di sistema. Evitare stiramento e ritaglio di attacchi. Testo e comandi restano alla risoluzione nativa. Con movimento ridotto eliminare parallax, scuotimenti e lampi intensi in ciascun profilo.</p>
+<p><strong>Conto di memoria di esempio.</strong> Una pagina RGBA 2048 × 2048 contiene 16 MiB. Due pagine da 2048 più due da 1024 richiedono 40 MiB. Due superfici colore 1280 × 720 a quattro byte per pixel aggiungono circa 7,03 MiB. La stessa coppia a 960 × 540 vale 3,96 MiB. Questi valori derivano dal numero di pixel ed escludono buffer di presentazione, memoria di profondità, copie CPU, livelli mipmap, driver, runtime, suono e UI. Non equivalgono al PSS del processo. Il passaggio da Standard a Eco riduce del 43,75% i pixel interni per passaggio.</p>
+<p>Caricare solo la scena attiva, ridurre gli sfondi trasparenti sovrapposti, raggruppare il disegno per atlas rispettando l’ordine di profondità stabilito dal punto di appoggio dei personaggi, escludere fuori campo e riusare i contenitori di proiettili ed effetti. Evitare che la transizione mantenga contemporaneamente due scene complete. Le immagini del calendario non devono costringere a caricare l’atlas della battaglia.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Misura</th>
+<th>Obiettivo del dossier e proposta di lettura</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Avvio e ingresso</td>
+<td>Oggi utilizzabile entro 3 s da avvio a freddo. Arena controllabile entro 3 s con cache pronta. Rilevare a parte il primo ingresso assoluto</td>
+</tr>
+<tr class="even">
+<td>Fotogrammi</td>
+<td>Almeno 95% degli intervalli di presentazione entro circa 33,33 ms dopo il riscaldamento, separatamente in Eco e Standard. Registrare la precisione del timer e la tolleranza tecnica prima della prova</td>
+</tr>
+<tr class="odd">
+<td>Memoria</td>
+<td>Fascia obiettivo di picco PSS 250–400 MB. Mirare al margine basso e trattare oltre 400 MB come soglia di revisione. Anche sotto soglia indagare una crescita persistente tra scene</td>
+</tr>
+<tr class="even">
+<td>Peso</td>
+<td>Obiettivo 100–180 MB per il nucleo. Riportare AAB, APK per ABI, trasferimento, installazione e dati creati separatamente</td>
+</tr>
+<tr class="odd">
+<td>Audio</td>
+<td>5–10 MB compressi desiderati, tetto provvisorio 20 MB. Memoria audio incrementale indicativa entro 12 MB. Da 4 a 8 effetti simultanei, 2 posti riservati ai segnali tattici</td>
+</tr>
+<tr class="even">
+<td>Inattività</td>
+<td>Nessuna simulazione, decodifica o produzione continua di fotogrammi in background. Oggi e agenda statiche non attivano la superficie 2D</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="tecnica-sequenza-di-prova-ripetibile">Sequenza di prova ripetibile</h3>
+<ol type="1">
+<li><strong>Preparazione.</strong> Annotare modello esatto, Android e One UI, RAM, spazio, data, build release, ABI, configurazione grafica, seed degli incontri, stato della batteria, temperatura ambiente, luminosità, refresh, risparmio energetico, connettività e alimentazione. Usare dati fittizi, condizioni iniziali comparabili e modalità aereo per la prova offline. Conservare una build profilabile equivalente per le tracce.</li>
+<li><strong>Produttività.</strong> Proporre dieci avvii per configurazione a processo chiuso, con archivio piccolo e con archivio sintetico di 10.000 occorrenze. Misurare prima visualizzazione e prima interazione utile con Macrobenchmark e tracce applicative. Riportare dati grezzi, mediana, 95° percentile e massimo. Controllare scorrimento, ricerca, pianificazione e assenza di caricamento GL.</li>
+<li><strong>Arena.</strong> Separare il riscaldamento, poi ripetere una sequenza controllata per almeno 20 minuti in ogni profilo Eco e Standard. Alternare l’ondata comune e quella del boss. Eseguire anche il caso limite di tre comuni oppure un boss, con venti proiettili e il massimo di effetti del profilo. Rilevare tempi di caricamento a cache fredda e calda.</li>
+<li><strong>Cadenza.</strong> Correlare tracce Perfetto, eventi della simulazione e tempi della superficie di gioco effettivamente presentata. Verificare che gli strumenti osservino anche la superficie OpenGL. I tempi delle sole viste Android possono ometterla. Riportare FPS medi, percentili 50, 95 e 99 dei tempi, percentuale entro soglia, stalli massimi e 1% low. Definire quest’ultimo come 1000 diviso la media in millisecondi dell’1% di intervalli più lenti. Separare le pause volontarie e i caricamenti e segnalare ogni intervallo escluso.</li>
+<li><strong>Stabilità.</strong> Registrare PSS con dumpsys meminfo alle tappe e con campionamento cadenzato, memoria nativa e grafica quando disponibili. Confrontare inizio e fine della prova, picchi, temperatura o stato termico esposto dal sistema, energia o variazione di carica. Segnalare granularità e limiti dei contatori disponibili. Un indicatore percentuale grossolano non basta per dedurre l’autonomia.</li>
+<li><strong>Interruzioni.</strong> Eseguire almeno dieci cicli Oggi → Regno → arena → Oggi per configurazione. Includere blocco schermo, rotazione, chiamata, perdita del focus audio, notifica con completamento, revoca dei permessi, perdita del contesto GL, rimozione del processo e ripresa. Confrontare ricevute e stato dell’arena. Tracciare memoria residua al ritorno a Oggi e numero di sessioni attive.</li>
+<li><strong>Decisione.</strong> In caso di calo persistente o avviso termico, interrompere la prova e lasciare raffreddare. Individuare il costo, ridurre prima risoluzione, texture residenti e particelle, poi ripetere lo stesso scenario. Provare Fluidità solo dopo Standard stabile. Se disponibili, ripetere le verifiche di base su un telefono meno potente e su tablet.</li>
+</ol>
+<p>Per il suono adottare un solo coordinatore. In agenda interrompere ogni coda musicale, consentire solo ambienza facoltativa o silenzio. Rilasciare il focus all’uscita, rispettare la perdita temporanea o permanente e impedire riprese autonome in background. Dopo l’approvazione dei materiali misurare latenza dei segnali, riprodurre dieci cicli completi per loop e verificare cuffie, altoparlante mono, volume basso e gioco senza suono. In assenza di audio, contrassegnare queste prove come non eseguite.</p>
+<p>Fonti per <a href="https://developer.android.com/topic/performance/benchmarking/macrobenchmark-metrics">misure di avvio</a>, <a href="https://developer.android.com/topic/performance/issues/render">limiti delle misure di rendering</a>, <a href="https://libgdx.com/wiki/app/the-life-cycle">ciclo di vita libGDX</a> e <a href="https://developer.android.com/media/optimize/audio-focus">focus audio</a>.</p>
+<h3 id="tecnica-scheda-da-compilare-per-ogni-esecuzione">Scheda da compilare per ogni esecuzione</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Identificativo</th>
+<th>Condizioni e percorso</th>
+<th>Risultati da allegare</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A54-O</td>
+<td>Avvio e agenda</td>
+<td>Serie degli avvii, tempi di utilizzo, PSS, eventuali blocchi</td>
+</tr>
+<tr class="even">
+<td>A54-E</td>
+<td>Eco, 20 minuti dopo riscaldamento</td>
+<td>Traccia, distribuzione dei tempi, 1% low, PSS, termica, carica</td>
+</tr>
+<tr class="odd">
+<td>A54-S</td>
+<td>Standard, stesso scenario</td>
+<td>Stesse misure e differenze rispetto a Eco</td>
+</tr>
+<tr class="even">
+<td>A54-C</td>
+<td>Almeno dieci cambi scena</td>
+<td>Stato e memoria per passaggio, confronto ricevute, perdita del contesto</td>
+</tr>
+<tr class="odd">
+<td>A54-F</td>
+<td>Fluidità, solo se ammessa</td>
+<td>Esito sui 16,67 ms e impatto su stabilità ed energia</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ogni riga richiede ID della build, file di misura, condizioni, esito e motivazione. <strong>Nessuna riga dispone ancora di misure.</strong></p>
+<h2 id="tecnica-9-criteri-di-accettazione-e-priorità-dei-rischi">9. Criteri di accettazione e priorità dei rischi</h2>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Prova pianificata</th>
+<th>Criterio osservabile</th>
+<th>Traguardo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Creare, duplicare, spostare e archiviare un’attività mentre l’app è offline</td>
+<td>Identità distinte, stato e ordine conservati dopo riavvio. La duplicazione non eredita la ricevuta della fonte</td>
+<td>Fase 1</td>
+</tr>
+<tr class="even">
+<td>Ricevere due comandi da Oggi e notifica, annullare, spendere, ripetere</td>
+<td>Ogni effetto ha una sola ricevuta valida. Rettifiche tracciabili, saldo disponibile non negativo</td>
+<td>Fase 1</td>
+</tr>
+<tr class="odd">
+<td>Provare una serie nei due cambi d’ora, un viaggio, la modifica della singola data e di tutte le successive</td>
+<td>Stessa occorrenza per il rinvio, nessun doppio vantaggio o addebito. La vista segnala il fuso</td>
+<td>Fase 1</td>
+</tr>
+<tr class="even">
+<td>Simulare la scadenza con e senza grazia, proroga, vincolo e sospensione. Riaprire due volte dopo assenza prolungata</td>
+<td>Un solo esito economico per occorrenza. I periodi esclusi rimangono tali. Gli esiti dubbi sono verificabili</td>
+<td>Fase 1</td>
+</tr>
+<tr class="odd">
+<td>Negare, concedere e revocare separatamente notifiche e allarmi esatti. Riavviare e provare Doze, posticipo e silenzio</td>
+<td>Modalità effettiva visibile, promemoria ricostruiti quando consentito, nessuna duplicazione o falsa promessa di precisione</td>
+<td>Fase 1</td>
+</tr>
+<tr class="even">
+<td>Interrompere un’importazione, saturare lo spazio, usare una versione futura o una passphrase errata</td>
+<td>Archivio precedente integro. Diagnosi leggibile. Possibilità di recuperare solo l’agenda da una copia personale valida</td>
+<td>Fase 1</td>
+</tr>
+<tr class="odd">
+<td>Cambiare schema con esempi di tutte le versioni pubblicate, poi esportare e riaprire</td>
+<td>Relazioni, contatori, allegati inclusi e ricevute coerenti. Nessuna cancellazione automatica</td>
+<td>Prima di ogni aggiornamento</td>
+</tr>
+<tr class="even">
+<td>Verificare TalkBack, caratteri ingranditi, contrasto, orientamento, assenza di suono e movimento ridotto</td>
+<td>Tutte le operazioni quotidiane e l’incontro assistito completabili senza segnali esclusivamente cromatici o acustici</td>
+<td>Fasi 1–2</td>
+</tr>
+<tr class="odd">
+<td>Ripetere gli stessi input con profili diversi, interrompere durante la Frattura e tornare dopo un minuto</td>
+<td>Stesso esito logico, passi e consumi invariati in pausa, un solo proprietario della sessione</td>
+<td>Fase 2</td>
+</tr>
+<tr class="even">
+<td>Tentare due usi dell’ultima pozione, arrestare il processo durante una perdita o al premio finale</td>
+<td>Una sola spesa o perdita. Nessun bottino intermedio duplicato. Nessuna modifica indesiderata ai documenti personali</td>
+<td>Fase 2</td>
+</tr>
+<tr class="odd">
+<td>Provare morte protetta e non protetta, riavviare e ripetere l’ultimo evento</td>
+<td>Una sola transizione valida per ciclo vitale. Il memoriale conserva l’identità</td>
+<td>Fase 2</td>
+</tr>
+<tr class="even">
+<td>Verificare resurrezione, dungeon, eventi astronomici, Ordini e premi narrativi</td>
+<td>Un solo rituale per ciclo e una sola ricompensa per evento. Stanza e percorso ripristinabili dopo interruzione</td>
+<td>Fasi 3–4</td>
+</tr>
+<tr class="odd">
+<td>Confrontare profili economici a breve e lungo termine</td>
+<td>Individuare stalli, inflazione e percorsi di recupero per costanza, rarità o abbondanza di attività, accumulo, sconfitte, magia proibita, lutto e ritorno</td>
+<td>A ogni revisione delle regole</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Risoluzione dei rischi in ordine di priorità</strong></p>
+<ol type="1">
+<li>Bloccare la distribuzione se una prova può perdere dati reali, duplicare perdite o impedire un ripristino valido. Conservare riproduzione, copia di prova e revisione del regolamento.</li>
+<li>Correggere prima del gioco i promemoria obsoleti, l’interpretazione della grazia e gli errori di accessibilità delle azioni quotidiane. Una simulazione economica non dimostra l’affidabilità del sistema Android.</li>
+<li>Prima di aumentare gli asset risolvere eventuali conflitti tra comando esterno e sessione attiva, perdita di contesto, cadenza irregolare o pressione termica. Se necessario ripetere il confronto dei renderer.</li>
+<li>Prima di aggiungere regioni, tenere sotto controllo numero di combinazioni grafiche, versioni di catalogo, compatibilità dei salvataggi e provenienza dei materiali. Una nuova versione deve saper riaprire una sessione precedente o proporre una migrazione conservativa esplicita.</li>
+</ol>
+<p><strong>Decisioni tecniche ancora aperte.</strong> Confermare l’architettura candidata e il confronto tra renderer, la gestione dei tempi ambigui e degli storni, il formato di copia portabile e la politica di aggiornamento dei salvataggi. Dopo le misure stabilire requisiti minimi, profilo predefinito e disponibilità di Fluidità. Per la distribuzione separare le chiavi di prova da quelle di rilascio, custodirle fuori dal repository e definire proprietario, recupero e procedura di firma.</p>
+</article>
+<article id="produzione"><a href="#inizio">↑ Indice</a><h1 id="produzione-arcanum--produzione-e-registro-di-progetto">ARCANUM · Produzione e registro di progetto</h1>
+<p><strong>Fase 0 · Edizione 01</strong></p>
+<p>La domanda della prima prova è precisa. Dopo aver completato un impegno reale, l’apprendista può preparare una magia, affrontare il Custode e tornare all’agenda senza duplicare premi o perdite, anche se Android interrompe il processo?</p>
+<h2 id="produzione-1-decisioni-e-fonti">1. Decisioni e fonti</h2>
+<p>Base di progetto del 27 dicembre 2026, 150 pagine. La numerazione riguarda il dossier originale, distinto dal quaderno di revisione. Il dossier e le sue registrazioni rimangono separati da questo pacchetto.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Riferimento</th>
+<th>Decisione vigente</th>
+<th>Applicazione proposta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Registro, pp. 5–8</td>
+<td>Precedenza alle scelte esplicite più recenti</td>
+<td>Distinguere le nuove ipotesi dai requisiti confermati</td>
+</tr>
+<tr class="even">
+<td>Master Prompt 4.0, pp. 9–52</td>
+<td>Android offline, italiano, Arcimago, produttività quotidiana e RPG d’azione tattico 2D</td>
+<td>Un solo archivio, una porzione di Aetherion e un incontro in due ondate</td>
+</tr>
+<tr class="odd">
+<td>Economy Bible 1.0, pp. 53–78</td>
+<td>Parametri di riferimento provvisori</td>
+<td>Verificare premi, fallimenti e recuperabilità con gli stessi ingressi</td>
+</tr>
+<tr class="even">
+<td>CDD consolidato, pp. 79–83</td>
+<td>Decisioni in tempo reale, azioni anticipate e sospensione</td>
+<td>Pausa completa, passo logico di 60 aggiornamenti/s, disegno a 30 FPS</td>
+</tr>
+<tr class="odd">
+<td>Audio 1.1, pp. 84–95</td>
+<td>Camera Arcana, pianoforte protagonista. In agenda ambienza o silenzio</td>
+<td>Tenere separate le approvazioni delle tre tracce, la produzione definitiva e la prova sul telefono</td>
+</tr>
+<tr class="even">
+<td>Archivi, pp. 96–150</td>
+<td>Conservare la storia progettuale</td>
+<td>I requisiti 3D e di combattimento esclusivamente a turni sono superati</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="produzione-registro-delle-scelte-da-approvare">Registro delle scelte da approvare</h3>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Quando</th>
+<th>Decisione proposta</th>
+<th>Verifica che può modificarla</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D01</td>
+<td>Prima di scrivere codice</td>
+<td>Autorizzare la Fase 1 con Kotlin, Compose e Room. Tenere il dominio separato</td>
+<td>Risoluzione reale delle dipendenze, creazione offline e ripristino</td>
+</tr>
+<tr class="even">
+<td>D02</td>
+<td>Prima delle transazioni</td>
+<td>Arrotondare per occorrenza, aggiornare la corruzione dopo ogni esito, stabilire la priorità ordinaria predefinita e convalidare gli storni</td>
+<td>Quattro varianti cronologiche in <a href="confronto-regole.csv">confronto-regole.csv</a>, annullamento dopo una spesa e prova a saldo zero</td>
+</tr>
+<tr class="odd">
+<td>D03</td>
+<td>Prima della scena 2D</td>
+<td>Confrontare libGDX e SurfaceView sullo stesso percorso. Usare verticale per le schermate Android e orizzontale per l’arena</td>
+<td>Contesto grafico, consumo, controlli con una mano, leggibilità e ripresa</td>
+</tr>
+<tr class="even">
+<td>D04</td>
+<td>Prima della produzione grafica</td>
+<td>Validare scala, direzione, numero di varianti, tre segnali e palette funzionale del quaderno</td>
+<td>Identificazione dei rischi in movimento ridotto, in scala di grigi e con ingrandimento</td>
+</tr>
+<tr class="odd">
+<td>D05</td>
+<td>Prima della produzione audio</td>
+<td>Dare un giudizio separato su Fiamma v2, Biblioteca v1 e Rituale v2</td>
+<td>Identità, brillantezza, fatica da ripetizione, spazio per gli avvisi</td>
+</tr>
+<tr class="even">
+<td>D06</td>
+<td>Dopo il primo incontro</td>
+<td>Validare durata della Frattura, intervalli di difesa, costi, probabilità di perdita e traiettorie</td>
+<td>Completamento senza magia equipaggiata, senza gufo e senza suoni</td>
+</tr>
+<tr class="odd">
+<td>D07</td>
+<td>Prima dell’espansione</td>
+<td>Stabilire requisiti minimi, prestazioni ammissibili e numero di contenuti</td>
+<td>Rapporti del dispositivo fisico, criticità di accessibilità, carico artistico e recupero dei dati</td>
+</tr>
+</tbody>
+</table></div>
+<p>Il profilo grafico definitivo, la modalità a 60 FPS e i limiti tecnici richiedono misure. Le opzioni economiche e tattiche ulteriori restano separate. La produzione estesa e la distribuzione richiedono decisioni successive.</p>
+<h2 id="produzione-2-sequenza-di-lavoro-e-criteri-di-uscita">2. Sequenza di lavoro e criteri di uscita</h2>
+<p>Le stime indicano giornate persona di lavoro effettivo. Riguardano un piccolo gruppo con esperienza in Android e grafica 2D e disponibilità di un dispositivo di prova. Presuppongono una lingua, nessun servizio remoto, un solo set di personaggi e un giro di correzioni. Non includono produzione musicale, attese esterne, dispositivi da acquistare o pubblicazione. Le prime prove devono ridurre l’incertezza della stima.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Ordine</th>
+<th>Risultato da ottenere</th>
+<th>Prova di uscita</th>
+<th style="text-align: right;">Giornate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1A</td>
+<td>Ambiente Android, moduli app e dominio, database, operazioni atomiche</td>
+<td>Creare un’attività offline. Riaprire, completare e stornare due volte lo stesso comando, ottenendo un solo effetto netto</td>
+<td style="text-align: right;">8–12</td>
+</tr>
+<tr class="even">
+<td>1B</td>
+<td>Oggi, checklist, progetti, abitudini, agenda, profilo, economia e impostazioni</td>
+<td>Ricorrenze distinte. L’utente vede le conseguenze prima del vincolo. Navigazione accessibile e modalità essenziale</td>
+<td style="text-align: right;">14–22</td>
+</tr>
+<tr class="odd">
+<td>1C</td>
+<td>Avvisi, canali, sospensione e riconciliazione</td>
+<td>Cambio d’ora, permessi negati, riavvio e completamento concorrente da notifica</td>
+<td style="text-align: right;">6–10</td>
+</tr>
+<tr class="even">
+<td>1D</td>
+<td>Esportazione, ripristino, migrazioni e regressioni</td>
+<td>Recupero dei dati personali anche separato, archivio integro dopo un’interruzione e nessun rendimento duplicato</td>
+<td style="text-align: right;">10–16</td>
+</tr>
+<tr class="odd">
+<td>2A</td>
+<td>Simulazione, confronto renderer, comandi, collisioni, due ondate e pausa</td>
+<td>Stessa registrazione di ingressi, stessi esiti e avvisi leggibili nei due profili</td>
+<td style="text-align: right;">20–32</td>
+</tr>
+<tr class="even">
+<td>2B</td>
+<td>Mappa, storia, banco, due ricette, inventario minimo, Nox e rischi</td>
+<td>Dall’attività al rientro. Prove di morte, maledizione e perdita con possibilità di ripresa</td>
+<td style="text-align: right;">14–22</td>
+</tr>
+<tr class="odd">
+<td>2C</td>
+<td>Produzione del catalogo 2D ridotto</td>
+<td>Silhouette, pose, fondali e segnali qualificati, verifiche di origine e uso</td>
+<td style="text-align: right;">17–30</td>
+</tr>
+<tr class="even">
+<td>2D</td>
+<td>Accessibilità, prove prolungate, energia, interruzioni e correzioni</td>
+<td>Rapporto reale con configurazione, misure e limiti. Nessuna espansione finché restano difetti di integrità</td>
+<td style="text-align: right;">14–22</td>
+</tr>
+</tbody>
+</table></div>
+<p>La Fase 1 richiede indicativamente 38–60 giornate, la Fase 2 altre 65–106. Se si modifica la quantità di animazioni, la compatibilità Android o l’estensione della prova, occorre rivedere il conto. Le dipendenze impediscono di dividere semplicemente il totale per il numero di persone.</p>
+<p><strong>Lavori successivi.</strong> In Fase 3 espandere equipaggiamenti, magia, reazioni, forgia, alchimia, maledizioni, cura, resurrezione e dungeon dopo aver verificato interazioni e salvataggi. In Fase 4 aggiungere progressivamente campagna, regioni, missioni libere, Ordini, Torre, Serra, Mercato, Magia Proibita, eventi astronomici, Sala delle Reliquie e Giardino delle Anime. In Fase 5 completare Clessidra, diario, statistiche estese, mentore locale, traguardi, widget, accessibilità e audio approvato. In Fase 6 preparare firma, APK, AAB, sorgenti, distinta delle dipendenze e licenze, procedure di compilazione e report. Calendari esterni e assistenza AI online sono facoltativi e separati dall’uso offline.</p>
+<h2 id="produzione-3-asset-e-criteri-di-produzione-2d">3. Asset e criteri di produzione 2D</h2>
+<h3 id="produzione-concept-prodotti-per-la-revisione">Concept prodotti per la revisione</h3>
+<p>I quattro PNG della cartella concept sono stati generati per questa proposta con lo strumento di generazione immagini di OpenAI. Il <a href="manifest-concept.csv">manifest</a> contiene dimensioni effettive, origine e impronta dei file. Sono studi statici destinati al confronto. Prima di distribuirli occorre controllare condizioni d’uso e attribuzioni, approvare l’identità visiva e produrre risorse separate. Nessuna esclusività o licenza di pubblicazione è attestata qui.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Studio</th>
+<th>Intenzione</th>
+<th>Decisione da prendere</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="concept/aetherion.png">Aetherion</a></td>
+<td>Cornice scura del chiostro, cristallo sospeso e torri illuminate</td>
+<td>Quanto contrasto mantenere tra la città distante e i luoghi selezionabili</td>
+</tr>
+<tr class="even">
+<td><a href="concept/nox.png">Apprendista e Nox</a></td>
+<td>Profilo riconoscibile, punto luce sul fermaglio, piumaggio chiaro</td>
+<td>Leggibilità del volto a 48 dp, separazione delle varianti e riduzione delle finiture</td>
+</tr>
+<tr class="odd">
+<td><a href="concept/laboratorio.png">Laboratorio</a></td>
+<td>Rune, mortaio e ampolle con sagome diverse</td>
+<td>Zone interattive con etichette equivalenti in elenco</td>
+</tr>
+<tr class="even">
+<td><a href="concept/cortile.png">Cortile</a></td>
+<td>Meridiana, pavimento aperto, anelli del Custode e ombre d’appoggio</td>
+<td>Ricostruire sfondo privo di personaggi, piano di gioco e attori separati. Testare la prospettiva a tre quarti</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="produzione-percorso-proposto-per-un-asset">Percorso proposto per un asset</h3>
+<ol type="1">
+<li>Definire ID, funzione e dimensione minima. Per esempio, il Custode deve essere distinguibile dal Raschiatore per gli anelli e la linea dell’alabarda. Provare la sagoma in nero.</li>
+<li>Approvare una posa guida. Testare a tre quarti con punto d’appoggio in basso al centro. La posizione del personaggio nel mondo segue il centro fra i piedi. Allineare il gufo alla proiezione dell’ombra, con quota solo visiva. Conservare il pivot anche dopo il ritaglio dei bordi.</li>
+<li>Separare fondale, piano di gioco, attori, indicatori e primo piano. Effetti e HUD rispettano l’area di avviso. Il campo condiviso è 16∶9, l’estensione laterale del display 19,5∶9 è illustrata. Nessun avversario può colpire da una zona nascosta.</li>
+<li>Per il mago prevedere riposo, cammino, attacco, lancio, parata, schivata, colpo ricevuto e sconfitta non letale. Per Nox prevedere riposo, volo, attacco, danno, protezione e stato critico. Il Raschiatore richiede preparazione, corsa, recupero, reazione e arresto. Per il Custode aggiungere le tre preparazioni, il sigillo, la Frattura, la transizione e la resa. L’impatto dipende dalla simulazione. Mantenere 6–10 pose per ciclo semplice a 8–12 immagini al secondo, da rivedere per gli attacchi.</li>
+<li>Con 8 pose per movimento, le 64 immagini del protagonista da 192 × 192 px entrano in una pagina 2048² con margini di 2 px. Per il boss da 384 px, lo stesso margine consente 5 × 5 immagini a pagina. Calcolare prima le pagine necessarie, poi provare se conviene separare braccia, anelli e sigillo. Liberare gli atlanti precedenti al cambio scena. Una pagina RGBA da 2048² pesa 16 MiB in memoria prima delle copie.</li>
+<li>Esportare sorgenti trasparenti in PNG e fondali in WebP o JPEG da confrontare. Nome suggerito per un fotogramma «act_custode_affondo_se_004_v01.png». Registrare variante, frame, pivot nel canvas originale, dimensioni, scena, atlante, licenza, impronta, revisore e stato. Verificare filtri, trasparenze, bordi e movimento sul telefono.</li>
+<li>Collaudare a 960 × 540 e 1280 × 720 interni, su schermo lungo, con movimento ridotto e in scala di grigi. Verificare che un cambio d’abito non sposti il punto di collisione e che i cerchi sul pavimento corrispondano alle aree di attacco. Lo sfondo della schermata Oggi resta statico.</li>
+</ol>
+<h3 id="produzione-tipografia-e-interfaccia">Tipografia e interfaccia</h3>
+<p>Le tavole usano Noto Sans e Noto Serif. I font originali sono inclusi con <a href="font/LICENZA-NOTO.txt">licenza e attribuzioni</a> della distribuzione fonts-noto-core. Cornici, segno grafico e icone sono disegni vettoriali della documentazione. Prima di scegliere la tipografia definitiva confrontare leggibilità, accenti italiani e numeri su dispositivo.</p>
+<ul>
+<li>Testo operativo 16 sp, dettagli 14 sp, narrazione 18 sp, titoli 28 sp. Test al 100%, 150% e 200%. Interlinea di riferimento 1,4–1,5. Icone da 24 dp con bersagli da 48 dp, margine pagina 16 dp, passo 4 dp. Raggio 12 dp e bordo 1 dp. Aumentare l’altezza prima di troncare un titolo.</li>
+<li>La scheda comunica stato e azione successiva. Nella vista mese, data selezionata e giorno corrente hanno contorni diversi. La vista elenco offre le stesse azioni. Il menu preserva focus e posizione. Nei dialoghi di perdita si leggono quantità, causa e possibilità di protezione prima della conferma.</li>
+<li>Un avviso usa triangolo, nome e rimedio. Il focus usa un bordo da 2 dp. Una barra contiene anche valore corrente e limite. Tocco ripetuto in salvataggio senza nuova operazione. Transizione proposta di 120–180 ms, sostituita da cambio immediato con movimento ridotto.</li>
+<li>Per i contrasti del quaderno si è calcolata la luminanza relativa sRGB sui campioni pieni. Su blu arcano l’oro raggiunge 5,84∶1, la pergamena 10,16∶1 e il viola 2,42∶1. Il viola originale è decorativo. Le informazioni richiedono testo chiaro, simbolo e forma. Verificare contrasto effettivo sulle immagini dopo ogni variazione della superficie.</li>
+</ul>
+<h2 id="produzione-4-catalogo-audio-per-la-revisione">4. Catalogo audio per la revisione</h2>
+<p>La linea di riferimento è Camera Arcana con pianoforte, viola, violoncello e celesta. Il flauto resta complementare. Tenere spazio tra le frasi e consentire al pianoforte di tacere durante i segnali tattici. Nessuna musica o fanfara negli strumenti di produttività. Nessuna nuova musica o effetto è stato prodotto. Le <a href="misure-demo.csv">misure delle cinque copie di ascolto</a> provengono dai file del dossier. Le valutazioni artistiche riportate appartengono al dossier.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>ID in progetto</th>
+<th>Scena</th>
+<th>Forma da produrre dopo approvazione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MUS-001</td>
+<td>La Fiamma Interiore, menu e prologo</td>
+<td>60–90 s, tema luminoso, pianoforte cantabile. Valutare v2 separatamente</td>
+</tr>
+<tr class="even">
+<td>MUS-002</td>
+<td>La Biblioteca delle Ombre, Accademia</td>
+<td>60–90 s, pause naturali, colore di v1. Confermare la vicinanza alla resa finale</td>
+</tr>
+<tr class="odd">
+<td>MUS-003</td>
+<td>Il Rituale dell’Oblio, scontro e Custode</td>
+<td>60–90 s, alternanza piano e archi, percussioni sporadiche. Valutare v2 separatamente</td>
+</tr>
+<tr class="even">
+<td>AMB-001</td>
+<td>Biblioteca</td>
+<td>45–60 s di pioggia e fruscio irregolare. Silenzio sempre disponibile</td>
+</tr>
+<tr class="odd">
+<td>AMB-002</td>
+<td>Torre, se il budget lo consente</td>
+<td>45–60 s di camino e legno. Rinviare l’ambiente della Serra</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="produzione-inventario-di-effetti">Inventario di effetti</h3>
+<p>Gli ID corrispondono alla Audio Bible 1.1, pp. 89–91. P1 è la priorità tattica, P2 quella funzionale, P3 quella decorativa. Nella prima prova senza approvazione sonora si conservano soltanto i segnali visivi.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Priorità</th>
+<th>ID</th>
+<th>Evento e suono</th>
+<th>Segnale equivalente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td>08</td>
+<td>Attacco annunciato, sfregamento breve</td>
+<td>Corsia, varco o disco e nome dell’azione</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>07</td>
+<td>Parata o schivata, attrito e soffio</td>
+<td>Scudo o freccia con esito dopo la conferma</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>09</td>
+<td>Frattura, cristallo che si apre</td>
+<td>Sigillo spezzato e durata residua</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>05, 06</td>
+<td>Lancio e impatto, impulso e risposta del materiale</td>
+<td>Traiettoria, contatto, debolezza riconosciuta</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>10</td>
+<td>Alchimia, vetro e bolle</td>
+<td>Ampolla e nuovo saldo</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>11</td>
+<td>Maledizione, legno che si torce una sola volta</td>
+<td>Scheda di origine, durata e rimedio</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>12</td>
+<td>Famiglio, breve richiamo</td>
+<td>Stato di Nox e indicatore del comando</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>13</td>
+<td>Risorsa pronta, impulso leggero al cambio di soglia</td>
+<td>Comando abilitato e costo</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>14, 15</td>
+<td>Vittoria o fase, accento unico. Sconfitta con coda smorzata</td>
+<td>Cambio di fase o rendiconto unico</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>03</td>
+<td>Livello, sigillo che si apre nell’area RPG</td>
+<td>Livello e nuove capacità</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>01</td>
+<td>Completamento, fruscio non musicale</td>
+<td>Conferma visiva. In agenda l’effetto resta escluso salvo scelta separata</td>
+</tr>
+<tr class="even">
+<td>P3</td>
+<td>02, 04</td>
+<td>Bottino e rune, cristallo o penna</td>
+<td>Quantità e stato della runa. Nessun suono di gioco in agenda</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="produzione-integrazione-e-collaudo-futuri">Integrazione e collaudo futuri</h3>
+<p>Prevedere cinque controlli separati per master, musica, ambiente, effetti e interfaccia. Un flusso musicale e uno ambientale locali. Consentire due flussi musicali soltanto durante una dissolvenza di 0,6–1,5 s. Limitare a 4–8 effetti simultanei e riservare due posti ai P1. Aggregare effetti uguali a distanza di 80–150 ms senza sopprimere avvisi distinti. Dare precedenza ai P1 attenuando la sola musica di 4–6 dB. Sospensione Astrale con attenuazione in 150–250 ms, senza deformare l’audio.</p>
+<p>Per le copie di distribuzione provare Ogg Vorbis, 96–128 kbps stereo per la musica, 48–64 kbps mono per gli ambienti, PCM mono per effetti brevi se la latenza lo richiede. Conservare i master fuori dall’APK. Per ogni versione servono ID, scena, data, origine, uso consentito, stato di approvazione, formato, canali, durata, frequenza, livelli, priorità, bus, varianti, inizio e fine del ciclo in campioni e battute, coda e impronta. Registrare composizione e diritti prima della distribuzione.</p>
+<p>Dopo il consenso, confrontare su altoparlante, cuffie e mono. Verificare dieci ripetizioni, dieci passaggi di scena e otto effetti contemporanei. Annotare click, punti di stacco, latenza e affaticamento. Provare perdita del focus, chiamata, collegamento delle cuffie, modalità silenziosa e rientro dall’arena. Se resta una sola coda musicale in agenda, correggere la transizione. In background arrestare musica e ambiente, mantenendo separati gli avvisi Android.</p>
+<h2 id="produzione-5-registro-delle-modifiche-e-stato-delle-verifiche">5. Registro delle modifiche e stato delle verifiche</h2>
+<p><strong>Edizione 01</strong> · Prima stesura a partire dal dossier consolidato. Aggiunti la storia della pagina, la prova a due ondate, la specifica delle transazioni, il confronto numerico dei regolamenti, quattro studi pittorici, schermate illustrative, schema delle dipendenze e piano di collaudo. Il repository di riferimento non conteneva file o commit alla prima lettura.</p>
+<div class="scorri" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Verifica</th>
+<th>Esito dell’edizione 01</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Modello aggregato, tre profili</td>
+<td>1.095 righe confrontate con un secondo calcolo indipendente dei saldi, dei livelli, della salute e degli eventi. Coincidono</td>
+</tr>
+<tr class="even">
+<td>Quattro varianti del profilo Equilibrato</td>
+<td>1.460 righe. Al giorno 90 i quattro saldi XP sono 9.116, 9.029, 9.057 e 10.166</td>
+</tr>
+<tr class="odd">
+<td>Allegati audio</td>
+<td>Cinque MP3 decodificati. Analisi EBU R128 su ciascuno, riportata in CSV con impronte SHA-256. Nessuna valutazione artistica aggiunta</td>
+</tr>
+<tr class="even">
+<td>Ambiente di lavoro</td>
+<td>Controllati strumenti disponibili, metadati Maven e parti del backend libGDX. Dettagli nel progetto tecnico</td>
+</tr>
+<tr class="odd">
+<td>App, notifiche, salvataggi, grafica in movimento, prestazioni sul Galaxy A54</td>
+<td>Prove future. Nessuna build Android generata</td>
+</tr>
+</tbody>
+</table></div>
+<p>La colonna sonora, l’uso finale delle illustrazioni e la pubblicazione su GitHub sono decisioni distinte. Prima di una pubblicazione controllare le condizioni di distribuzione dei singoli materiali.</p>
+</article><footer><a href="#inizio">↑ Indice</a></footer></body></html>
