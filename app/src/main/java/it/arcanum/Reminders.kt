@@ -12,9 +12,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import it.arcanum.domain.Action
+import it.arcanum.domain.Engine
 import it.arcanum.domain.Key
 import it.arcanum.domain.World
 import java.time.Instant
@@ -25,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+private const val WAKE = "it.arcanum.WAKE"
 private const val COMPLETE = "it.arcanum.COMPLETE"
 private const val SNOOZE = "it.arcanum.SNOOZE"
 private const val CHANNEL = "agenda"
@@ -83,7 +85,10 @@ object Reminders {
                     .build()
                 manager.notify("arcanum/summary/$channel", 2, summary)
             } else {
-                for (item in pending) manager.notify(item.tag, 1, notification(context, item, channel))
+                for (item in pending) {
+                    val canComplete = !Engine.isFuturePeriod(world, item.key, now)
+                    manager.notify(item.tag, 1, notification(context, item, channel, canComplete))
+                }
             }
             for (item in pending) changes.putLong(item.tag, item.at)
         }
@@ -95,7 +100,7 @@ object Reminders {
     private fun program(context: Context, at: Long?, exact: Boolean) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         fun wake(code: Int): PendingIntent = PendingIntent.getBroadcast(
-            context, code, Intent(context, RemindersReceiver::class.java), IMMUTABLE
+            context, code, Intent(context, RemindersReceiver::class.java).setAction(WAKE), IMMUTABLE
         )
         val primary = wake(0)
         val fallback = wake(1)
@@ -117,8 +122,10 @@ object Reminders {
         alarms.cancel(fallback)
     }
 
-    private fun notification(context: Context, item: Reminder, channel: String): Notification {
-        fun Intent.target(): Intent = setData(Uri.parse("arcanum://promemoria/" + item.tag))
+    private fun notification(
+        context: Context, item: Reminder, channel: String, canComplete: Boolean
+    ): Notification {
+        fun Intent.target(): Intent = setData(("arcanum://promemoria/" + item.tag).toUri())
             .putExtra("taskId", item.key.taskId).putExtra("date", item.key.date).putExtra("tag", item.tag)
         val open = PendingIntent.getActivity(
             context, 0,
@@ -153,7 +160,7 @@ object Reminders {
             .setTimeoutAfter(86_400_000L)
             .apply {
                 if (!item.expired) {
-                    addAction(action(COMPLETE, "Completa"))
+                    if (canComplete) addAction(action(COMPLETE, "Completa"))
                     addAction(action(SNOOZE, "Posticipa 10 min"))
                 }
             }
@@ -163,6 +170,12 @@ object Reminders {
 
 class RemindersReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            WAKE, COMPLETE, SNOOZE, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED,
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> Unit
+            else -> return
+        }
         val result = goAsync()
         val app = context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
@@ -188,7 +201,8 @@ class RemindersReceiver : BroadcastReceiver() {
                 else Action.Snooze(key, now + 600_000L)
             // Validate the revision, effective deadline and alert under the write lock.
             store.dispatchIf(action) { world ->
-                ReminderPlan.build(world, now).ready.any { !it.expired && it.key == key && it.tag == tag }
+                (action !is Action.Complete || !Engine.isFuturePeriod(world, key, now)) &&
+                    ReminderPlan.build(world, now).ready.any { !it.expired && it.key == key && it.tag == tag }
             }
         } else {
             store.dispatch(Action.Reconcile)

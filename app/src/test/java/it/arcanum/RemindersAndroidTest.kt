@@ -112,6 +112,34 @@ class RemindersAndroidTest {
         }
     }
 
+    @Test fun advanceHabitReminderAllowsSnoozeButNotCompletion() = runBlocking {
+        // Two days of notice keep this occurrence in the future even just after midnight.
+        val lead = 2 * 24 * 60
+        val habit = task(lead - 2L).copy(
+            kind = Kind.HABIT, repeat = Repeat.DAILY, reminders = listOf(lead)
+        )
+        val key = Key(habit.id, habit.date)
+        val db = Room.inMemoryDatabaseBuilder(app, ArcanumDb::class.java).build()
+        try {
+            val store = Store(db) { Reminders.sync(app, it) }
+            val receiver = RemindersReceiver()
+            store.restore(World(tasks = listOf(habit)), false)
+            val note = manager.activeNotifications.single().notification
+            val snooze = note.actions.single()
+            assertEquals("Posticipa 10 min", snooze.title.toString())
+            val later = shadowOf(snooze.actionIntent).savedIntent
+            // An action kept from an older app version must be ignored, not throw.
+            receiver.handle(app, Intent(later).setAction("it.arcanum.COMPLETE"), store)
+            assertEquals(Status.OPEN, store.read().progressOf(key).status)
+            assertTrue(store.read().entries.isEmpty())
+            receiver.handle(app, later, store)
+            assertNotNull(store.read().progressOf(key).snoozedUntil)
+            assertTrue(manager.activeNotifications.isEmpty())
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun notificationAndAgendaPostOneReward() = runBlocking {
         val t = task()
         val key = Key(t.id, t.date)

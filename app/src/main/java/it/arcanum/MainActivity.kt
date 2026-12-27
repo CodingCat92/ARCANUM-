@@ -103,12 +103,20 @@ class ArcanumModel(app: Application) : AndroidViewModel(app) {
     fun send(action: Action, after: (() -> Unit)? = null) {
         viewModelScope.launch {
             try {
-                val next = store.dispatch(action)
+                var alreadyDone = false
+                val next = store.dispatchIf(action) { before ->
+                    alreadyDone = action is Action.Complete && before.progressOf(action.key).status == Status.DONE
+                    !alreadyDone
+                }
                 loadFailed.value = false
                 after?.invoke()
                 when (action) {
-                    is Action.Complete -> if (next.progressOf(action.key).status == Status.DONE) {
-                        val entry = next.entries.lastOrNull { it.key == action.key }
+                    is Action.Complete -> if (!alreadyDone && next.progressOf(action.key).status == Status.DONE) {
+                        val receiptId = next.progressOf(action.key).receiptId
+                        val entry = next.entries.lastOrNull { it.id == receiptId &&
+                            (it.type == EntryType.REWARD || it.type == EntryType.RESTORE) &&
+                            next.entries.none { reverse -> reverse.type == EntryType.UNDO && reverse.reference == it.id }
+                        }
                         val reward = entry?.let { " · +${it.xp} XP · +${it.gold} oro" }.orEmpty()
                         notices.emit("Completata$reward" to action.key)
                     }

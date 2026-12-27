@@ -59,6 +59,16 @@ internal abstract class ArcanumDb : RoomDatabase() {
 
 private val codec = Json { encodeDefaults = true }
 
+// Android reads a row through a finite CursorWindow. Reject an oversized row
+// inside the Room transaction instead of discovering it on the next launch.
+private inline fun <reified T> rowPayload(value: T): String {
+    val json = codec.encodeToString(value)
+    require(json.encodeToByteArray().size <= 1024 * 1024) {
+        "Voce o elenco delle sospensioni troppo grande. Operazione annullata."
+    }
+    return json
+}
+
 private suspend fun Archive.load(): World {
     val h = header() ?: return World()
     return codec.decodeFromString<World>(h.payload).copy(
@@ -84,17 +94,17 @@ private suspend fun Archive.write(old: World?, next: World) {
         clearProgress()
         clearEntries()
     }
-    upsert(Header(payload = codec.encodeToString(next.copy(
+    upsert(Header(payload = rowPayload(next.copy(
         tasks = emptyList(), progress = emptyList(), entries = emptyList()
     ))))
     diff(old?.tasks.orEmpty(), next.tasks, Task::id, ::deleteTask) { list ->
-        saveTasks(list.map { TaskRow(it.id, it.date, codec.encodeToString(it)) })
+        saveTasks(list.map { TaskRow(it.id, it.date, rowPayload(it)) })
     }
     diff(old?.progress.orEmpty(), next.progress, Progress::key, { deleteProgress(it.taskId, it.date) }) { list ->
-        saveProgress(list.map { ProgressRow(it.key.taskId, it.key.date, codec.encodeToString(it)) })
+        saveProgress(list.map { ProgressRow(it.key.taskId, it.key.date, rowPayload(it)) })
     }
     diff(old?.entries.orEmpty(), next.entries, Entry::id, ::deleteEntry) { list ->
-        saveEntries(list.map { Movement(it.id, it.key.taskId, it.key.date, it.at, codec.encodeToString(it)) })
+        saveEntries(list.map { Movement(it.id, it.key.taskId, it.key.date, it.at, rowPayload(it)) })
     }
 }
 
@@ -128,12 +138,12 @@ class Store internal constructor(
         withContext(Dispatchers.IO) {
             mutex.withLock {
                 withContext(NonCancellable) {
-                    val old = current.value
-                    val next = change(old ?: db.withTransaction { db.archive().load() })
+                    val old = current.value ?: db.withTransaction { db.archive().load() }
+                    val next = change(old)
                     if (old != next || replace) {
                         db.withTransaction { db.archive().write(if (replace) null else old, next) }
-                        current.value = next
                     }
+                    current.value = next
                     // AlarmManager is external to Room. Failure is visible and retried on resume.
                     failure.value = try {
                         sync(next)

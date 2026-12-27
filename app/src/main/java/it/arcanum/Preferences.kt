@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
@@ -97,7 +98,7 @@ internal fun Preferences(
                         if (s.exact && !exact && Build.VERSION.SDK_INT >= 31) {
                             TextButton(onClick = {
                                 launch(Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                    Uri.parse("package:" + context.packageName)))
+                                    ("package:" + context.packageName).toUri()))
                             }) { Text("Autorizza allarmi esatti") }
                         }
                         EditorToggle("Fascia di silenzio", s.quietStart != null,
@@ -140,10 +141,29 @@ internal fun Preferences(
                     }
                 }
             }
-            item { EditorHint("ARCANUM · The Art of Becoming\nVersione 0.1.0 · Fase 1 · Offline") }
+            item {
+                EditorHint("ARCANUM · The Art of Becoming\nVersione 0.1.0 · Fase 1 · Offline")
+                TextButton(onClick = { dialog = "license" }) { Text("Crediti e licenza del carattere") }
+            }
         }
     }
     when (dialog) {
+        "license" -> {
+            val resources = androidx.compose.ui.platform.LocalResources.current
+            val license = remember(resources) {
+                resources.openRawResource(R.raw.noto_license).bufferedReader().use { it.readText() }
+            }
+            AlertDialog(onDismissRequest = { dialog = "" },
+                title = { Text("Crediti") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Text("Aetherion ed Elia con Nox · Illustrazioni generate con OpenAI per ARCANUM.\n")
+                        Text("Noto Serif · SIL Open Font License\n")
+                        Text(license, style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = { TextButton(onClick = { dialog = "" }) { Text("Chiudi") } })
+        }
         "start" -> PickDate(LocalDate.parse(start), {
             start = it.toString()
             if (start > end) end = start

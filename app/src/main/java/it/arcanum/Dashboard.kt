@@ -11,12 +11,14 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -71,14 +73,20 @@ internal fun SectionTitle(label: String, detail: String? = null) {
 
 @Composable
 internal fun Painting(id: Int, modifier: Modifier) {
-    val resources = LocalContext.current.resources
-    val image by produceState<ImageBitmap?>(null, id) {
+    val resources = LocalResources.current
+    val image by produceState<ImageBitmap?>(null, id, resources) {
         value = withContext(Dispatchers.IO) {
-            BitmapFactory.decodeResource(resources, id, BitmapFactory.Options().apply { inSampleSize = 2 })
+            BitmapFactory.decodeResource(resources, id, BitmapFactory.Options().apply { inSampleSize = if (id == R.drawable.nox) 4 else 2 })
                 ?.asImageBitmap()
         }
     }
-    image?.let { Image(it, null, modifier, contentScale = ContentScale.Crop, alignment = Alignment.CenterEnd) }
+    Box(modifier) {
+        image?.let {
+            Image(it, if (id == R.drawable.nox) "Ritratto di Elia e Nox" else null,
+                Modifier.matchParentSize().testTag("painting-$id"), contentScale = ContentScale.Crop,
+                alignment = if (id == R.drawable.nox) BiasAlignment(0f, -.45f) else Alignment.CenterEnd)
+        }
+    }
 }
 
 @Composable
@@ -98,7 +106,7 @@ internal fun Identity(p: Profile, profile: Boolean = false, onTap: (() -> Unit)?
             listOf(Color.Transparent, slate.copy(alpha = .4f), slate))))
         Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (profile) Painting(R.drawable.nox, Modifier.size(72.dp).clip(CircleShape).border(1.dp, gold, CircleShape))
+                Painting(R.drawable.nox, Modifier.size(if (profile) 72.dp else 56.dp).clip(CircleShape).border(1.dp, gold, CircleShape))
                 Column(Modifier.weight(1f)) {
                     Text("LIVELLO  $level", color = gold, letterSpacing = 1.9.sp,
                         style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
@@ -143,12 +151,13 @@ internal fun EmptyState(icon: ImageVector, title: String, text: String, action: 
     }
 }
 
-internal data class Item(val task: Task, val key: Key, val p: Progress, val paused: Boolean) {
+internal data class Item(val task: Task, val key: Key, val p: Progress, val paused: Boolean, val future: Boolean) {
     val date get() = p.movedTo ?: key.date
 }
 internal fun World.item(key: Key): Item? {
     val task = tasks.firstOrNull { it.id == key.taskId } ?: return null
-    return Item(task, key, progressOf(key), Engine.isPaused(this, key))
+    return Item(task, key, progressOf(key), Engine.isPaused(this, key),
+        Engine.isFuturePeriod(this, key, System.currentTimeMillis()))
 }
 internal fun World.itemsOn(date: LocalDate): List<Item> =
     Engine.onDate(this, date).mapNotNull { item(it) }
@@ -158,7 +167,7 @@ internal fun World.undated() = tasks.filter { !it.archived && it.date.isBlank() 
 
 @Composable
 internal fun TaskLine(row: Item, open: (Key) -> Unit, send: (Action) -> Unit, showDate: Boolean = false) {
-    val (task, key, p, paused) = row
+    val (task, key, p, paused, future) = row
     val done = p.status == Status.DONE
     val colors = MaterialTheme.colorScheme
     val event = task.kind == Kind.EVENT
@@ -193,10 +202,12 @@ internal fun TaskLine(row: Item, open: (Key) -> Unit, send: (Action) -> Unit, sh
                 Icon(if (paused) Icons.Outlined.PauseCircle else Icons.Outlined.Info,
                     null, Modifier.padding(12.dp), tint = colors.onSurfaceVariant)
             event -> Icon(Icons.Outlined.Event, null, Modifier.padding(12.dp), tint = colors.secondary)
+            future && !done -> Icon(Icons.Outlined.Schedule, "Periodo futuro", Modifier.padding(12.dp),
+                tint = colors.onSurfaceVariant)
             habit && !done -> IconButton(onClick = { send(Action.Count(key, 1)) }) {
                 Icon(Icons.Outlined.AddCircleOutline, "Aggiungi uno a ${task.title}", tint = colors.secondary)
             }
-            else -> Checkbox(checked = done, enabled = !p.imported,
+            else -> Checkbox(checked = done, enabled = !future,
                 onCheckedChange = { send(if (it) Action.Complete(key) else Action.Undo(key)) },
                 modifier = Modifier.semantics { contentDescription = if (done) "Riapri ${task.title}" else "Completa ${task.title}" })
         }
@@ -220,7 +231,7 @@ internal fun Today(
     world: World, today: LocalDate, plain: Boolean, tick: Long, open: (Key) -> Unit,
     send: (Action) -> Unit, create: (Kind) -> Unit, profile: () -> Unit, calendar: () -> Unit
 ) {
-    val day = remember(world, today) { world.itemsOn(today) }
+    val day = remember(world, today, tick) { world.itemsOn(today) }
     val tasks = day.filter { it.task.kind != Kind.EVENT } + world.undated()
     val done = tasks.count { it.p.status == Status.DONE }
     val events = day.filter { it.task.kind == Kind.EVENT }

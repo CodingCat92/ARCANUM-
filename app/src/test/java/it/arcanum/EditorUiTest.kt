@@ -1,5 +1,7 @@
 package it.arcanum
 
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -7,14 +9,27 @@ import it.arcanum.domain.*
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "it-rIT-w411dp-h891dp")
 class EditorUiTest {
-    @get:Rule val ui = createComposeRule()
+    // Register the empty Compose host only in Robolectric's package manager.
+    // Neither application variant needs to ship a second, exported activity.
+    @get:Rule(order = 0)
+    val host: ExternalResource = object : ExternalResource() {
+        override fun before() {
+            val app = RuntimeEnvironment.getApplication()
+            shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        }
+    }
+
+    @get:Rule(order = 1) val ui = createComposeRule()
 
     @Test fun quickEntryNeedsOnlyATitleAndNeverCreatesAnObligation() {
         val blank = Task()
