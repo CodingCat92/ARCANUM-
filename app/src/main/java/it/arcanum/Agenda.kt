@@ -1,0 +1,246 @@
+package it.arcanum
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.dp
+import it.arcanum.domain.*
+import it.arcanum.domain.Repeat
+import java.time.*
+import java.time.format.TextStyle
+import java.time.temporal.TemporalAdjusters
+
+private enum class ViewMode(val label: String) {
+    DAY("Giorno"), WEEK("Settimana"), MONTH("Mese"), LIST("Elenco")
+}
+
+private fun Task.firstKey(): Key {
+    if (date.isBlank() || repeat == Repeat.NONE) return Key(id, date)
+    val anchor = LocalDate.parse(date)
+    val first = (0L..6L).map { anchor.plusDays(it) }.firstOrNull { Engine.occurs(this, it) }
+        ?: if (weekdays.isNotEmpty() && repeat == Repeat.WEEKLY)
+            anchor.minusDays(anchor.dayOfWeek.value - 1L).plusWeeks(interval.toLong()).plusDays(weekdays.min() - 1L)
+        else anchor
+    return Key(id, first.toString())
+}
+
+@Composable
+internal fun CalendarPage(
+    world: World, selected: LocalDate, change: (LocalDate) -> Unit, open: (Key) -> Unit,
+    send: (Action) -> Unit, create: (Kind) -> Unit
+) {
+    var mode by rememberSaveable { mutableStateOf(ViewMode.DAY) }
+    var choose by rememberSaveable { mutableStateOf(false) }
+    var archived by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf<Kind?>(null) }
+    var priority by rememberSaveable { mutableStateOf(false) }
+    val start = selected.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val range = if (mode == ViewMode.WEEK) (0L..6L).map { start.plusDays(it) } else listOf(selected)
+    val colors = MaterialTheme.colorScheme
+    fun shift(n: Long) = change(when (mode) {
+        ViewMode.DAY -> selected.plusDays(n)
+        ViewMode.WEEK -> selected.plusWeeks(n)
+        ViewMode.MONTH -> selected.plusMonths(n)
+        ViewMode.LIST -> selected
+    })
+    if (choose) PickDate(selected, { change(it); choose = false }, { choose = false })
+    LazyColumn(contentPadding = Spacing, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        item {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ViewMode.entries.forEach { option ->
+                    FilterChip(mode == option, { mode = option }, label = { Text(option.label) })
+                }
+            }
+        }
+        if (mode == ViewMode.LIST) {
+            item {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(), placeholder = { Text("Titolo, progetto, nota o tag") },
+                    leadingIcon = { Icon(Icons.Outlined.Search, "Cerca") },
+                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Outlined.Clear, "Cancella ricerca")
+                    } }
+                )
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(filter == null, { filter = null }, { Text("Tutto") })
+                    Kind.entries.forEach { option ->
+                        FilterChip(filter == option, { filter = option }, { Text(option.label) })
+                    }
+                }
+                EditorToggle("Archiviate", archived) { archived = it }
+                EditorToggle("Ordina per priorità", priority) { priority = it }
+            }
+            val candidates = world.tasks.filter { t ->
+                t.archived == archived && (filter == null || t.kind == filter) &&
+                    listOf(t.title, t.notes, t.project, t.tags).any { it.contains(query.trim(), true) }
+            }
+            val results = candidates.sortedWith(compareBy<Task> { if (priority) -it.priority else 0 }
+                .thenBy { it.date }.thenBy { it.time ?: 1440 })
+            item { SectionTitle(if (archived) "Archivio" else "Tutte le voci", results.size.toString()) }
+            items(results, key = { it.id }) { task ->
+                val key = if (Engine.occurs(task, selected)) Key(task.id, selected.toString()) else task.firstKey()
+                world.item(key)?.let { TaskLine(it, open, send, showDate = true) }
+            }
+            if (results.isEmpty()) item { EditorHint("Nessuna voce corrisponde ai filtri.") }
+        } else {
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    IconButton(onClick = { shift(-1) }) { Icon(Icons.Outlined.ChevronLeft, "Indietro") }
+                    TextButton(onClick = { choose = true }) {
+                        Text(when (mode) {
+                            ViewMode.MONTH -> selected.dayText("MMMM yyyy")
+                            ViewMode.WEEK -> start.dayText("d MMM") + " – " + start.plusDays(6).dayText("d MMM yyyy")
+                            else -> selected.dayText("d MMMM yyyy")
+                        }, style = MaterialTheme.typography.titleMedium)
+                    }
+                    IconButton(onClick = { shift(1) }) { Icon(Icons.Outlined.ChevronRight, "Avanti") }
+                }
+            }
+            if (mode == ViewMode.MONTH) item { MonthGrid(world, selected, change) }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = { change(LocalDate.now()) }) { Text("Oggi") }
+                    TextButton(onClick = { create(Kind.EVENT) }) { Text("+ Appuntamento") }
+                }
+            }
+            range.forEach { date ->
+                val scheduled = world.itemsOn(date)
+                val workload = scheduled.filter { it.p.status == Status.OPEN && !it.paused }.sumOf { it.task.duration.toLong() }
+                item {
+                    Row(Modifier.fillMaxWidth().clip(Shape)
+                        .background(if (date == selected && mode == ViewMode.WEEK) colors.surfaceVariant else Color.Transparent)
+                        .clickable { change(date); mode = ViewMode.DAY }.padding(horizontal = 10.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(date.dayText("EEEE d MMMM"), style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f).semantics { heading() })
+                        Text(if (workload > 0) "$workload min" else "${scheduled.size} voci",
+                            style = MaterialTheme.typography.labelMedium, color = colors.secondary)
+                    }
+                }
+                items(scheduled) { TaskLine(it, open, send) }
+                if (scheduled.isEmpty() && mode != ViewMode.WEEK) item {
+                    EmptyState(Icons.Outlined.EventAvailable, "Giornata libera",
+                        "Scegli un orario per un appuntamento o aggiungi un’attività.", "Nuova attività") { create(Kind.TASK) }
+                }
+            }
+            val undated = world.undated()
+            if (undated.isNotEmpty()) {
+                item { SectionTitle("Senza data") }
+                items(undated) { TaskLine(it, open, send) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonthGrid(world: World, selected: LocalDate, change: (LocalDate) -> Unit) {
+    val first = selected.withDayOfMonth(1)
+    val start = first.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val colors = MaterialTheme.colorScheme
+    val days = (first.dayOfWeek.value - 1 + first.lengthOfMonth() + 6) / 7 * 7
+    val counts = remember(world, start) { (0 until days).map { Engine.onDate(world, start.plusDays(it.toLong())).size } }
+    Column(Modifier.fillMaxWidth().clip(Shape).background(colors.surface).padding(vertical = 10.dp)) {
+        Row {
+            DayOfWeek.entries.forEach { day ->
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(day.getDisplayName(TextStyle.NARROW, Italian), color = colors.onSurfaceVariant)
+                }
+            }
+        }
+        repeat(days / 7) { week ->
+            Row {
+                repeat(7) { slot ->
+                    val index = week * 7 + slot
+                    val date = start.plusDays(index.toLong())
+                    val active = date == selected
+                    val count = counts[index]
+                    Box(Modifier.weight(1f).heightIn(min = 49.dp).clickable { change(date) }
+                        .semantics {
+                            contentDescription = date.dayText("EEEE d MMMM") + ", $count impegni"
+                            this.selected = active
+                        }, contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.sizeIn(minWidth = 32.dp, minHeight = 32.dp)
+                                .background(if (active) colors.primary else Color.Transparent, CircleShape),
+                                contentAlignment = Alignment.Center) {
+                                Text(date.dayOfMonth.toString(), color = when {
+                                    active -> colors.onPrimary
+                                    date.month != first.month -> colors.outline
+                                    date == LocalDate.now() -> colors.secondary
+                                    else -> colors.onSurface
+                                })
+                            }
+                            Box(Modifier.size(5.dp).background(if (count > 0) colors.secondary else Color.Transparent, CircleShape))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Habits(world: World, today: LocalDate, open: (Key) -> Unit, send: (Action) -> Unit, create: (Kind) -> Unit) {
+    val active = world.tasks.filter { it.kind == Kind.HABIT && !it.archived }
+    val due = world.itemsOn(today).filter { it.task.kind == Kind.HABIT }
+    LazyColumn(contentPadding = Spacing, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { SectionTitle("Abitudini di oggi", "${due.count { it.p.status == Status.DONE }} su ${due.size}") }
+        items(due) { TaskLine(it, open, send) }
+        if (due.isEmpty()) item {
+            EmptyState(Icons.Outlined.Autorenew, if (active.isEmpty()) "Il tuo primo rituale" else "Nessun rituale per oggi",
+                "Scegli la frequenza e un obiettivo, per esempio 20 pagine al giorno. Puoi registrarle in più momenti.",
+                "Nuova abitudine") { create(Kind.HABIT) }
+        }
+        if (active.isNotEmpty()) item { SectionTitle("Ultimi sette giorni") }
+        items(active, key = { it.id }) { task ->
+            val days = (6L downTo 0L).map { today.minusDays(it) }
+            val occurrences = days.map { date -> world.itemsOn(date).firstOrNull { it.task.id == task.id } }
+            val last = occurrences.lastOrNull { it != null }?.key ?: task.firstKey()
+            val count = world.progress.count { it.key.taskId == task.id && it.status == Status.DONE }
+            Column(Modifier.fillMaxWidth().clip(Shape).background(MaterialTheme.colorScheme.surface)
+                .clickable { open(last) }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(task.title, style = MaterialTheme.typography.titleMedium)
+                EditorHint("Serie di ${Engine.streak(world, last)} · $count completamenti totali")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    days.forEachIndexed { index, date ->
+                        val occurrence = occurrences[index]
+                        val state = when {
+                            occurrence == null -> "–"
+                            occurrence.p.status == Status.DONE -> "✓"
+                            occurrence.paused -> "Ⅱ"
+                            occurrence.p.status == Status.FAILED -> "×"
+                            else -> "○"
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics {
+                            contentDescription = date.dayText() + ", " + when (state) {
+                                "–" -> "non prevista"
+                                "✓" -> "completata"
+                                "Ⅱ" -> "in pausa"
+                                "×" -> "fallita"
+                                else -> "da completare"
+                            }
+                        }) {
+                            Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.labelMedium)
+                            Text(state, color = if (state == "✓") MaterialTheme.colorScheme.secondary
+                                else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

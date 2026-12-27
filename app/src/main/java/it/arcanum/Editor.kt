@@ -1,0 +1,294 @@
+package it.arcanum
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.dp
+import it.arcanum.domain.*
+import it.arcanum.domain.Repeat
+import kotlinx.serialization.json.Json
+import java.time.LocalDate
+import java.util.UUID
+import java.time.ZoneId
+import java.util.Locale
+
+private val draftCodec = Json { encodeDefaults = true }
+private val taskSaver = Saver<Task, String>(
+    save = { draftCodec.encodeToString(Task.serializer(), it) },
+    restore = { draftCodec.decodeFromString(Task.serializer(), it) }
+)
+internal fun Task.forStorage() = copy(
+    title = title.trim(),
+    unit = unit.trim().ifBlank { "volte" },
+    project = project.trim(), tags = tags.trim(),
+    checklist = checklist.map { it.trim() }.filter { it.isNotEmpty() },
+    reminders = reminders.distinct().sorted()
+)
+
+internal fun Task.asDuplicate() = copy(
+    id = UUID.randomUUID().toString(), title = "$title (copia)",
+    binding = false, grace = 0, reminders = emptyList(), archived = false, revision = 0,
+    created = System.currentTimeMillis(), bindingSince = null
+)
+
+internal fun Task.withoutTime(removeDate: Boolean): Task {
+    val cleared = copy(time = null, binding = false, grace = 0, reminders = emptyList(), bindingSince = null)
+    return if (removeDate) cleared.copy(
+        date = "", repeat = Repeat.NONE, interval = 1, weekdays = emptySet(), until = null
+    ) else cleared
+}
+
+internal val gradeNames = listOf("I · Minore", "II · Semplice", "III · Ordinaria", "IV · Impegnativa", "V · Epica")
+internal val priorityNames = listOf("Bassa", "Normale", "Alta", "Critica")
+
+internal fun entrySummary(entry: Entry): String = with(entry) {
+    fun signed(value: Int) = if (value > 0) "+$value" else value.toString()
+    buildList {
+        if (xp != 0) add("${signed(xp)} XP")
+        if (gold != 0) add("${signed(gold)} oro")
+        if (essence != 0) add("${signed(essence)} essenza")
+        if (growth != 0) {
+            val label = if (growth in -1..1) "punto crescita" else "punti crescita"
+            add("${signed(growth)} $label per ${stat.label}")
+        }
+        if (mana != 0) add("${signed(mana)} mana")
+        if (corruption != 0.0) add("%+.2f".format(Locale.ITALIAN, corruption)
+            .trimEnd('0').trimEnd(',') + " corruzione")
+    }.joinToString(" · ").ifEmpty { "Nessuna variazione" }
+}
+
+@Composable
+internal fun EditorLayout(
+    title: String, onClose: () -> Unit,
+    footer: @Composable ColumnScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit
+) {
+    BackHandler(onBack = onClose)
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 640.dp).fillMaxSize().padding(horizontal = 16.dp)) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.weight(1f).semantics { heading() })
+                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Chiudi") }
+                }
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp), content = content
+                )
+                footer()
+            }
+        }
+    }
+}
+
+@Composable
+fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: () -> Unit) {
+    val existing = world.tasks.any { it.id == initial.id }
+    val start = if (existing) initial else initial.copy(difficulty = world.profile.difficulty)
+    var draft by rememberSaveable(initial.id, stateSaver = taskSaver) { mutableStateOf(start) }
+    var dialog by rememberSaveable(initial.id) { mutableStateOf("") }
+    var error by rememberSaveable(initial.id) { mutableStateOf<String?>(null) }
+    var schedule by rememberSaveable(initial.id) { mutableStateOf(false) }
+    var rewards by rememberSaveable(initial.id) { mutableStateOf(false) }
+    var extras by rememberSaveable(initial.id) { mutableStateOf(false) }
+    // A newly accepted commitment uses today's profile. Older ones retain their original risk.
+    val task = if (draft.binding && !initial.binding) draft.copy(difficulty = world.profile.difficulty) else draft
+    val event = task.kind == Kind.EVENT
+    val update: (Task) -> Unit = { draft = it; error = null }
+    val close = { if (draft == start) onDismiss() else dialog = "discard" }
+    val saveTitle = if (existing) "Salva modifiche" else when (task.kind) {
+        Kind.TASK -> "Salva attività"
+        Kind.HABIT -> "Salva abitudine"
+        Kind.EVENT -> "Salva appuntamento"
+    }
+    val title = if (existing) "Modifica" else when (task.kind) {
+        Kind.TASK -> "Nuova attività"
+        Kind.HABIT -> "Nuova abitudine"
+        Kind.EVENT -> "Nuovo appuntamento"
+    }
+    fun save() {
+        val result = task.forStorage()
+        try {
+            Engine.validate(result)
+        } catch (e: IllegalArgumentException) {
+            error = e.message ?: "Controlla i campi prima di salvare."
+            return
+        }
+        if (result.binding) dialog = "binding" else onSave(result)
+    }
+    EditorLayout(title, close, footer = {
+        error?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics {
+                liveRegion = LiveRegionMode.Polite
+            })
+        }
+        Button(
+            onClick = ::save, enabled = task.title.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 52.dp)
+        ) { Text(saveTitle) }
+    }) {
+        OutlinedTextField(
+            task.title, { update(task.copy(title = it)) },
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text("Titolo") }, placeholder = { Text("Che cosa vuoi fare?") }
+        )
+        EditorPane {
+            EditorChoice("Tipo", task.kind, Kind.entries, { it.label }) { kind ->
+                if (kind != task.kind) {
+                    val habit = kind == Kind.HABIT
+                    val next = task.copy(
+                        kind = kind,
+                        date = if (kind != Kind.TASK && task.date.isBlank())
+                            LocalDate.now(ZoneId.of(task.zone)).toString() else task.date,
+                        repeat = if (habit && task.repeat == Repeat.NONE) Repeat.DAILY else task.repeat,
+                        goal = if (habit) task.goal else 1,
+                        binding = task.binding && kind != Kind.EVENT,
+                        grace = if (kind == Kind.EVENT) 0 else task.grace
+                    )
+                    update(next)
+                    schedule = true
+                }
+            }
+            if (task.kind == Kind.HABIT) {
+                EditorNumber("Obiettivo per ogni occorrenza", task.goal) { update(task.copy(goal = it)) }
+                OutlinedTextField(
+                    task.unit, { update(task.copy(unit = it)) }, Modifier.fillMaxWidth(),
+                    label = { Text("Unità, ad esempio pagine") }, singleLine = true
+                )
+            }
+            HorizontalDivider()
+            EditorRow("Quando e promemoria",
+                task.scheduleText() + if (task.reminders.isEmpty()) "" else " · ${task.reminders.size} avvisi",
+                schedule
+            ) { schedule = !schedule }
+            if (schedule) EditorSchedule(task, world.settings.notifications, update)
+            if (existing && initial.repeat != Repeat.NONE) {
+                EditorHint("Le modifiche riguardano la serie. Per spostare una sola data usa Riprogramma nei dettagli.")
+            }
+        }
+        if (!event) EditorPane {
+            EditorRow(
+                "Progressione", "${task.stat.label} · ${gradeNames[task.grade - 1]} · Priorità ${priorityNames[task.priority].lowercase()}",
+                rewards
+            ) { rewards = !rewards }
+            if (rewards) {
+                EditorChoice("Grado", task.grade, (1..5).toList(), { gradeNames[it - 1] }) {
+                    update(task.copy(grade = it))
+                }
+                EditorChoice("Priorità", task.priority, (0..3).toList(), { priorityNames[it] }) {
+                    update(task.copy(priority = it))
+                }
+                EditorChoice("Statistica", task.stat, Stat.entries, { it.label }) {
+                    update(task.copy(stat = it))
+                }
+            }
+            HorizontalDivider()
+            if (task.time == null || task.date.isBlank()) {
+                EditorRow("Facoltativa", "Per renderla vincolante aggiungi data e ora.") {
+                    schedule = true
+                    dialog = "deadline"
+                }
+            } else {
+                EditorToggle("Vincolante", task.binding,
+                    if (task.binding) "Una scadenza mancata comporta perdite nel gioco."
+                    else "Se lasci la voce facoltativa non subirai penalità."
+                ) { update(task.copy(binding = it, grace = if (it) task.grace else 0)) }
+            }
+            if (task.binding) {
+                EditorNumber("Grazia in minuti", task.grace) { update(task.copy(grace = it)) }
+                Text("Penalità prevista · ${task.difficulty.title()}", color = MaterialTheme.colorScheme.error)
+                Text(entrySummary(Engine.penalty(task)))
+            }
+        }
+        EditorPane {
+            val summary = buildList {
+                task.project.takeIf { it.isNotBlank() }?.let { add(it) }
+                if (task.checklist.isNotEmpty()) add("${task.checklist.size} passaggi")
+                if (task.notes.isNotBlank()) add("Note")
+                if (task.tags.isNotBlank()) add("Tag")
+            }.joinToString(" · ")
+            EditorRow("Altre opzioni", summary.ifBlank { "Progetto, checklist, note e tag" }, extras) {
+                extras = !extras
+            }
+            if (extras) EditorExtras(task, update)
+        }
+        if (!event && !world.settings.simple) {
+            val preview = remember(
+                world, task.id, task.kind, task.date, task.zone, task.repeat, task.interval,
+                task.weekdays, task.until, task.grade, task.priority, task.stat
+            ) {
+                if (task.interval > 0) Engine.preview(world, task, System.currentTimeMillis()) else null
+            }
+            if (preview != null) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Ricompensa prevista", color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium)
+                        Text(entrySummary(preview))
+                    }
+                }
+            }
+        }
+    }
+
+    when (dialog) {
+        "discard" -> EditorConfirm("Scartare le modifiche?", "La bozza non verrà salvata.", "Scarta",
+            { dialog = "" }) { dialog = ""; onDismiss() }
+        "binding" -> EditorConfirm(
+            "Confermi il vincolo in modalità ${task.difficulty.title()}?",
+            task.scheduleText() + " · ${task.zone}\nGrazia di ${task.grace} minuti. Dopo ogni scadenza mancata potresti perdere risorse.\n\n" +
+                entrySummary(Engine.penalty(task)),
+            "Conferma e salva", { dialog = "" }
+        ) { dialog = ""; onSave(task.forStorage()) }
+        "deadline" -> PickDate(task.date.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+            ?: LocalDate.now(ZoneId.of(task.zone)), {
+            update(task.copy(date = it.toString()))
+            dialog = "deadlineTime"
+        }, { dialog = "" })
+        "deadlineTime" -> EditorDeadlineTime(task.time, {
+            update(task.copy(time = it))
+            dialog = ""
+        }, { dialog = "" })
+    }
+}
+
+@Composable
+private fun EditorExtras(task: Task, update: (Task) -> Unit) {
+    OutlinedTextField(task.project, { update(task.copy(project = it)) }, Modifier.fillMaxWidth(),
+        singleLine = true, label = { Text("Progetto o categoria") })
+    EditorHeading("Checklist")
+    task.checklist.forEachIndexed { index, text ->
+        OutlinedTextField(
+            text, { value ->
+                update(task.copy(checklist = task.checklist.toMutableList().apply { set(index, value) }))
+            },
+            Modifier.fillMaxWidth(), singleLine = true, label = { Text("Passaggio ${index + 1}") },
+            trailingIcon = {
+                IconButton(onClick = {
+                    update(task.copy(checklist = task.checklist.toMutableList().apply { removeAt(index) }))
+                }) { Icon(Icons.Outlined.Close, "Rimuovi passaggio ${index + 1}") }
+            }
+        )
+    }
+    OutlinedButton(onClick = { update(task.copy(checklist = task.checklist + "")) }) {
+        Text("Aggiungi passaggio")
+    }
+    OutlinedTextField(task.notes, { update(task.copy(notes = it)) }, Modifier.fillMaxWidth(),
+        label = { Text("Note") }, minLines = 2)
+    OutlinedTextField(task.tags, { update(task.copy(tags = it)) }, Modifier.fillMaxWidth(),
+        singleLine = true, label = { Text("Tag separati da virgole") })
+}
