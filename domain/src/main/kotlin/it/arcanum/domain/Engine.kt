@@ -56,7 +56,7 @@ object Engine {
 
     fun apply(world: World, action: Action, now: Long): World {
         // Settle already expired obligations under the previous rules, even before an edit.
-        val w = Schedule.reconcile(world, now)
+        val w = AdventureRules.advance(Schedule.reconcile(AdventureRules.migrate(world), now), now)
         return when (action) {
             is Action.Save -> w.save(action.task, now)
             is Action.Delete -> w.copy(
@@ -113,6 +113,7 @@ object Engine {
                     settings = action.settings)
             }
             Action.Reconcile -> w
+            else -> AdventureRules.command(w, action, now)
         }
     }
 
@@ -205,7 +206,8 @@ object Engine {
         val raw = if (prior == null) Economy.reward(this, task, p.key, now, streak(this, p.key))
                   else Economy.repeat(prior, p.key, now, undo = false)
         val (updated, receipt) = Economy.post(profile, raw)
-        return put(done.copy(receiptId = receipt.id)).copy(profile = updated, entries = entries + receipt)
+        val next = put(done.copy(receiptId = receipt.id)).copy(profile = updated, entries = entries + receipt)
+        return AdventureRules.rewarded(next, task, p, receipt, now)
     }
 
     private fun World.undo(p: Progress, now: Long): World {
@@ -218,7 +220,8 @@ object Engine {
         if (entries.any { it.type == EntryType.UNDO && it.reference == original.id }) return put(open)
         val debit = Economy.repeat(original, p.key, now, undo = true)
         val (updated, receipt) = Economy.post(profile, debit)
-        val reopened = put(open).copy(profile = updated, entries = entries + receipt)
+        val changed = put(open).copy(profile = updated, entries = entries + receipt)
+        val reopened = AdventureRules.reversed(changed, original, profile.corruption, now)
         // The reopened deadline may precede the regular reconciliation cursor.
         return Schedule.reconcile(reopened.copy(reconciledAt = null), now)
     }

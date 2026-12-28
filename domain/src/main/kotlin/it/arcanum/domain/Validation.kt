@@ -53,6 +53,7 @@ internal object Validation {
     }
 
     fun world(w: World) {
+        AdventureRules.validate(w)
         val p = w.profile
         zone(p.zone)
         settings(w.settings)

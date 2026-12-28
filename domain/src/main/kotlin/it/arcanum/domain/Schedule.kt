@@ -143,20 +143,28 @@ internal object Schedule {
         val today = day(now, world.profile.zone).atStartOfDay(ZoneId.of(world.profile.zone)).toInstant().toEpochMilli()
         val cursor = maxOf(world.reconciledAt ?: today, today)
         if (events.isEmpty()) return if (cursor == world.reconciledAt) world else world.copy(reconciledAt = cursor)
-        var profile = world.profile
+        // Keep the transaction-local ledger mutable during long offline catch-up. Only the
+        // final state escapes this function. Eclipse receipts are appended in event order.
         val entries = world.entries.toMutableList()
+        var current = world.copy(entries = emptyList())
         for ((task, p, at) in events) {
             val key = p.key
             if (paused(world, p)) {
                 progress[key] = p.copy(status = Status.SUSPENDED, snoozedUntil = null)
             } else {
                 val charge = Economy.penalty(task).copy(key = key, at = at)
-                val (changed, receipt) = Economy.post(profile, charge)
-                profile = changed
+                current = AdventureRules.advance(current, at)
+                val before = current.profile
+                val (changed, receipt) = Economy.post(before, charge)
                 entries.add(receipt)
+                current = AdventureRules.thresholds(current.copy(profile = changed), before.corruption, at)
+                if (current.entries.isNotEmpty()) {
+                    entries.addAll(current.entries)
+                    current = current.copy(entries = emptyList())
+                }
                 progress[key] = p.copy(status = Status.FAILED, receiptId = receipt.id, snoozedUntil = null)
             }
         }
-        return world.copy(profile = profile, progress = progress.values.toList(), entries = entries, reconciledAt = cursor)
+        return current.copy(progress = progress.values.toList(), entries = entries, reconciledAt = cursor)
     }
 }

@@ -27,9 +27,18 @@ class MainActivityTest {
     }
 
     private fun capture(name: String) {
-        if (name != "agenda") {
+        val art = when (name) {
+            "regno" -> R.drawable.atlas
+            "livia" -> R.drawable.livia
+            "magia", "alchimia" -> R.drawable.laboratorio
+            "cortile" -> R.drawable.court_scene
+            "famiglio" -> R.drawable.cortile
+            "arena", "duello" -> null
+            else -> R.drawable.aetherion
+        }
+        if (art != null) {
             ui.waitUntil(15_000) {
-                ui.onAllNodes(hasTestTag("painting-${R.drawable.aetherion}"), useUnmergedTree = true)
+                ui.onAllNodes(hasTestTag("painting-$art"), useUnmergedTree = true)
                     .fetchSemanticsNodes().isNotEmpty()
             }
         }
@@ -43,23 +52,22 @@ class MainActivityTest {
         }
     }
 
-    @Test fun createCompleteAndReopenFromToday() {
+    @Test fun journeyFromPrologueToTraining() {
         val title = "Leggere un capitolo"
+        awaitNode(hasContentDescription("Nuova attività"))
+        awaitNode(hasContentDescription("Ritratto di Elia e Nox"))
+        capture("ingresso")
+        ui.onNodeWithText("Inizia la storia").performClick()
+        awaitNode(hasText("Continua"))
+        capture("livia")
+        repeat(2) { ui.onNodeWithText("Continua").performScrollTo().performClick() }
+        ui.onNodeWithText("Apri Oggi").performScrollTo().performClick()
         awaitNode(hasContentDescription("Nuova attività"))
         ui.onNodeWithContentDescription("Nuova attività").performClick()
         ui.onNode(hasSetTextAction()).performTextInput(title)
         ui.onNodeWithText("Salva attività").performClick()
         awaitNode(hasContentDescription("Completa $title"))
         val store = Store.get(ui.activity)
-        runBlocking {
-            store.dispatch(Action.Save(Task(title = "Lezione di disegno", kind = Kind.EVENT,
-                time = 10 * 60, duration = 60)))
-            store.dispatch(Action.Save(Task(title = "Passeggiata", kind = Kind.HABIT,
-                repeat = Repeat.DAILY, goal = 30, unit = "minuti", time = 18 * 60)))
-        }
-        awaitNode(hasText("Passeggiata"))
-        awaitNode(hasContentDescription("Ritratto di Elia e Nox"))
-        capture("oggi")
         ui.onNodeWithContentDescription("Completa $title").performClick()
         awaitNode(hasContentDescription("Riapri $title"))
         assertTrue(store.state.value!!.profile.xp > 0)
@@ -67,7 +75,19 @@ class MainActivityTest {
         awaitNode(hasContentDescription("Completa $title"))
         assertEquals(0, store.state.value!!.profile.xp)
         assertEquals(listOf(EntryType.REWARD, EntryType.UNDO), store.state.value!!.entries.map { it.type })
+        ui.onNodeWithContentDescription("Completa $title").performClick()
+        awaitNode(hasContentDescription("Riapri $title"))
+        assertTrue(store.state.value!!.hasRealCompletion)
         ui.mainClock.advanceTimeBy(5_000)
+        runBlocking {
+            store.dispatch(Action.Save(Task(title = "Lezione di disegno", kind = Kind.EVENT,
+                time = 10 * 60, duration = 60)))
+            store.dispatch(Action.Save(Task(title = "Passeggiata", kind = Kind.HABIT,
+                repeat = Repeat.DAILY, goal = 30, unit = "minuti", time = 18 * 60)))
+        }
+        awaitNode(hasText("Lezione di disegno"))
+        awaitNode(hasContentDescription("Ritratto di Elia e Nox"))
+        capture("oggi")
         ui.onNodeWithText("Agenda").performClick()
         ui.onNodeWithText("Mese").performClick()
         capture("agenda")
@@ -77,5 +97,37 @@ class MainActivityTest {
         ui.onNodeWithText("Statistiche").assertExists()
         awaitNode(hasContentDescription("Ritratto di Elia e Nox"))
         capture("profilo")
+        ui.onNodeWithText("Zaino").performClick()
+        capture("zaino")
+        ui.onNodeWithText("Famiglio").performClick()
+        capture("famiglio")
+        ui.onNodeWithText("Magia").performClick()
+        capture("magia")
+        ui.onNodeWithText("Alchimia").performClick()
+        capture("alchimia")
+        ui.onNodeWithText("Regno").performClick()
+        capture("regno")
+        ui.onNodeWithText("Spedizione").performClick()
+        capture("cortile")
+        ui.onNodeWithText("Allenamento").performScrollTo().performClick()
+        awaitNode(hasText("Inizia lo scontro"))
+        capture("arena")
+        ui.mainClock.autoAdvance = false
+        ui.onNodeWithText("Inizia lo scontro").performClick()
+        ui.mainClock.advanceTimeBy(500)
+        ui.onNodeWithText("Colpo").performClick()
+        ui.mainClock.advanceTimeBy(170)
+        capture("duello")
+        ui.onNodeWithContentDescription("Sospensione astrale").performClick()
+        ui.mainClock.advanceTimeBy(120)
+        ui.mainClock.autoAdvance = true
+        ui.onNodeWithText("Ritirata").performScrollTo().performClick()
+        ui.onNodeWithText("Conferma ritirata").performScrollTo().performClick()
+        awaitNode(hasText("Torna al Cortile"))
+        val adventure = store.state.value!!.adventure
+        assertNull(adventure.battle)
+        assertTrue(adventure.prologueSeen)
+        assertEquals(Outcome.RETREAT, adventure.lastReport?.outcome)
+        assertTrue(adventure.lastReport!!.training)
     }
 }

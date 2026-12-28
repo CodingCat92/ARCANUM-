@@ -65,8 +65,10 @@ data class Debt(
 data class Settings(
     val simple: Boolean = false, val notifications: Boolean = true,
     val exact: Boolean = false, val quietStart: Int? = null, val quietEnd: Int? = null,
-    val reducedMotion: Boolean = false
-)
+    val reducedMotion: Boolean = false, val eco: Boolean = false
+) {
+    val simplifyEffects: Boolean get() = reducedMotion || eco
+}
 @Serializable
 data class Pause(val start: String, val end: String, val taskId: String? = null)
 @Serializable
@@ -85,7 +87,7 @@ data class Progress(
     val imported: Boolean = false
 )
 
-enum class EntryType { REWARD, PENALTY, UNDO, RESTORE }
+enum class EntryType { REWARD, PENALTY, UNDO, RESTORE, MAGIC, EXPEDITION, ECLIPSE }
 
 // Exact entitlement, including any part that settled outstanding debt.
 @Serializable
@@ -110,7 +112,8 @@ data class World(
     val progress: List<Progress> = emptyList(),
     val entries: List<Entry> = emptyList(),
     val pauses: List<Pause> = emptyList(),
-    val reconciledAt: Long? = null
+    val reconciledAt: Long? = null,
+    val adventure: Adventure = Adventure()
 ) {
     fun progressOf(key: Key): Progress = progress.firstOrNull { it.key == key } ?: Progress(key)
 }
@@ -128,4 +131,20 @@ sealed interface Action {
     data class Snooze(val key: Key, val until: Long) : Action
     data class Configure(val name: String, val difficulty: Difficulty, val settings: Settings) : Action
     data object Reconcile : Action
+
+    data class Prologue(val skip: Boolean = false) : Action
+    data class Visit(val place: Place) : Action
+    data class ChoosePage(val choice: PageChoice) : Action
+    data class Customize(val noxName: String, val cloak: Int, val plumage: Int, val bringNox: Boolean) : Action
+    data class Craft(val spell: Spell) : Action
+    data class RenameSpell(val oldName: String, val name: String) : Action
+    data class Equip(val name: String) : Action
+    data class Brew(val potion: Potion, val requestId: String = UUID.randomUUID().toString()) : Action
+    data class UsePotion(val potion: Potion, val forNox: Boolean = false, val requestId: String = UUID.randomUUID().toString()) : Action
+    data class StartExpedition(val training: Boolean = false, val id: String = UUID.randomUUID().toString()) : Action
+    data class SaveBattle(val battle: Battle) : Action
+    data object Rest : Action
+    data object Repair : Action
+    data object Protect : Action
+    data object Purify : Action
 }

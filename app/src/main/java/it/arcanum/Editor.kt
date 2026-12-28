@@ -1,7 +1,9 @@
 package it.arcanum
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -12,6 +14,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import it.arcanum.domain.*
@@ -69,24 +72,44 @@ internal fun entrySummary(entry: Entry): String = with(entry) {
 
 @Composable
 internal fun EditorLayout(
-    title: String, onClose: () -> Unit,
+    title: String, onClose: () -> Unit, kind: Kind, simple: Boolean,
     footer: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     BackHandler(onBack = onClose)
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(contentAlignment = Alignment.TopCenter) {
-            Column(Modifier.widthIn(max = 640.dp).fillMaxSize().padding(horizontal = 16.dp)) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.weight(1f).semantics { heading() })
-                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Chiudi") }
+    CompositionLocalProvider(LocalEditorSimple provides simple) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
+            Box(contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+                    Box(Modifier.fillMaxWidth()) {
+                        if (!simple) {
+                            Painting(R.drawable.aetherion, Modifier.matchParentSize())
+                            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
+                                0f to Ink.copy(.9f), .46f to Ink.copy(.75f),
+                                .78f to Ink.copy(.46f), 1f to Ink.copy(.85f)
+                            )))
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (!simple) Relic(kind.editorArt, Modifier.size(44.dp))
+                            Text(
+                                title, style = MaterialTheme.typography.headlineSmall,
+                                fontFamily = Titles, color = Parchment,
+                                modifier = Modifier.weight(1f).semantics { heading() }
+                            )
+                            IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, "Chiudi", tint = Brass) }
+                        }
+                    }
+                    EditorRule()
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp), content = content
+                    )
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), content = footer)
                 }
-                Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp), content = content
-                )
-                footer()
             }
         }
     }
@@ -127,21 +150,27 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
         }
         if (result.binding) dialog = "binding" else onSave(result)
     }
-    EditorLayout(title, close, footer = {
+    EditorLayout(title, close, task.kind, world.settings.simple, footer = {
         error?.let {
             Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics {
                 liveRegion = LiveRegionMode.Polite
             })
         }
-        Button(
-            onClick = ::save, enabled = task.title.isNotBlank(),
+        EnchantedButton(
+            saveTitle, onClick = ::save, enabled = task.title.isNotBlank(),
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 52.dp)
-        ) { Text(saveTitle) }
+        )
     }) {
         OutlinedTextField(
             task.title, { update(task.copy(title = it)) },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Titolo") }, placeholder = { Text("Che cosa vuoi fare?") }
+            label = { Text("Titolo") }, placeholder = { Text("Che cosa vuoi fare?") },
+            shape = CutCornerShape(8.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = Bronze, focusedBorderColor = Brass,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface
+            )
         )
         EditorPane {
             EditorChoice("Tipo", task.kind, Kind.entries, { it.label }) { kind ->
@@ -167,10 +196,10 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
                     label = { Text("Unità, ad esempio pagine") }, singleLine = true
                 )
             }
-            HorizontalDivider()
+            EditorRule()
             EditorRow("Quando e promemoria",
                 task.scheduleText() + if (task.reminders.isEmpty()) "" else " · ${task.reminders.size} avvisi",
-                schedule
+                schedule, RelicKind.CALENDAR
             ) { schedule = !schedule }
             if (schedule) EditorSchedule(task, world.settings.notifications, update)
             if (existing && initial.repeat != Repeat.NONE) {
@@ -180,7 +209,7 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
         if (!event) EditorPane {
             EditorRow(
                 "Progressione", "${task.stat.label} · ${gradeNames[task.grade - 1]} · Priorità ${priorityNames[task.priority].lowercase()}",
-                rewards
+                rewards, task.stat.art
             ) { rewards = !rewards }
             if (rewards) {
                 EditorChoice("Grado", task.grade, (1..5).toList(), { gradeNames[it - 1] }) {
@@ -193,16 +222,17 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
                     update(task.copy(stat = it))
                 }
             }
-            HorizontalDivider()
+            EditorRule()
             if (task.time == null || task.date.isBlank()) {
-                EditorRow("Facoltativa", "Per renderla vincolante aggiungi data e ora.") {
+                EditorRow("Facoltativa", "Per renderla vincolante aggiungi data e ora.", relic = RelicKind.SHIELD) {
                     schedule = true
                     dialog = "deadline"
                 }
             } else {
                 EditorToggle("Vincolante", task.binding,
                     if (task.binding) "Una scadenza mancata comporta perdite nel gioco."
-                    else "Se lasci la voce facoltativa non subirai penalità."
+                    else "Se lasci la voce facoltativa non subirai penalità.",
+                    relic = RelicKind.SHIELD
                 ) { update(task.copy(binding = it, grace = if (it) task.grace else 0)) }
             }
             if (task.binding) {
@@ -218,7 +248,7 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
                 if (task.notes.isNotBlank()) add("Note")
                 if (task.tags.isNotBlank()) add("Tag")
             }.joinToString(" · ")
-            EditorRow("Altre opzioni", summary.ifBlank { "Progetto, checklist, note e tag" }, extras) {
+            EditorRow("Altre opzioni", summary.ifBlank { "Progetto, checklist, note e tag" }, extras, RelicKind.BOOK) {
                 extras = !extras
             }
             if (extras) EditorExtras(task, update)
@@ -231,15 +261,9 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
                 if (task.interval > 0) Engine.preview(world, task, System.currentTimeMillis()) else null
             }
             if (preview != null) {
-                Surface(
-                    shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Ricompensa prevista", color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.titleMedium)
-                        Text(entrySummary(preview))
-                    }
+                EditorPane {
+                    EditorHeading("Ricompensa prevista", RelicKind.CHEST)
+                    Text(entrySummary(preview), color = Sea)
                 }
             }
         }

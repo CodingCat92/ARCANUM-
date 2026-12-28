@@ -122,7 +122,7 @@ class Store internal constructor(
 
     suspend fun dispatch(action: Action): World = dispatchIf(action) { true }
 
-    suspend fun dispatchIf(action: Action, guard: (World) -> Boolean): World = update {
+    suspend fun dispatchIf(action: Action, guard: (World) -> Boolean): World = update(checkpoint = action is Action.SaveBattle && action.battle.outcome == Outcome.ACTIVE) {
         if (guard(it)) Engine.apply(it, action, System.currentTimeMillis()) else it
     }
 
@@ -134,10 +134,10 @@ class Store internal constructor(
 
     // Publish only after commit. Cancellation (e.g. rotation) must never leave the
     // process reading a stale profile after Room has already committed.
-    private suspend fun update(replace: Boolean = false, change: (World) -> World): World =
+    private suspend fun update(replace: Boolean = false, checkpoint: Boolean = false, change: (World) -> World): World =
         withContext(Dispatchers.IO) {
             mutex.withLock {
-                withContext(NonCancellable) {
+                withContext(NonCancellable) write@ {
                     val old = current.value ?: db.withTransaction { db.archive().load() }
                     val next = change(old)
                     if (old != next || replace) {
@@ -145,6 +145,9 @@ class Store internal constructor(
                     }
                     current.value = next
                     // AlarmManager is external to Room. Failure is visible and retried on resume.
+                    if (checkpoint && old.tasks == next.tasks && old.progress == next.progress) {
+                        return@write next
+                    }
                     failure.value = try {
                         sync(next)
                         false

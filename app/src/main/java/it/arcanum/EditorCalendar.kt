@@ -4,6 +4,7 @@ import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.*
@@ -64,6 +65,7 @@ fun PickDate(initial: LocalDate, onSelect: (LocalDate) -> Unit, onDismiss: () ->
         yearRange = minOf(1900, initial.year)..maxOf(2100, initial.year)
     )
     DatePickerDialog(
+        shape = CutCornerShape(12.dp),
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
@@ -108,7 +110,8 @@ private fun PickZone(current: String, onSelect: (String) -> Unit, onDismiss: () 
         zones.filter { it.replace('_', ' ').contains(query.trim().replace('_', ' '), ignoreCase = true) }
     }
     AlertDialog(
-        onDismissRequest = onDismiss, title = { Text("Fuso orario") },
+        shape = CutCornerShape(12.dp), containerColor = Ink,
+        onDismissRequest = onDismiss, title = { Text("Fuso orario", color = Parchment, fontFamily = Titles) },
         text = {
             Column {
                 OutlinedTextField(
@@ -136,13 +139,15 @@ internal fun EditorSchedule(task: Task, notifications: Boolean, update: (Task) -
     val repeating = task.repeat != Repeat.NONE
     val event = task.kind == Kind.EVENT
 
-    EditorRow(if (repeating) "Prima data" else "Data", date?.format(editorDate) ?: "Senza data") {
+    EditorRow(if (repeating) "Prima data" else "Data", date?.format(editorDate) ?: "Senza data",
+        relic = RelicKind.SUN) {
         dialog = "date"
     }
     if (date != null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
-                EditorRow(if (event) "Inizio" else "Scadenza", task.time?.let(::editorClock) ?: "Senza orario") {
+                EditorRow(if (event) "Inizio" else "Scadenza", task.time?.let(::editorClock) ?: "Senza orario",
+                    relic = RelicKind.HOURGLASS) {
                     dialog = "time"
                 }
             }
@@ -152,7 +157,7 @@ internal fun EditorSchedule(task: Task, notifications: Boolean, update: (Task) -
                 }
             }
         }
-        EditorRow("Fuso orario", task.zone) { dialog = "zone" }
+        EditorRow("Fuso orario", task.zone, relic = RelicKind.COMPASS) { dialog = "zone" }
         if (task.time != null) EditorReminders(task, notifications, update)
         if (task.kind == Kind.TASK) {
             TextButton(onClick = { dialog = "clearDate" }) { Text("Rimuovi data") }
@@ -187,6 +192,7 @@ internal fun EditorSchedule(task: Task, notifications: Boolean, update: (Task) -
                     val n = day.value
                     val selected = n in task.weekdays
                     FilterChip(
+                        shape = CutCornerShape(6.dp),
                         selected = selected,
                         onClick = {
                             update(task.copy(weekdays = if (selected) task.weekdays - n else task.weekdays + n))
@@ -233,7 +239,8 @@ internal fun EditorSchedule(task: Task, notifications: Boolean, update: (Task) -
             val removeDate = dialog == "clearDate"
             EditorConfirm(
                 if (removeDate) "Rimuovere la data?" else "Rimuovere l’orario?",
-                "L’attività diventerà facoltativa e perderà i promemoria." +
+                if (event) "L’appuntamento perderà i promemoria."
+                else "L’attività diventerà facoltativa e perderà i promemoria." +
                     if (removeDate) " Rimuoverai anche eventuali ripetizioni." else "",
                 "Rimuovi", { dialog = "" }
             ) {
@@ -254,6 +261,7 @@ private fun EditorReminders(task: Task, notifications: Boolean, update: (Task) -
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         (listOf(0, 15, 60, 1440) + selected).distinct().sorted().forEach { m ->
             FilterChip(
+                shape = CutCornerShape(6.dp),
                 selected = m in selected,
                 onClick = { update(task.copy(reminders = if (m in selected) selected - m else selected + m)) },
                 label = { Text(reminderLabel(m)) }

@@ -63,17 +63,17 @@ class MainActivity : ComponentActivity() {
 }
 
 private val palette = darkColorScheme(
-    background = Color(0xFF101522), onBackground = Color(0xFFF4EDDF),
-    surface = Color(0xFF182132), onSurface = Color(0xFFF4EDDF),
+    background = Color(0xFF090F1B), onBackground = Color(0xFFF4EDDF),
+    surface = Color(0xFF131F30), onSurface = Color(0xFFF4EDDF),
     surfaceVariant = Color(0xFF222C42), onSurfaceVariant = Color(0xFFBCC7D9),
     surfaceContainer = Color(0xFF1B2437), surfaceContainerHigh = Color(0xFF222C42),
     surfaceContainerHighest = Color(0xFF2C374F), surfaceContainerLow = Color(0xFF151C2B),
-    primary = Color(0xFFE7C486), onPrimary = Color(0xFF281D09),
+    primary = Color(0xFFEAC486), onPrimary = Color(0xFF281D09),
     primaryContainer = Color(0xFF55452C), onPrimaryContainer = Color(0xFFFFE6B7),
     secondary = Color(0xFF8CDBCC), onSecondary = Color(0xFF05231F),
     secondaryContainer = Color(0xFF283A46), onSecondaryContainer = Color(0xFFACE8DB),
     tertiary = Color(0xFFC6ABED), outline = Color(0xFF8793AA), outlineVariant = Color(0xFF394357),
-    error = Color(0xFFFFAAA4), inverseSurface = Color(0xFFE7DBC2), inverseOnSurface = Color(0xFF101522),
+    error = Color(0xFFFFAAA4), inverseSurface = Color(0xFFE7DBC2), inverseOnSurface = Color(0xFF090F1B),
     inversePrimary = Color(0xFF504019)
 )
 @Composable
@@ -83,8 +83,8 @@ internal fun ArcanumTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = palette,
         typography = standard.copy(
-            headlineLarge = standard.headlineLarge.copy(fontFamily = serif),
-            headlineMedium = standard.headlineMedium.copy(fontFamily = serif),
+            headlineLarge = standard.headlineLarge.copy(fontFamily = Titles),
+            headlineMedium = standard.headlineMedium.copy(fontFamily = Titles),
             headlineSmall = standard.headlineSmall.copy(fontFamily = serif),
             titleLarge = standard.titleLarge.copy(fontFamily = serif)
         ),
@@ -104,7 +104,9 @@ class ArcanumModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 var alreadyDone = false
+                var supplyCount = 0
                 val next = store.dispatchIf(action) { before ->
+                    supplyCount = before.adventure.supplyCount
                     alreadyDone = action is Action.Complete && before.progressOf(action.key).status == Status.DONE
                     !alreadyDone
                 }
@@ -117,8 +119,10 @@ class ArcanumModel(app: Application) : AndroidViewModel(app) {
                             (it.type == EntryType.REWARD || it.type == EntryType.RESTORE) &&
                             next.entries.none { reverse -> reverse.type == EntryType.UNDO && reverse.reference == it.id }
                         }
-                        val reward = entry?.let { " · +${it.xp} XP · +${it.gold} oro" }.orEmpty()
-                        notices.emit("Completata$reward" to action.key)
+                        val reward = entry?.let { "+${it.xp} XP · +${it.gold} oro · +${it.essence} essenza" }
+                        val supplies = next.adventure.supplyCount > supplyCount
+                        val title = if (supplies) "Scorte del giorno" else "Attività completata"
+                        notices.emit((if (reward == null) title else "$title\n$reward") to action.key)
                     }
                     is Action.Undo -> notices.emit("Completamento annullato" to null)
                     is Action.Delete -> notices.emit("Voce eliminata" to null)
@@ -134,7 +138,6 @@ class ArcanumModel(app: Application) : AndroidViewModel(app) {
     }
 }
 
-private enum class Tab(val title: String) { TODAY("Oggi"), CALENDAR("Agenda"), HABITS("Rituali"), PROFILE("Profilo") }
 
 @Composable
 private fun Home(request: Key?, consumed: () -> Unit) {
@@ -180,6 +183,18 @@ private fun Home(request: Key?, consumed: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var day by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var inCombat by rememberSaveable { mutableStateOf(false) }
+    var destination by rememberSaveable { mutableStateOf("map") }
+    val screenStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    fun navigate(next: Tab) {
+        snack.currentSnackbarData?.dismiss()
+        tab = next
+        if (next == Tab.KINGDOM) destination = "map"
+    }
+    fun visit(where: String) {
+        navigate(Tab.KINGDOM)
+        destination = where
+    }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     fun show(key: Key) { detail = Json.encodeToString(key) }
@@ -195,6 +210,7 @@ private fun Home(request: Key?, consumed: () -> Unit) {
         if (snapshot.tasks.any { it.id == target.taskId && (target.date.isNotEmpty() || it.date.isEmpty()) }) {
             if (editing == null) {
                 settings = false
+                inCombat = false
                 show(target)
             } else notify("Termina la modifica per consultare i promemoria.")
         }
@@ -226,8 +242,27 @@ private fun Home(request: Key?, consumed: () -> Unit) {
                         repeat = if (kind == Kind.HABIT) Repeat.DAILY else Repeat.NONE
                     ))
                 }
-                BackHandler(enabled = tab != Tab.TODAY) { tab = Tab.TODAY }
+                fun battle(training: Boolean) {
+                    if (world.adventure.battle != null) {
+                        inCombat = true
+                    } else {
+                        model.send(Action.StartExpedition(training)) {
+                            inCombat = true
+                        }
+                    }
+                }
+                BackHandler(enabled = tab != Tab.TODAY) { navigate(Tab.TODAY) }
                 when {
+                    inCombat && world.adventure.battle != null -> CombatScreen(world, onAction) {
+                        inCombat = false
+                        visit("map")
+                    }
+                    inCombat -> LaunchedEffect(world.adventure.battle) {
+                        if (store.state.value?.adventure?.battle == null) {
+                            inCombat = false
+                            visit(if (world.adventure.lastReport == null) "map" else "report")
+                        }
+                    }
                     initial != null -> TaskEditor(world, initial, { task ->
                         model.send(Action.Save(task)) {
                             if (world.settings.notifications && task.reminders.isNotEmpty()) requestAlerts()
@@ -245,59 +280,66 @@ private fun Home(request: Key?, consumed: () -> Unit) {
                         Scaffold(
                             containerColor = palette.background,
                             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                            bottomBar = {
-                                NavigationBar(
-                                    containerColor = palette.surface,
-                                    windowInsets = WindowInsets(0, 0, 0, 0)
-                                ) {
-                                    val icons = listOf(Icons.Outlined.WbSunny, Icons.Outlined.CalendarMonth,
-                                        Icons.Outlined.Autorenew, Icons.Outlined.PersonOutline)
-                                    Tab.entries.forEachIndexed { index, item ->
-                                        NavigationBarItem(
-                                            selected = tab == item,
-                                            onClick = { tab = item },
-                                            icon = { Icon(icons[index], null) },
-                                            label = { Text(item.title) },
-                                            colors = NavigationBarItemDefaults.colors(
-                                                indicatorColor = palette.primaryContainer,
-                                                selectedIconColor = palette.onPrimaryContainer,
-                                                selectedTextColor = palette.primary
-                                            )
-                                        )
-                                    }
-                                }
-                            },
+                            bottomBar = { ArcNavigation(tab, ::navigate) },
                             floatingActionButton = {
-                                if (tab != Tab.PROFILE) FloatingActionButton(
-                                    onClick = { create(if (tab == Tab.HABITS) Kind.HABIT else Kind.TASK) },
-                                    containerColor = palette.primary, contentColor = palette.onPrimary
-                                ) {
-                                    Icon(Icons.Outlined.Add, if (tab == Tab.HABITS) "Nuova abitudine" else "Nuova attività")
-                                }
+                                if (tab == Tab.CALENDAR || tab == Tab.HABITS || (tab == Tab.TODAY && plain))
+                                    FloatingActionButton(
+                                        onClick = { create(if (tab == Tab.HABITS) Kind.HABIT else Kind.TASK) },
+                                        containerColor = palette.primary, contentColor = palette.onPrimary,
+                                        shape = androidx.compose.foundation.shape.CutCornerShape(13.dp)
+                                    ) {
+                                        Icon(Icons.Outlined.Add, if (tab == Tab.HABITS) "Nuova abitudine" else "Nuova attività")
+                                    }
                             }
                         ) { inner ->
                             Column(Modifier.padding(inner).fillMaxSize()) {
-                                PageHeader(
-                                    tab.title, { settings = true },
-                                    if (tab == Tab.PROFILE) null else { { tab = Tab.CALENDAR; day = today.toString() } }
-                                )
                                 if (warning) TextButton(onClick = { settings = true }) {
                                     Text("Problema con gli avvisi · Verifica impostazioni", color = palette.error)
                                 }
-                                when (tab) {
-                                    Tab.TODAY -> Today(world, today, plain, tick, ::show, onAction, ::create,
-                                        { tab = Tab.PROFILE }, { tab = Tab.CALENDAR; day = today.toString() })
-                                    Tab.CALENDAR -> CalendarPage(world, LocalDate.parse(day), { day = it.toString() },
-                                        ::show, onAction, ::create)
-                                    Tab.HABITS -> Habits(world, today, ::show, onAction, ::create)
-                                    Tab.PROFILE -> Character(world, ::show, { settings = true })
+                                screenStates.SaveableStateProvider(tab.name) {
+                                    val calendar = { navigate(Tab.CALENDAR); day = today.toString() }
+                                    val gear = { settings = true }
+                                    when (tab) {
+                                        Tab.TODAY -> Today(world, today, plain, tick, ::show, onAction, ::create,
+                                            { navigate(Tab.PROFILE) }, calendar, gear, { navigate(Tab.HABITS) },
+                                            ::visit, { battle(true) })
+                                        Tab.CALENDAR -> {
+                                            PageHeader("Agenda", gear, calendar) { navigate(Tab.HABITS) }
+                                            CalendarPage(world, LocalDate.parse(day), { day = it.toString() },
+                                                ::show, onAction, ::create)
+                                        }
+                                        Tab.HABITS -> {
+                                            PageHeader("Rituali", gear, calendar)
+                                            Habits(world, today, ::show, onAction, ::create)
+                                        }
+                                        Tab.PROFILE -> Character(world, ::show, gear, onAction, { navigate(Tab.MAGIC) })
+                                        Tab.MAGIC -> MagicScreen(world,onAction) { visit("map") }
+                                        Tab.KINGDOM -> Kingdom(world, destination, { destination = it }, onAction,
+                                            ::battle, ::navigate)
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-            SnackbarHost(snack, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 78.dp))
+            SnackbarHost(snack, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 78.dp)) { notice ->
+                if (notice.visuals.actionLabel == null || current?.settings?.simple == true) {
+                    Snackbar(notice)
+                } else {
+                    Snackbar(
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                        shape = androidx.compose.foundation.shape.CutCornerShape(12.dp),
+                        containerColor = palette.surfaceVariant, contentColor = Parchment,
+                        action = { TextButton(onClick = notice::performAction) { Text("Annulla") } }
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Relic(RelicKind.CHEST, Modifier.size(44.dp))
+                            Text(notice.visuals.message)
+                        }
+                    }
+                }
+            }
         }
     }
 }

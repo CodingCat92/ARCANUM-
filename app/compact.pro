@@ -1,0 +1,2 @@
+-keep class it.arcanum.** { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*

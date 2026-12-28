@@ -52,7 +52,7 @@ fun TaskDetails(
         else -> "Da iniziare"
     }
 
-    EditorLayout(task.kind.label, onDismiss, footer = {
+    EditorLayout(task.kind.label, onDismiss, task.kind, world.settings.simple, footer = {
         if (active) {
             val label = when {
                 done -> "Annulla completamento"
@@ -60,24 +60,35 @@ fun TaskDetails(
                 habit -> "Segna obiettivo raggiunto"
                 else -> "Completa"
             }
-            Button(
-                onClick = {
+            EnchantedButton(
+                label, onClick = {
                     if (done) dialog = "undo" else onAction(Action.Complete(key))
                 },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).heightIn(min = 52.dp)
-            ) { Text(label) }
+            )
         }
     }) {
         EditorPane {
-            Text(
-                task.title, style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() }
-            )
-            Text(
-                statusText, color = if (p.status == Status.FAILED) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            )
+            Row(
+                Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (!world.settings.simple) {
+                    val art = if (task.kind == Kind.EVENT) RelicKind.COMPASS else task.stat.art
+                    Relic(art, Modifier.size(54.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        task.title, style = MaterialTheme.typography.titleLarge, color = Parchment,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    Text(
+                        statusText, color = if (p.status == Status.FAILED) MaterialTheme.colorScheme.error else Sea,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            }
+            EditorRule()
             Text(task.copy(date = day).scheduleText())
             if (task.time != null) EditorHint(task.zone)
             if (task.duration > 0) EditorHint("Durata prevista · ${task.duration} min")
@@ -94,11 +105,11 @@ fun TaskDetails(
             if (task.project.isNotBlank()) Text(task.project, color = MaterialTheme.colorScheme.primary)
             if (task.notes.isNotBlank()) Text(task.notes)
             if (task.tags.isNotBlank()) EditorHint("Tag · " + task.tags)
-            TextButton(onClick = { onEdit(task) }) { Text(if (series) "Modifica serie" else "Modifica") }
+            OutlinedButton(onClick = { onEdit(task) }) { Text(if (series) "Modifica serie" else "Modifica") }
         }
         if (habit) {
             EditorPane {
-                EditorHeading("Obiettivo")
+                EditorHeading("Obiettivo", RelicKind.FOCUS)
                 Text(
                     "${p.count} / ${task.goal} ${task.unit}",
                     style = MaterialTheme.typography.titleLarge,
@@ -106,7 +117,7 @@ fun TaskDetails(
                 )
                 LinearProgressIndicator(
                     progress = { (p.count.toFloat() / task.goal).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth()
+                    color = Sea, trackColor = Ink, modifier = Modifier.fillMaxWidth()
                 )
                 val streak = remember(world, key) { Engine.streak(world, key) }
                 EditorHint("Serie attuale · $streak")
@@ -128,7 +139,7 @@ fun TaskDetails(
         }
         if (task.checklist.isNotEmpty()) {
             EditorPane {
-                EditorHeading("Checklist · ${p.checked.size} di ${task.checklist.size}")
+                EditorHeading("Checklist · ${p.checked.size} di ${task.checklist.size}", RelicKind.BOOK)
                 task.checklist.forEachIndexed { index, text ->
                     val checked = index in p.checked
                     Row(
@@ -147,7 +158,7 @@ fun TaskDetails(
         }
         if (task.kind != Kind.EVENT && !world.settings.simple) {
             EditorPane {
-                EditorHeading("Progressione")
+                EditorHeading("Progressione", RelicKind.CHEST)
                 Text("${task.stat.label} · ${gradeNames[task.grade - 1]}")
                 EditorHint("Priorità ${priorityNames[task.priority].lowercase()}")
                 if (p.status == Status.FAILED) {
@@ -168,7 +179,7 @@ fun TaskDetails(
         }
         if (!task.archived && valid && p.status == Status.OPEN && localDay != null) {
             EditorPane {
-                EditorHeading(if (series) "Questa occorrenza" else "Pianificazione")
+                EditorHeading(if (series) "Questa occorrenza" else "Pianificazione", RelicKind.CALENDAR)
                 if (!paused) {
                     TextButton(onClick = { dialog = "move" }) { Text("Riprogramma") }
                     TextButton(onClick = { dialog = "pause" }) { Text("Sospendi") }
@@ -193,7 +204,7 @@ fun TaskDetails(
         if (history.isNotEmpty()) {
             EditorPane {
                 var limit by rememberSaveable(key.taskId) { mutableIntStateOf(3) }
-                EditorHeading(if (series) "Movimenti della serie" else "Movimenti")
+                EditorHeading(if (series) "Movimenti della serie" else "Movimenti", RelicKind.HOURGLASS)
                 history.take(limit).forEach { entry ->
                     Text(entry.reason)
                     EditorHint(entryTime.format(Instant.ofEpochMilli(entry.at).atZone(zone)))
@@ -203,7 +214,7 @@ fun TaskDetails(
             }
         }
         EditorPane {
-            EditorHeading(if (series) "Gestisci la serie" else "Gestisci")
+            EditorHeading(if (series) "Gestisci la serie" else "Gestisci", RelicKind.FEATHER)
             TextButton(onClick = { onEdit(task.asDuplicate()) }) { Text("Duplica come facoltativa") }
             TextButton(onClick = { dialog = "archive" }) {
                 Text(if (task.archived) "Ripristina dall’archivio" else "Archivia")

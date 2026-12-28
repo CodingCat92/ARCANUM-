@@ -67,7 +67,8 @@ internal object Economy {
         val kQuarters = (world.profile.corruption * 4).roundToInt()
         val priority = 10L + task.priority
         val streak = 100L + series.coerceIn(0, 20)
-        val gross = (grade.xp * priority * streak * (1_000 - kQuarters) / 1_000_000).toInt()
+        val chronos = if (task.time != null && world.adventure.chronosRemaining > 0) 75 else 100
+        val gross = (grade.xp * priority * streak * (1_000 - kQuarters) * chronos / 100_000_000).toInt()
         val xp = (daily(before + gross) - daily(before)).toInt()
         return Entry(
             key = key, at = now, reason = "Completamento",

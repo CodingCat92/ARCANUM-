@@ -70,6 +70,14 @@ internal fun Preferences(
                         send(Action.Configure(p.name, it, s))
                     }
                     EditorHint("Si applica ai nuovi vincoli. Premi invariati. Penalità dal 50% di Adepto al 150% di Hardcore, con Arcimago al 100%.")
+                    EditorChoice("Grafica", s.eco, listOf(false, true), { if (it) "Eco" else "Standard" }) {
+                        update(s.copy(eco = it))
+                    }
+                    EditorHint(if (s.eco) "Fondale del Cortile più leggero e meno effetti. I segnali di pericolo restano visibili."
+                        else "Fondale dettagliato, luci e particelle. Obiettivo di 30 fotogrammi al secondo.")
+                    EditorToggle("Movimento ridotto", s.reducedMotion, "Limita scintille e animazioni di scena.") {
+                        update(s.copy(reducedMotion = it))
+                    }
                     EditorToggle("Modalità essenziale", s.simple, "Nascondi l’illustrazione e le risorse in Oggi.") {
                         update(s.copy(simple = it))
                     }
@@ -142,7 +150,7 @@ internal fun Preferences(
                 }
             }
             item {
-                EditorHint("ARCANUM · The Art of Becoming\nVersione 0.1.0 · Fase 1 · Offline")
+                EditorHint("ARCANUM · The Art of Becoming\nVersione 0.2.0 · Aetherion · Offline")
                 TextButton(onClick = { dialog = "license" }) { Text("Crediti e licenza del carattere") }
             }
         }
@@ -151,14 +159,16 @@ internal fun Preferences(
         "license" -> {
             val resources = androidx.compose.ui.platform.LocalResources.current
             val license = remember(resources) {
-                resources.openRawResource(R.raw.noto_license).bufferedReader().use { it.readText() }
+                listOf(R.raw.cinzel_license, R.raw.noto_license).joinToString("\n\n") { id ->
+                    resources.openRawResource(id).bufferedReader().use { it.readText() }
+                }
             }
             AlertDialog(onDismissRequest = { dialog = "" },
                 title = { Text("Crediti") },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Text("Aetherion ed Elia con Nox · Illustrazioni generate con OpenAI per ARCANUM.\n")
-                        Text("Noto Serif · SIL Open Font License\n")
+                        Text("Aetherion · Scene, personaggi e illustrazioni generate con OpenAI per ARCANUM.\n")
+                        Text("Cinzel e Noto Serif · SIL Open Font License\n")
                         Text(license, style = MaterialTheme.typography.bodySmall)
                     }
                 },
