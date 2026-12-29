@@ -233,6 +233,8 @@ internal fun TaskLine(row: Item, open: (Key) -> Unit, send: (Action) -> Unit, sh
     val colors = MaterialTheme.colorScheme
     val event = task.kind == Kind.EVENT
     val habit = task.kind == Kind.HABIT
+    val cutoff = Engine.cutoff(task, row.date)
+    var confirmReopen by remember(key, done) { mutableStateOf(false) }
     val detail = buildList {
         if (showDate && row.date.isNotEmpty()) add(LocalDate.parse(row.date).dayText("d MMM"))
         task.time?.let {
@@ -244,14 +246,30 @@ internal fun TaskLine(row: Item, open: (Key) -> Unit, send: (Action) -> Unit, sh
         if (task.checklist.isNotEmpty()) add("${p.checked.size}/${task.checklist.size} passaggi")
         if (task.priority > 0) add(listOf("", "Normale", "Alta", "Critica")[task.priority])
         when {
-            task.archived -> add("Archiviata")
-            done -> add("Completata")
-            paused -> add("Sospesa")
-            p.status == Status.FAILED -> add("Scaduta")
-            task.binding -> add("Vincolante")
+            task.archived -> add(if (event) "Archiviato" else "Archiviata")
+            done -> add((if (event) "Completato" else "Completata") + if (p.late) " in ritardo" else "")
+            paused -> add(if (event) "Sospeso" else "Sospesa")
+            p.status == Status.FAILED -> add("Scadenza mancata")
+            cutoff != null -> {
+                val deadline = Instant.ofEpochMilli(cutoff).atZone(ZoneId.of(task.zone))
+                val stamp = if (deadline.toLocalDate().toString() == row.date) "HH:mm" else "d MMM HH:mm"
+                add("Vincolante entro " + deadline.format(DateTimeFormatter.ofPattern(stamp, Italian)))
+            }
+            task.binding -> add("Fuori vincolo")
             !event && !habit && task.project.isBlank() -> add("Grado ${task.grade}")
         }
     }.joinToString("  ·  ")
+    if (confirmReopen && done) {
+        EditorConfirm("Riaprire dopo il termine?",
+            task.title + "\nIl termine è trascorso. La riapertura applica la penalità prevista." +
+                (if (event) "" else " Le ricompense ricevute verranno stornate.") +
+                "\n\n" + entrySummary(Engine.penalty(task)),
+            "Riapri", { confirmReopen = false }
+        ) {
+            confirmReopen = false
+            send(Action.Undo(key))
+        }
+    }
     Row(
         Modifier.fillMaxWidth().clip(CutCornerShape(9.dp))
             .background(Brush.horizontalGradient(listOf(Color(0xFF1E2C3D),Color(0xFF111D2D))))
@@ -264,23 +282,34 @@ internal fun TaskLine(row: Item, open: (Key) -> Unit, send: (Action) -> Unit, sh
             task.archived || paused || p.status == Status.FAILED ->
                 Icon(if (paused) Icons.Outlined.PauseCircle else Icons.Outlined.Info,
                     null, Modifier.padding(12.dp), tint = colors.onSurfaceVariant)
-            event -> Relic(RelicKind.CALENDAR,Modifier.padding(9.dp).size(30.dp))
+            event && cutoff == null && !done -> Relic(RelicKind.CALENDAR,Modifier.padding(9.dp).size(30.dp))
             future && !done -> Icon(Icons.Outlined.Schedule, "Periodo futuro", Modifier.padding(12.dp),
                 tint = colors.onSurfaceVariant)
             habit && !done -> IconButton(onClick = { send(Action.Count(key, 1)) }) {
                 Icon(Icons.Outlined.AddCircleOutline, "Aggiungi uno a ${task.title}", tint = colors.secondary)
             }
             else -> Checkbox(checked = done, enabled = !future,
-                onCheckedChange = { send(if (it) Action.Complete(key) else Action.Undo(key)) },
+                onCheckedChange = { checked ->
+                    when {
+                        checked -> send(Action.Complete(key))
+                        cutoff != null && !p.late && System.currentTimeMillis() > cutoff -> confirmReopen = true
+                        else -> send(Action.Undo(key))
+                    }
+                },
                 modifier = Modifier.semantics { contentDescription = if (done) "Riapri ${task.title}" else "Completa ${task.title}" })
         }
-        if(!event) Relic(task.stat.art,Modifier.size(34.dp).padding(end=3.dp),task.stat.label)
+        if (!event) Relic(task.stat.art, Modifier.size(34.dp).padding(end = 3.dp), task.stat.label)
+        else if (cutoff != null || done) Relic(RelicKind.CALENDAR, Modifier.size(34.dp), "Appuntamento")
         Column(Modifier.weight(1f).padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(task.title, style = MaterialTheme.typography.titleMedium,
                 color = if (done) colors.onSurfaceVariant else colors.onSurface,
                 textDecoration = if (done) TextDecoration.LineThrough else null)
             if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall,
-                color = if (p.status == Status.FAILED) colors.error else colors.onSurfaceVariant)
+                color = when {
+                    p.status == Status.FAILED -> colors.error
+                    !done && !paused && cutoff != null -> Brass
+                    else -> colors.onSurfaceVariant
+                })
             if (habit) LinearProgressIndicator(progress = { (p.count.toFloat() / task.goal).coerceIn(0f, 1f) },
                 color = colors.secondary, modifier = Modifier.fillMaxWidth())
         }
@@ -298,7 +327,7 @@ internal fun TaskLine(row: Item, open: (Key) -> Unit, send: (Action) -> Unit, sh
 internal fun Today(
     world: World, today: LocalDate, plain: Boolean, tick: Long, open: (Key) -> Unit,
     send: (Action) -> Unit, create: (Kind) -> Unit, profile: () -> Unit, calendar: () -> Unit,
-    settings:()->Unit, habits:()->Unit, visit:(String)->Unit, practice:()->Unit
+    settings:()->Unit, habits:()->Unit, visit:(String)->Unit, practice:()->Unit, oracle:()->Unit = {}
 ) {
     val day = remember(world, today, tick) { world.itemsOn(today) }
     val tasks = day.filter { it.task.kind != Kind.EVENT } + world.undated()
@@ -338,7 +367,7 @@ internal fun Today(
             items(events) { Box(Modifier.padding(inset)) { TaskLine(it, open, send) } }
         }
         if (tasks.isNotEmpty()) item { Box(Modifier.padding(inset)) { SectionTitle("Attività", "$done su ${tasks.size}") } }
-        if (tasks.isEmpty()) item {
+        if (tasks.isEmpty() && events.isEmpty()) item {
             Frame(Modifier.padding(inset)) {
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     Relic(RelicKind.WISDOM, Modifier.size(66.dp))
@@ -357,6 +386,18 @@ internal fun Today(
             Row(Modifier.fillMaxWidth().padding(inset), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { create(Kind.EVENT) }) { Text("+ Appuntamento") }
                 TextButton(onClick = { create(Kind.HABIT) }) { Text("+ Abitudine") }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth().padding(inset).clip(Shape).clickable(onClick=oracle)
+                .padding(9.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                Relic(RelicKind.FOCUS,Modifier.size(45.dp))
+                Column(Modifier.weight(1f)) {
+                    ArcLabel("Oracolo")
+                    Text("Pianifica con ChatGPT", style=MaterialTheme.typography.titleLarge,color=Parchment)
+                }
+                Icon(Icons.Outlined.ChevronRight,null,tint=Brass)
             }
         }
         if (overdue.isNotEmpty()) {

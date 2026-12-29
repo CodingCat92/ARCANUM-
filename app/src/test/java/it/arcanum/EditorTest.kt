@@ -105,4 +105,18 @@ class EditorTest {
         assertTrue(label.contains("lun"))
         assertTrue(label.contains("mer"))
     }
+
+    @Test fun eventDeadlineUsesTheStartAndElapsedGraceEvenDuringTheClockChange() {
+        val event = lesson.copy(kind = Kind.EVENT, date = "2026-03-29", time = 110,
+            duration = 90, repeat = Repeat.NONE, weekdays = emptySet(), grace = 20)
+        assertTrue(event.deadlineLabel()!!.endsWith("03:10"))
+        assertEquals(event.deadlineLabel(), event.copy(duration = 0).deadlineLabel())
+        assertTrue(event.bindingConsent().contains("Nessuna ricompensa"))
+        assertTrue(event.bindingConsent().contains(entrySummary(Engine.penalty(event))))
+        val cleared = event.withoutTime(removeDate = false)
+        assertFalse(cleared.binding)
+        assertNull(cleared.deadlineLabel())
+        assertNull(cleared.bindingSince)
+        assertFalse(event.asDuplicate().binding)
+    }
 }

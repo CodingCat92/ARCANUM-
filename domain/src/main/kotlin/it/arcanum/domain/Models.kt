@@ -84,7 +84,9 @@ data class Progress(
     val movedTo: String? = null,
     val receiptId: String? = null, // retained when reopened, so editing cannot change the reward
     val measurements: Map<String, Int> = emptyMap(),
-    val imported: Boolean = false
+    val imported: Boolean = false,
+    // Kept even when a calendar-only import discards the original penalty receipt.
+    val late: Boolean = false
 )
 
 enum class EntryType { REWARD, PENALTY, UNDO, RESTORE, MAGIC, EXPEDITION, ECLIPSE }

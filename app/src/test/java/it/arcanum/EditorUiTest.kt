@@ -6,6 +6,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import it.arcanum.domain.*
+import it.arcanum.domain.Repeat
+import java.time.LocalDate
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -79,7 +81,7 @@ class EditorUiTest {
     }
 
     @Test fun acceptingAnObligationRequiresExplicitConfirmationOfThePenalty() {
-        val task = Task(title = "Scrivere", time = 18 * 60, grade = 3)
+        val task = Task(title = "Scrivere", date = LocalDate.now().plusDays(1).toString(), time = 18 * 60, grade = 3)
         var saved: Task? = null
         ui.setContent {
             ArcanumTheme { TaskEditor(World(), task, { saved = it }, {}) }
@@ -90,5 +92,76 @@ class EditorUiTest {
         ui.runOnIdle { assertNull(saved) }
         ui.onNodeWithText("Conferma e salva").performClick()
         ui.runOnIdle { assertEquals(task.copy(binding = true), saved) }
+    }
+
+    @Test fun eventAndHabitRequireConsentAfterShowingTheRisk() {
+        val tomorrow = LocalDate.now().plusDays(1).toString()
+        val visit = Task(title = "Visita", kind = Kind.EVENT, date = tomorrow, time = 540, duration = 90)
+        val habit = Task(title = "Camminare", kind = Kind.HABIT, date = tomorrow, time = 540, repeat = Repeat.DAILY)
+        var current by mutableStateOf(visit)
+        var saved: Task? = null
+        ui.setContent { ArcanumTheme { TaskEditor(World(), current, { saved = it }, {}) } }
+        for (task in listOf(visit, habit)) {
+            ui.runOnIdle { current = task; saved = null }
+            val save = if (task == visit) "Salva appuntamento" else "Salva abitudine"
+            ui.onNodeWithText("Vincolante").assertIsOff().performScrollTo().performClick()
+            ui.onAllNodes(hasSetTextAction()).onLast().performScrollTo().performTextReplacement("15")
+            ui.onNodeWithText(entrySummary(Engine.penalty(task))).assertExists()
+            if (task == visit) {
+                ui.onNodeWithText("Ricompensa prevista").assertDoesNotExist()
+                ui.onNodeWithText("09:15", substring = true).assertExists()
+            }
+            ui.onNodeWithText(save).performClick()
+            ui.onNodeWithText("Annulla").performClick()
+            ui.runOnIdle { assertNull(saved) }
+            ui.onNodeWithText(save).performClick()
+            ui.onNodeWithText("Conferma e salva").performClick()
+            ui.runOnIdle { assertEquals(task.copy(binding = true, grace = 15), saved) }
+        }
+    }
+
+    @Test fun calendarAndTodayShareTheBindingEventWithoutGrantingAReward() {
+        val day = LocalDate.now().plusDays(1)
+        val event = Task(title = "Visita", kind = Kind.EVENT, date = day.toString(), time = 540, binding = true)
+        val key = Key(event.id, event.date)
+        val now = System.currentTimeMillis()
+        var world by mutableStateOf(Engine.apply(World(), Action.Save(event), now))
+        var agenda by mutableStateOf(false)
+        val send: (Action) -> Unit = { world = Engine.apply(world, it, now) }
+        ui.setContent {
+            ArcanumTheme {
+                if (agenda) CalendarPage(world, day, {}, {}, send, {})
+                else Today(world, day, true, now, {}, send, {}, {}, {}, {}, {}, {}, {})
+            }
+        }
+        repeat(2) {
+            ui.onNodeWithContentDescription("Completa Visita").assertIsOff().performClick()
+            ui.runOnIdle {
+                assertEquals(Status.DONE, world.progressOf(key).status)
+                assertTrue(world.entries.isEmpty())
+                agenda = !agenda
+            }
+            ui.onNodeWithContentDescription("Riapri Visita").assertIsOn().performClick()
+            ui.runOnIdle {
+                assertEquals(Status.OPEN, world.progressOf(key).status)
+                assertTrue(world.entries.isEmpty())
+            }
+        }
+    }
+
+    @Test fun reopeningABindingEventAfterItsDeadlineNeedsASecondTap() {
+        val event = Task(title = "Visita", date = LocalDate.now().minusDays(1).toString(),
+            kind = Kind.EVENT, time = 540, binding = true)
+        val key = Key(event.id, event.date)
+        val row = Item(event, key, Progress(key, status = Status.DONE), paused = false, future = false)
+        val actions = mutableListOf<Action>()
+        ui.setContent { ArcanumTheme { TaskLine(row, {}, { actions.add(it) }) } }
+        ui.onNodeWithContentDescription("Riapri Visita").performClick()
+        ui.onNodeWithText("Riaprire dopo il termine?").assertExists()
+        ui.onNodeWithText("Annulla").performClick()
+        ui.runOnIdle { assertTrue(actions.isEmpty()) }
+        ui.onNodeWithContentDescription("Riapri Visita").performClick()
+        ui.onNodeWithText("Riapri").performClick()
+        ui.runOnIdle { assertEquals(listOf(Action.Undo(key)), actions) }
     }
 }

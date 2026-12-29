@@ -90,6 +90,7 @@ internal fun MagicScreen(world: World, send: (Action) -> Unit, kingdom: () -> Un
         Bench.FORGE -> element.tint
     }
     // A successful animation and receipt follow the committed world, never a button press.
+    val audio = rememberAudio()
     var previous by remember { mutableStateOf(a) }
     var receipt by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(a) {
@@ -107,6 +108,12 @@ internal fun MagicScreen(world: World, send: (Action) -> Unit, kingdom: () -> Un
             else -> null
         }
         if (receipt != null) {
+            audio.play(when {
+                a.healingPotions < old.healingPotions || a.manaPotions < old.manaPotions -> AudioCue.HEAL
+                a.spells.size > old.spells.size || a.healingPotions > old.healingPotions ||
+                    a.manaPotions > old.manaPotions -> AudioCue.CRAFT
+                else -> AudioCue.CONFIRM
+            })
             delay(2600)
             receipt = null
         }

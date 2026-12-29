@@ -1,0 +1,21 @@
+services:
+  arcanum:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      DEVICE_TOKEN_FILE: /run/secrets/device
+      GPT_TOKEN_FILE: /run/secrets/gpt
+      BRIDGE_HOST: ${BRIDGE_HOST:?Indica --env-file secrets/bridge.env}
+    secrets:
+      - device
+      - gpt
+    ports:
+      - "127.0.0.1:8000:8000"
+secrets:
+  device:
+    file: ./secrets/device
+  gpt:
+    file: ./secrets/gpt

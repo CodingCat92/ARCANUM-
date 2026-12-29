@@ -38,14 +38,16 @@ import kotlinx.serialization.json.Json
 
 class MainActivity : ComponentActivity() {
     private val open = MutableStateFlow<Key?>(null)
+    private val shared = MutableStateFlow<String?>(null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) accept(intent)
         setContent {
             val request by open.collectAsStateWithLifecycle()
+            val incoming by shared.collectAsStateWithLifecycle()
             ArcanumTheme {
-                Home(request) { open.value = null }
+                Home(request, incoming, { shared.value = null }) { open.value = null }
             }
         }
     }
@@ -56,6 +58,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun accept(intent: Intent) {
+        if (intent.action == Intent.ACTION_SEND) {
+            shared.value = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.take(16_001)
+            return
+        }
         val id = intent.getStringExtra("taskId") ?: return
         val date = intent.getStringExtra("date") ?: return
         if (date.isEmpty() || runCatching { LocalDate.parse(date) }.isSuccess) open.value = Key(id, date)
@@ -121,8 +127,17 @@ class ArcanumModel(app: Application) : AndroidViewModel(app) {
                         }
                         val reward = entry?.let { "+${it.xp} XP · +${it.gold} oro · +${it.essence} essenza" }
                         val supplies = next.adventure.supplyCount > supplyCount
-                        val title = if (supplies) "Scorte del giorno" else "Attività completata"
-                        notices.emit((if (reward == null) title else "$title\n$reward") to action.key)
+                        val task = next.tasks.firstOrNull { it.id == action.key.taskId }
+                        val title = when {
+                            task?.kind == Kind.EVENT -> "Appuntamento completato"
+                            supplies -> "Scorte del giorno"
+                            task?.kind == Kind.HABIT -> "Rituale completato"
+                            else -> "Attività completata"
+                        }
+                        val progress = next.progressOf(action.key)
+                        val canUndo = task == null || !task.binding || (!progress.late &&
+                            (Engine.cutoff(task, progress.movedTo ?: action.key.date) ?: Long.MAX_VALUE) >= System.currentTimeMillis())
+                        notices.emit((if (reward == null) title else "$title\n$reward") to action.key.takeIf { canUndo })
                     }
                     is Action.Undo -> notices.emit("Completamento annullato" to null)
                     is Action.Delete -> notices.emit("Voce eliminata" to null)
@@ -140,9 +155,10 @@ class ArcanumModel(app: Application) : AndroidViewModel(app) {
 
 
 @Composable
-private fun Home(request: Key?, consumed: () -> Unit) {
+private fun Home(request: Key?, incoming: String?, consumeText: () -> Unit, consumed: () -> Unit) {
     val model: ArcanumModel = viewModel()
     val store = model.store
+    val oracleState: OracleModel = viewModel()
     val current by store.state.collectAsStateWithLifecycle()
     val failed by model.loadFailed.collectAsStateWithLifecycle()
     val warning by store.schedulingFailed.collectAsStateWithLifecycle()
@@ -183,8 +199,11 @@ private fun Home(request: Key?, consumed: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var day by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var oracle by rememberSaveable { mutableStateOf(false) }
     var inCombat by rememberSaveable { mutableStateOf(false) }
     var destination by rememberSaveable { mutableStateOf("map") }
+    // Clear session data if we leave through a notification instead of the back button.
+    LaunchedEffect(oracle) { if (!oracle) oracleState.clear() }
     val screenStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     fun navigate(next: Tab) {
         snack.currentSnackbarData?.dismiss()
@@ -210,6 +229,7 @@ private fun Home(request: Key?, consumed: () -> Unit) {
         if (snapshot.tasks.any { it.id == target.taskId && (target.date.isNotEmpty() || it.date.isEmpty()) }) {
             if (editing == null) {
                 settings = false
+                oracle = false
                 inCombat = false
                 show(target)
             } else notify("Termina la modifica per consultare i promemoria.")
@@ -217,6 +237,21 @@ private fun Home(request: Key?, consumed: () -> Unit) {
         consumed()
     }
 
+    LaunchedEffect(incoming, current != null, inCombat, editing, detail, settings) {
+        if (incoming != null && current != null && !inCombat && editing == null && detail == null && !settings) {
+            oracle = true
+        }
+    }
+    AudioHost(when {
+        current == null || settings -> AudioScene.SILENT
+        inCombat -> AudioScene.BATTLE
+        editing != null || detail != null || oracle -> AudioScene.AGENDA
+        tab == Tab.KINGDOM && destination == "story" -> AudioScene.STORY
+        tab == Tab.KINGDOM -> AudioScene.KINGDOM
+        tab == Tab.PROFILE -> AudioScene.PROFILE
+        tab == Tab.MAGIC -> AudioScene.LAB
+        else -> AudioScene.AGENDA
+    })
     Surface(Modifier.fillMaxSize(), color = palette.background) {
         Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
             val world = current
@@ -275,6 +310,7 @@ private fun Home(request: Key?, consumed: () -> Unit) {
                     }, { editing = null })
                     selected != null && world.tasks.any { it.id == selected.taskId } ->
                         TaskDetails(world, selected, onAction, ::edit) { detail = null }
+                    oracle -> OracleScreen(world, store, incoming, consumeText, { oracle = false }, ::requestAlerts)
                     settings -> Preferences(world, store, tick, ::requestAlerts, onAction, notify, ::closeScreens)
                     else -> {
                         Scaffold(
@@ -302,7 +338,7 @@ private fun Home(request: Key?, consumed: () -> Unit) {
                                     when (tab) {
                                         Tab.TODAY -> Today(world, today, plain, tick, ::show, onAction, ::create,
                                             { navigate(Tab.PROFILE) }, calendar, gear, { navigate(Tab.HABITS) },
-                                            ::visit, { battle(true) })
+                                            ::visit, { battle(true) }, { oracle = true })
                                         Tab.CALENDAR -> {
                                             PageHeader("Agenda", gear, calendar) { navigate(Tab.HABITS) }
                                             CalendarPage(world, LocalDate.parse(day), { day = it.toString() },

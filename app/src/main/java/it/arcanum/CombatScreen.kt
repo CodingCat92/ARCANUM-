@@ -86,6 +86,7 @@ internal fun CombatScreen(world: World, send: (Action) -> Unit, exit: () -> Unit
         return
     }
     val owner = LocalLifecycleOwner.current
+    val audio = rememberAudio()
     val dispatch by rememberUpdatedState(send)
     var scene by remember(initial.id) { mutableStateOf(initial) }
     var mode by remember(initial.id) { mutableStateOf(Mode.READY) }
@@ -138,24 +139,28 @@ internal fun CombatScreen(world: World, send: (Action) -> Unit, exit: () -> Unit
     fun order(command: Order) {
         val updated = Combat.act(scene, command, steer())
         if (updated != scene) {
+            orderSound(command)?.let(audio::play)
             scene = updated
             if (updated.outcome != Outcome.ACTIVE) mode = Mode.FINISHED
             if (command != Order.STRIKE && command != Order.GUARD && command != Order.DODGE) save()
         }
     }
     fun play() {
+        audio.battleRunning(true)
         advance?.let { destination = (scene.player + it * 155f).bounded() }
         queued?.let { order(it) }
         queued = null
         advance = null
         mode = Mode.PLAY
     }
+    LaunchedEffect(audio, mode) { audio.battleRunning(mode == Mode.PLAY) }
     DisposableEffect(owner, initial.id) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE && mode == Mode.PLAY) stop(Mode.READY)
         }
         owner.lifecycle.addObserver(observer)
         onDispose {
+            audio.battleRunning(false)
             owner.lifecycle.removeObserver(observer)
             if (mode == Mode.PLAY) save()
         }
@@ -184,6 +189,7 @@ internal fun CombatScreen(world: World, send: (Action) -> Unit, exit: () -> Unit
                 frame = Combat.step(frame, direction)
                 accumulated -= 1_000_000_000L
             }
+            battleSound(before, frame)?.let(audio::play)
             scene = frame
             if (frame.outcome != Outcome.ACTIVE) mode = Mode.FINISHED
             if (frame.tick / 60 != before.tick / 60 || frame.phase != before.phase ||

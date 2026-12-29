@@ -104,4 +104,29 @@ class RemindersPlanTest {
         val alarm = ReminderPlan.build(World(tasks = listOf(monthly)), now, roma)
         assertEquals(at("2026-03-29T06:00:00Z"), alarm.next)
     }
+
+    @Test fun allKindsUseTheFinalInclusiveGraceInstantAndRejectLateSnoozes() {
+        for (kind in Kind.entries) {
+            val bound = task.copy(kind = kind, binding = true, grace = 10, duration = 90)
+            val state = World(tasks = listOf(bound))
+            val due = now + 900_000L
+            val cutoff = due + 600_000L
+            val atStart = ReminderPlan.build(state, due, roma).ready.single()
+            assertEquals(cutoff, atStart.cutoff)
+            assertTrue(atStart.canSnooze(due))
+            assertFalse(atStart.canSnooze(due + 1))
+            assertFalse(ReminderPlan.build(state, cutoff, roma).ready.single().expired)
+            val late = ReminderPlan.build(state, cutoff + 1, roma).ready.single()
+            assertTrue(late.expired)
+            assertFalse(late.canSnooze(cutoff + 1))
+        }
+    }
+
+    @Test fun alertsBeforeTheFirstBindingPeriodDoNotImplyAPenalty() {
+        val event = task.copy(kind = Kind.EVENT, repeat = Repeat.DAILY, binding = true, bindingSince = now + 901_000L)
+        val state = World(tasks = listOf(event))
+        val earlier = ReminderPlan.build(state, now + 901_000L, roma).ready.single()
+        assertFalse(earlier.expired)
+        assertNull(earlier.cutoff)
+    }
 }

@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import it.arcanum.domain.Engine
 import it.arcanum.domain.Kind
 import it.arcanum.domain.Repeat
 import it.arcanum.domain.Task
@@ -26,6 +27,35 @@ import java.util.Locale
 
 internal val editorDate = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ITALIAN)
 internal fun editorClock(value: Int): String = "%02d:%02d".format(Locale.ITALIAN, value / 60, value % 60)
+
+private val deadlineFormat = DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.ITALIAN)
+
+/** Grace is elapsed time, including across day and daylight saving boundaries. */
+internal fun Task.deadlineLabel(day: String = date): String? =
+    Engine.cutoff(this, day)?.let { deadlineFormat.format(Instant.ofEpochMilli(it).atZone(ZoneId.of(zone))) }
+
+internal fun Task.graceText() = when (grace) {
+    0 -> "Nessuna grazia"
+    1 -> "1 minuto di grazia"
+    else -> "$grace minuti di grazia"
+}
+
+internal fun Task.bindingConsent(): String = buildString {
+    appendLine(title.trim())
+    appendLine(scheduleText() + " · " + zone)
+    if (kind == Kind.EVENT) appendLine("Il termine decorre dall’inizio, indipendentemente dalla durata. Nessuna ricompensa.")
+    appendLine(graceText() + ".")
+    if (archived) {
+        appendLine("Finché la voce è archiviata il vincolo resta sospeso.")
+    } else if (repeat == Repeat.NONE) {
+        deadlineLabel()?.let { appendLine("Completa entro il $it.") }
+    } else {
+        appendLine("Il vincolo vale per ogni scadenza della serie a partire dalla conferma.")
+    }
+    appendLine()
+    appendLine("Penalità per ogni scadenza mancata")
+    append(entrySummary(Engine.penalty(this@bindingConsent)))
+}
 
 internal fun reminderLabel(minutes: Int) = when {
     minutes == 0 -> "All’orario fissato"
@@ -239,7 +269,7 @@ internal fun EditorSchedule(task: Task, notifications: Boolean, update: (Task) -
             val removeDate = dialog == "clearDate"
             EditorConfirm(
                 if (removeDate) "Rimuovere la data?" else "Rimuovere l’orario?",
-                if (event) "L’appuntamento perderà i promemoria."
+                if (event) "L’appuntamento diventerà facoltativo e perderà i promemoria."
                 else "L’attività diventerà facoltativa e perderà i promemoria." +
                     if (removeDate) " Rimuoverai anche eventuali ripetizioni." else "",
                 "Rimuovi", { dialog = "" }

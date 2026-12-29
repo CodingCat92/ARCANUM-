@@ -17,6 +17,12 @@ internal object Schedule {
             .atZone(ZoneId.of(task.zone)).toInstant().toEpochMilli()
     }
 
+    fun cutoff(task: Task, date: String): Long? {
+        if (!task.binding || task.archived) return null
+        val at = (due(task, date) ?: return null) + task.grace * 60_000L
+        return at.takeIf { task.bindingSince == null || at >= task.bindingSince }
+    }
+
     private fun matches(t: Task, first: LocalDate, date: LocalDate): Boolean {
         if (date < first || t.interval < 1) return false
         val days = date.toEpochDay() - first.toEpochDay()
@@ -96,6 +102,7 @@ internal object Schedule {
             if (matches(task, first, date)) {
                 val current = Key(task.id, date.toString())
                 val p = progress[current] ?: Progress(current)
+                if (p.late || p.status == Status.FAILED) break
                 if (p.status == Status.DONE) run++
                 else if (current != key && !paused(world, p)) break
             }
@@ -119,10 +126,8 @@ internal object Schedule {
             val today = day(now, task.zone)
             fun consider(p: Progress) {
                 if (p.status != Status.OPEN) return
-                val cutoff = (due(task, p.movedTo ?: p.key.date) ?: return) + grace
-                if (cutoff < now && (since == null || cutoff >= since)) {
-                    events.add(Deadline(task, p, cutoff + 1))
-                }
+                val last = cutoff(task, p.movedTo ?: p.key.date) ?: return
+                if (last < now) events.add(Deadline(task, p, last + 1))
             }
             for (date in dates(task, from, today)) {
                 val key = Key(task.id, date.toString())
@@ -135,6 +140,17 @@ internal object Schedule {
         return events.sortedWith(compareBy({ it.at }, { it.task.id }, { it.occurrence.key.date }))
     }
 
+    // Older versions represented a late completion by retaining its penalty receipt.
+    fun migrateLate(world: World): World {
+        val penalties = world.entries.filter { it.type == EntryType.PENALTY }.mapTo(hashSetOf()) { it.id }
+        if (penalties.isEmpty() || world.progress.none {
+            it.status == Status.DONE && !it.late && it.receiptId in penalties
+        }) return world
+        return world.copy(progress = world.progress.map {
+            if (it.status == Status.DONE && it.receiptId in penalties) it.copy(late = true) else it
+        })
+    }
+
     fun reconcile(world: World, now: Long): World {
         if (world.tasks.none { it.binding && !it.archived }) return world
         val progress = world.progress.associateByTo(linkedMapOf()) { it.key }
@@ -143,6 +159,21 @@ internal object Schedule {
         val today = day(now, world.profile.zone).atStartOfDay(ZoneId.of(world.profile.zone)).toInstant().toEpochMilli()
         val cursor = maxOf(world.reconciledAt ?: today, today)
         if (events.isEmpty()) return if (cursor == world.reconciledAt) world else world.copy(reconciledAt = cursor)
+        return settle(world, progress, events, cursor)
+    }
+
+    /** A once-valid completion is undone now, possibly months after its original deadline.
+     * Charge only the reopened occurrence. A retroactive charge could injure Nox for past days. */
+    fun reopened(world: World, task: Task, p: Progress, now: Long): World {
+        val last = cutoff(task, p.movedTo ?: p.key.date) ?: return world
+        if (last >= now) return world
+        val progress = world.progress.associateByTo(linkedMapOf()) { it.key }
+        return settle(world, progress, listOf(Deadline(task, p, now)), world.reconciledAt)
+    }
+
+    private fun settle(
+        world: World, progress: MutableMap<Key, Progress>, events: List<Deadline>, cursor: Long?
+    ): World {
         // Keep the transaction-local ledger mutable during long offline catch-up. Only the
         // final state escapes this function. Eclipse receipts are appended in event order.
         val entries = world.entries.toMutableList()

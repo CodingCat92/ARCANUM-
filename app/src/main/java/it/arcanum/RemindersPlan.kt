@@ -15,8 +15,11 @@ import java.util.UUID
 
 /** An alert targets an original occurrence, even if its civil date has changed. */
 internal data class Reminder(
-    val task: Task, val key: Key, val due: Long, val at: Long, val expired: Boolean
+    val task: Task, val key: Key, val due: Long, val at: Long, val expired: Boolean,
+    val cutoff: Long?
 ) {
+    fun canSnooze(now: Long) = !expired && (cutoff == null || now + 600_000L <= cutoff)
+
     val tag: String by lazy {
         val token = listOf(key.taskId, key.date, task.revision, due, at).joinToString("/")
         "arcanum/" + UUID.nameUUIDFromBytes(token.encodeToByteArray())
@@ -77,8 +80,10 @@ internal data class ReminderPlan(val ready: List<Reminder>, val next: Long?) {
                     val p = progress[key] ?: Progress(key)
                     if (p.status != Status.OPEN && p.status != Status.FAILED) continue
                     if (world.pauses.isNotEmpty() && Engine.isPaused(world, key)) continue
-                    val due = Engine.due(task, p.movedTo ?: date) ?: continue
-                    val snooze = p.snoozedUntil
+                    val day = p.movedTo ?: date
+                    val due = Engine.due(task, day) ?: continue
+                    val cutoff = Engine.cutoff(task, day)
+                    val snooze = p.snoozedUntil?.takeIf { cutoff == null || it <= cutoff }
                     val alarms = task.reminders.map { due - it * 60_000L }.filter {
                         it >= task.created - 60_000L && (snooze == null || it > snooze)
                     } + listOfNotNull(snooze)
@@ -97,10 +102,9 @@ internal data class ReminderPlan(val ready: List<Reminder>, val next: Long?) {
                         else {
                             // Even an exact alarm may arrive a few ms after a binding
                             // deadline with zero grace. Show a read-only notice then.
-                            val expired = p.status == Status.FAILED ||
-                                (task.binding && now > due + task.grace * 60_000L)
-                            if (!expired || (latest == due && now < due + 60 * 60_000L)) {
-                                ready.add(Reminder(task, key, due, latest, expired))
+                            val expired = p.status == Status.FAILED || (cutoff != null && now > cutoff)
+                            if (!expired || (latest == due && now < (cutoff ?: due) + 60 * 60_000L)) {
+                                ready.add(Reminder(task, key, due, latest, expired, cutoff))
                             }
                         }
                     }

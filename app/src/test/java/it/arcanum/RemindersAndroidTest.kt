@@ -159,4 +159,30 @@ class RemindersAndroidTest {
             db.close()
         }
     }
+
+    @Test fun bindingEventShowsRiskAndCannotBeSnoozedPastGrace() = runBlocking {
+        val t = task().copy(kind = Kind.EVENT, binding = true, grace = 5, duration = 60)
+        val key = Key(t.id, t.date)
+        val db = Room.inMemoryDatabaseBuilder(app, ArcanumDb::class.java).build()
+        try {
+            val store = Store(db) { Reminders.sync(app, it) }
+            store.restore(World(tasks = listOf(t)), false)
+            val note = manager.activeNotifications.single().notification
+            assertEquals("scadenze", note.channelId)
+            assertTrue(note.extras.getCharSequence(Notification.EXTRA_TEXT).toString().contains("Appuntamento vincolante"))
+            assertTrue(note.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString().contains("5 minuti di grazia"))
+            assertEquals("Completa", note.actions.single().title.toString())
+            val complete = shadowOf(note.actions.single().actionIntent).savedIntent
+            val receiver = RemindersReceiver()
+            receiver.handle(app, Intent(complete).setAction("it.arcanum.SNOOZE"), store)
+            assertNull(store.read().progressOf(key).snoozedUntil)
+            receiver.handle(app, complete, store)
+            assertEquals(Status.DONE, store.read().progressOf(key).status)
+            assertTrue(store.read().entries.isEmpty())
+            assertTrue(manager.activeNotifications.isEmpty())
+            assertEquals(Status.OPEN, store.dispatch(Action.Undo(key)).progressOf(key).status)
+        } finally {
+            db.close()
+        }
+    }
 }

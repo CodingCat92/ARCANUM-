@@ -126,6 +126,11 @@ class Store internal constructor(
         if (guard(it)) Engine.apply(it, action, System.currentTimeMillis()) else it
     }
 
+    // Check stale selections and consent under the same lock as notifications.
+    internal suspend fun applyPlan(plan: PlanPreview, consent: Boolean): World = update {
+        plan.applyTo(it, System.currentTimeMillis(), consent)
+    }
+
     suspend fun restore(imported: World, onlyCalendar: Boolean): World = update(replace = true) {
         if (onlyCalendar) Backup.personal(imported, it) else imported
     }

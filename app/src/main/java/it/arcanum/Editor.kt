@@ -123,11 +123,16 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
     var dialog by rememberSaveable(initial.id) { mutableStateOf("") }
     var error by rememberSaveable(initial.id) { mutableStateOf<String?>(null) }
     var schedule by rememberSaveable(initial.id) { mutableStateOf(false) }
+    var deadlineDay by rememberSaveable(initial.id) { mutableStateOf("") }
     var rewards by rememberSaveable(initial.id) { mutableStateOf(false) }
     var extras by rememberSaveable(initial.id) { mutableStateOf(false) }
     // A newly accepted commitment uses today's profile. Older ones retain their original risk.
     val task = if (draft.binding && !initial.binding) draft.copy(difficulty = world.profile.difficulty) else draft
     val event = task.kind == Kind.EVENT
+    val scheduled = if (existing && task.repeat == Repeat.NONE && task.date == initial.date) {
+        val moved = world.progressOf(Key(task.id, initial.date)).movedTo
+        if (moved != null) task.copy(date = moved) else task
+    } else task
     val update: (Task) -> Unit = { draft = it; error = null }
     val close = { if (draft == start) onDismiss() else dialog = "discard" }
     val saveTitle = if (existing) "Salva modifiche" else when (task.kind) {
@@ -146,6 +151,17 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
             Engine.validate(result)
         } catch (e: IllegalArgumentException) {
             error = e.message ?: "Controlla i campi prima di salvare."
+            return
+        }
+        val changedDeadline = !existing || !initial.binding || task.time != initial.time ||
+            task.date != initial.date || task.grace != initial.grace ||
+            task.zone != initial.zone || task.repeat != initial.repeat
+        val originalDate = if (initial.repeat == Repeat.NONE) initial.date else task.date
+        if (result.binding && !result.archived && result.repeat == Repeat.NONE && changedDeadline &&
+            world.progressOf(Key(task.id, originalDate)).status == Status.OPEN &&
+            (Engine.cutoff(scheduled, scheduled.date) ?: Long.MIN_VALUE) < System.currentTimeMillis()
+        ) {
+            error = "Il termine è già passato. Scegli una scadenza futura o disattiva il vincolo."
             return
         }
         if (result.binding) dialog = "binding" else onSave(result)
@@ -181,9 +197,7 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
                         date = if (kind != Kind.TASK && task.date.isBlank())
                             LocalDate.now(ZoneId.of(task.zone)).toString() else task.date,
                         repeat = if (habit && task.repeat == Repeat.NONE) Repeat.DAILY else task.repeat,
-                        goal = if (habit) task.goal else 1,
-                        binding = task.binding && kind != Kind.EVENT,
-                        grace = if (kind == Kind.EVENT) 0 else task.grace
+                        goal = if (habit) task.goal else 1
                     )
                     update(next)
                     schedule = true
@@ -206,39 +220,54 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
                 EditorHint("Le modifiche riguardano la serie. Per spostare una sola data usa Riprogramma nei dettagli.")
             }
         }
-        if (!event) EditorPane {
-            EditorRow(
-                "Progressione", "${task.stat.label} · ${gradeNames[task.grade - 1]} · Priorità ${priorityNames[task.priority].lowercase()}",
-                rewards, task.stat.art
-            ) { rewards = !rewards }
-            if (rewards) {
-                EditorChoice("Grado", task.grade, (1..5).toList(), { gradeNames[it - 1] }) {
-                    update(task.copy(grade = it))
-                }
-                EditorChoice("Priorità", task.priority, (0..3).toList(), { priorityNames[it] }) {
-                    update(task.copy(priority = it))
-                }
-                EditorChoice("Statistica", task.stat, Stat.entries, { it.label }) {
-                    update(task.copy(stat = it))
-                }
+        EditorPane {
+            val needsTime = task.date.isBlank() || task.time == null
+            val note = when {
+                needsTime -> "Scegli data e ora per attivare il vincolo."
+                !task.binding && event -> "Appuntamento facoltativo. Nessuna ricompensa o penalità."
+                !task.binding -> "Se lasci la voce facoltativa non subirai penalità."
+                event -> "Conta l’ora d’inizio, indipendentemente dalla durata. Nessuna ricompensa."
+                task.kind == Kind.HABIT -> "Raggiungi l’obiettivo entro ogni scadenza per evitare la penalità."
+                else -> "Una scadenza mancata comporta perdite nel gioco."
             }
-            EditorRule()
-            if (task.time == null || task.date.isBlank()) {
-                EditorRow("Facoltativa", "Per renderla vincolante aggiungi data e ora.", relic = RelicKind.SHIELD) {
-                    schedule = true
-                    dialog = "deadline"
+            EditorToggle("Vincolante", task.binding, note, RelicKind.SHIELD) { enabled ->
+                if (enabled && needsTime) {
+                    deadlineDay = task.date
+                    dialog = if (deadlineDay.isBlank()) "deadline" else "deadlineTime"
+                } else {
+                    update(task.copy(binding = enabled, grace = if (enabled) task.grace else 0,
+                        bindingSince = task.bindingSince.takeIf { enabled }))
                 }
-            } else {
-                EditorToggle("Vincolante", task.binding,
-                    if (task.binding) "Una scadenza mancata comporta perdite nel gioco."
-                    else "Se lasci la voce facoltativa non subirai penalità.",
-                    relic = RelicKind.SHIELD
-                ) { update(task.copy(binding = it, grace = if (it) task.grace else 0)) }
             }
             if (task.binding) {
                 EditorNumber("Grazia in minuti", task.grace) { update(task.copy(grace = it)) }
+                if (task.repeat == Repeat.NONE) {
+                    scheduled.deadlineLabel()?.let { EditorHint("Completa entro il $it · ${task.zone}") }
+                } else EditorHint("La grazia si aggiunge all’orario di ogni occorrenza della serie.")
                 Text("Penalità prevista · ${task.difficulty.title()}", color = MaterialTheme.colorScheme.error)
                 Text(entrySummary(Engine.penalty(task)))
+                if (!world.settings.notifications || task.reminders.isEmpty()) {
+                    EditorHint("Nessun avviso attivo. Il vincolo resta valido anche senza promemoria.")
+                }
+            }
+            if (!event || task.binding) {
+                EditorRule()
+                EditorRow(
+                    if (event) "Grado e rischio" else "Progressione",
+                    "${task.stat.label} · ${gradeNames[task.grade - 1]} · Priorità ${priorityNames[task.priority].lowercase()}",
+                    rewards, task.stat.art
+                ) { rewards = !rewards }
+                if (rewards) {
+                    EditorChoice("Grado", task.grade, (1..5).toList(), { gradeNames[it - 1] }) {
+                        update(task.copy(grade = it))
+                    }
+                    EditorChoice("Priorità", task.priority, (0..3).toList(), { priorityNames[it] }) {
+                        update(task.copy(priority = it))
+                    }
+                    EditorChoice("Statistica", task.stat, Stat.entries, { it.label }) {
+                        update(task.copy(stat = it))
+                    }
+                }
             }
         }
         EditorPane {
@@ -274,17 +303,16 @@ fun TaskEditor(world: World, initial: Task, onSave: (Task) -> Unit, onDismiss: (
             { dialog = "" }) { dialog = ""; onDismiss() }
         "binding" -> EditorConfirm(
             "Confermi il vincolo in modalità ${task.difficulty.title()}?",
-            task.scheduleText() + " · ${task.zone}\nGrazia di ${task.grace} minuti. Dopo ogni scadenza mancata potresti perdere risorse.\n\n" +
-                entrySummary(Engine.penalty(task)),
+            scheduled.bindingConsent(),
             "Conferma e salva", { dialog = "" }
         ) { dialog = ""; onSave(task.forStorage()) }
         "deadline" -> PickDate(task.date.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
             ?: LocalDate.now(ZoneId.of(task.zone)), {
-            update(task.copy(date = it.toString()))
+            deadlineDay = it.toString()
             dialog = "deadlineTime"
         }, { dialog = "" })
         "deadlineTime" -> EditorDeadlineTime(task.time, {
-            update(task.copy(time = it))
+            update(task.copy(date = deadlineDay, time = it, binding = true))
             dialog = ""
         }, { dialog = "" })
     }

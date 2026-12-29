@@ -83,6 +83,7 @@ internal fun Preferences(
                     }
                 }
             }
+            item { AudioPanel() }
             item {
                 EditorHeading("Avvisi locali")
                 EditorPane {
@@ -150,7 +151,7 @@ internal fun Preferences(
                 }
             }
             item {
-                EditorHint("ARCANUM · The Art of Becoming\nVersione 0.2.0 · Aetherion · Offline")
+                EditorHint("ARCANUM · The Art of Becoming\nVersione 0.3.0 · Risonanza")
                 TextButton(onClick = { dialog = "license" }) { Text("Crediti e licenza del carattere") }
             }
         }
@@ -193,7 +194,7 @@ internal fun Preferences(
             "Cancella tutto", { dialog = "" }) {
             dialog = ""
             scope.launch {
-                try { store.erase(); close(); notify("Archivio locale cancellato") }
+                try { store.erase(); AudioEngine.get(context).configure(AudioMix()); close(); notify("Archivio locale cancellato") }
                 catch (e: Exception) { notify(e.feedback()) }
             }
         }

@@ -30,6 +30,8 @@ fun TaskDetails(
     val zone = ZoneId.of(task.zone)
     val localDay = day.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
     val habit = task.kind == Kind.HABIT
+    val event = task.kind == Kind.EVENT
+    val cutoff = Engine.cutoff(task, day)
     val series = task.repeat != Repeat.NONE
     val done = p.status == Status.DONE
     val paused = Engine.isPaused(world, key)
@@ -41,11 +43,13 @@ fun TaskDetails(
     val history = remember(world.entries, key.taskId) {
         world.entries.asReversed().filter { it.key.taskId == key.taskId }
     }
+    val late = p.late || done && history.any { it.id == p.receiptId && it.type == EntryType.PENALTY }
     val statusText = when {
-        task.archived -> "Archiviata"
+        task.archived -> if (event) "Archiviato" else "Archiviata"
         !valid -> "Occorrenza rimossa dalla serie"
-        paused -> "Sospesa"
-        done -> "Completata"
+        paused -> if (event) "Sospeso" else "Sospesa"
+        late && done -> if (event) "Completato in ritardo" else "Completata in ritardo"
+        done -> if (event) "Completato" else "Completata"
         future -> "Il periodo non è ancora iniziato"
         p.status == Status.FAILED -> "Scadenza mancata"
         p.count > 0 || p.checked.isNotEmpty() -> "In corso"
@@ -156,26 +160,39 @@ fun TaskDetails(
                 }
             }
         }
-        if (task.kind != Kind.EVENT && !world.settings.simple) {
+        if (event || !world.settings.simple || task.binding || p.status == Status.FAILED || late) {
             EditorPane {
-                EditorHeading("Progressione", RelicKind.CHEST)
-                Text("${task.stat.label} · ${gradeNames[task.grade - 1]}")
-                EditorHint("Priorità ${priorityNames[task.priority].lowercase()}")
-                if (p.status == Status.FAILED) {
-                    EditorHint("Puoi registrare il lavoro svolto. La penalità resta nello storico.")
-                } else if (active && !done) {
-                    val preview = remember(world, key) {
-                        Engine.preview(world, task, System.currentTimeMillis(), key)
+                EditorHeading(if (event) "Condizioni" else "Progressione",
+                    if (task.binding) RelicKind.SHIELD else if (event) RelicKind.CALENDAR else RelicKind.CHEST)
+                if (event) EditorHint("Gli appuntamenti non danno ricompense.")
+                if (!event && !world.settings.simple) {
+                    Text("${task.stat.label} · ${gradeNames[task.grade - 1]}")
+                    EditorHint("Priorità ${priorityNames[task.priority].lowercase()}")
+                    if (active && !done && p.status == Status.OPEN) {
+                        val preview = remember(world, key) {
+                            Engine.preview(world, task, System.currentTimeMillis(), key)
+                        }
+                        EditorHint("Ricompensa prevista · ${entrySummary(preview)}")
                     }
-                    EditorHint("Ricompensa prevista · ${entrySummary(preview)}")
                 }
-                if (task.binding && p.status == Status.OPEN) {
-                    Text("Vincolante · ${task.grace} min di grazia", color = MaterialTheme.colorScheme.error)
-                    EditorHint("Penalità prevista · ${entrySummary(Engine.penalty(task))}")
+                when {
+                    late || p.status == Status.FAILED ->
+                        EditorHint("La penalità resta nello storico anche se registri il completamento in ritardo.")
+                    paused -> EditorHint("Durante la sospensione non ci sono premi né penalità.")
+                    task.archived -> EditorHint("Nessuna penalità durante l’archiviazione.")
+                    cutoff != null -> {
+                        Text("Vincolante · ${task.graceText()}", color = Brass)
+                        if (event) EditorHint("Il termine si calcola dall’inizio, indipendentemente dalla durata.")
+                        EditorHint("Termine · ${task.deadlineLabel(day)} · ${task.zone}")
+                        if (!done) {
+                            Text("Penalità prevista · ${task.difficulty.title()}", color = MaterialTheme.colorScheme.error)
+                            EditorHint(entrySummary(Engine.penalty(task)))
+                        }
+                    }
+                    task.binding -> EditorHint("Questa data precede l’attivazione del vincolo.")
+                    event -> EditorHint("Appuntamento facoltativo. Nessuna penalità.")
                 }
             }
-        } else if (task.binding && p.status == Status.OPEN) {
-            EditorHint("Vincolante · ${task.grace} min di grazia · ${entrySummary(Engine.penalty(task))}")
         }
         if (!task.archived && valid && p.status == Status.OPEN && localDay != null) {
             EditorPane {
@@ -184,10 +201,13 @@ fun TaskDetails(
                     TextButton(onClick = { dialog = "move" }) { Text("Riprogramma") }
                     TextButton(onClick = { dialog = "pause" }) { Text("Sospendi") }
                     if (world.settings.notifications && task.reminders.isNotEmpty()) {
-                        TextButton(onClick = {
-                            onAction(Action.Snooze(key, System.currentTimeMillis() + 10 * 60_000L))
-                        }) { Text("Ricordamelo tra 10 minuti") }
-                        EditorHint("L’avviso non cambia la scadenza.")
+                        if (cutoff == null || now + 600_000L <= cutoff) {
+                            TextButton(onClick = {
+                                val later = System.currentTimeMillis() + 600_000L
+                                if (cutoff == null || later <= cutoff) onAction(Action.Snooze(key, later))
+                            }) { Text("Ricordamelo tra 10 minuti") }
+                            EditorHint("L’avviso non cambia la scadenza.")
+                        } else EditorHint("Un rinvio di 10 minuti supererebbe il termine.")
                     }
                 } else {
                     val today = LocalDate.now(ZoneId.of(world.profile.zone)).toString()
@@ -229,10 +249,16 @@ fun TaskDetails(
     when (dialog) {
         "undo" -> EditorConfirm(
             "Annullare il completamento?",
-            "La voce tornerà aperta. Le ricompense ricevute verranno stornate. " +
-                "Le eventuali risorse già spese saranno compensate sui premi futuri." +
-                (if (habit) " Il conteggio tornerà a zero." else "") +
-                (if (task.binding) " Se il termine è trascorso si applica la penalità prevista." else ""),
+            if (late) "La scadenza risulterà mancata. La penalità è già registrata."
+            else buildString {
+                append("La voce tornerà aperta.")
+                if (!event) append(" Le ricompense ricevute verranno stornate. Le risorse già spese saranno compensate sui premi futuri.")
+                if (habit) append(" Il conteggio tornerà a zero.")
+                if (cutoff != null) {
+                    append("\n\nSe il termine è trascorso si applica la penalità prevista.\n")
+                    append(entrySummary(Engine.penalty(task)))
+                }
+            },
             "Riapri", cancel
         ) { cancel(); onAction(Action.Undo(key)) }
         "move" -> PickDate(localDay ?: LocalDate.now(zone), {

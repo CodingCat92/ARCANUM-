@@ -32,7 +32,7 @@ internal object Validation {
         }
         require(t.duration >= 0 && t.grace >= 0) { "Durata e grazia non possono essere negative." }
         require(t.grade in 1..5 && t.priority in 0..3) { "Grado o priorità non validi." }
-        require(!t.binding || (t.time != null && t.kind != Kind.EVENT)) {
+        require(!t.binding || (t.date.isNotEmpty() && t.time != null)) {
             "Un impegno vincolante richiede una scadenza con data e ora."
         }
         require(t.reminders.isEmpty() || (t.time != null && t.reminders.all { it >= 0 })) {
@@ -89,6 +89,7 @@ internal object Validation {
             if (row.key.date.isNotEmpty()) date(row.key.date)
             row.movedTo?.let(::date)
             require(keys.add(row.key)) { "Occorrenza duplicata." }
+            require(!row.late || row.status == Status.DONE) { "Registrazione tardiva incoerente." }
             require(row.count >= 0 && row.checked.all { it in t.checklist.indices } &&
                 row.measurements.values.all { it > 0 }) { "Avanzamento non valido." }
             if (row.receiptId != null) {

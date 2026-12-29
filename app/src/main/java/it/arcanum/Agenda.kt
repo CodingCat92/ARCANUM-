@@ -134,6 +134,7 @@ internal fun CalendarPage(
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf<Kind?>(null) }
     var priority by rememberSaveable { mutableStateOf(false) }
+    var bindingOnly by rememberSaveable { mutableStateOf(false) }
     val start = selected.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val range = if (mode == ViewMode.WEEK) (0L..6L).map { start.plusDays(it) } else listOf(selected)
     val colors = MaterialTheme.colorScheme
@@ -170,11 +171,12 @@ internal fun CalendarPage(
                         }
                     }
                     EditorToggle("Archiviate", archived) { archived = it }
+                    EditorToggle("Solo vincolanti", bindingOnly) { bindingOnly = it }
                     EditorToggle("Ordina per priorità", priority) { priority = it }
                 }
             }
             val candidates = world.tasks.filter { t ->
-                t.archived == archived && (filter == null || t.kind == filter) &&
+                t.archived == archived && (!bindingOnly || t.binding) && (filter == null || t.kind == filter) &&
                     listOf(t.title, t.notes, t.project, t.tags).any { it.contains(query.trim(), true) }
             }
             val results = candidates.sortedWith(compareBy<Task> { if (priority) -it.priority else 0 }

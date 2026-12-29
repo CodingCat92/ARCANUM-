@@ -31,6 +31,7 @@ import kotlin.math.*
 @Composable
 internal fun Kingdom(w:World, scene:String, move:(String)->Unit, send:(Action)->Unit,
     battle:(Boolean)->Unit, navigate:(Tab)->Unit) {
+    val audio = rememberAudio()
     val back = { move("map") }
     BackHandler(enabled=scene!="map",onBack=back)
     val a = w.adventure
@@ -40,6 +41,7 @@ internal fun Kingdom(w:World, scene:String, move:(String)->Unit, send:(Action)->
         "report" -> Report(w,back,{ move("story") },{move("court")},{navigate(Tab.PROFILE)})
         else -> {
             fun travel(place:Place) {
+                audio.play(AudioCue.CONFIRM)
                 send(Action.Visit(place))
                 when(place) {
                     Place.HALL -> move("story")
@@ -337,6 +339,14 @@ private fun Report(w:World,back:()->Unit,story:()->Unit,court:()->Unit,profile:(
     val result=w.adventure.lastReport
     if(result==null) {LaunchedEffect(Unit){back()};return}
     val won=result.outcome==Outcome.VICTORY
+    val sound = rememberAudio()
+    var announced by rememberSaveable(result.id) { mutableStateOf(false) }
+    LaunchedEffect(result.id) {
+        if(won && !announced && System.currentTimeMillis() - result.at in 0..5000L) {
+            announced = true
+            sound.play(AudioCue.VICTORY)
+        }
+    }
     val lost=result.outcome==Outcome.DEFEAT
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().height(265.dp)) {

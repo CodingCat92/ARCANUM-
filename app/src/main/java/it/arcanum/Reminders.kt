@@ -17,6 +17,7 @@ import android.os.Build
 import it.arcanum.domain.Action
 import it.arcanum.domain.Engine
 import it.arcanum.domain.Key
+import it.arcanum.domain.Kind
 import it.arcanum.domain.World
 import java.time.Instant
 import java.time.ZoneId
@@ -49,7 +50,7 @@ object Reminders {
         val plan = if (enabled) ReminderPlan.build(world, now) else ReminderPlan(emptyList(), null)
         program(context, plan.next, world.settings.exact)
         val valid = plan.ready.mapTo(hashSetOf()) { it.tag }
-        val byChannel = plan.ready.groupBy { if (it.task.binding) DEADLINES else CHANNEL }
+        val byChannel = plan.ready.groupBy { if (it.cutoff != null || it.expired) DEADLINES else CHANNEL }
         for (channel in byChannel.keys) valid.add("arcanum/summary/$channel")
         for (notice in manager.activeNotifications) {
             val tag = notice.tag ?: continue
@@ -87,7 +88,7 @@ object Reminders {
             } else {
                 for (item in pending) {
                     val canComplete = !Engine.isFuturePeriod(world, item.key, now)
-                    manager.notify(item.tag, 1, notification(context, item, channel, canComplete))
+                    manager.notify(item.tag, 1, notification(context, item, channel, canComplete, now))
                 }
             }
             for (item in pending) changes.putLong(item.tag, item.at)
@@ -123,7 +124,7 @@ object Reminders {
     }
 
     private fun notification(
-        context: Context, item: Reminder, channel: String, canComplete: Boolean
+        context: Context, item: Reminder, channel: String, canComplete: Boolean, now: Long
     ): Notification {
         fun Intent.target(): Intent = setData(("arcanum://promemoria/" + item.tag).toUri())
             .putExtra("taskId", item.key.taskId).putExtra("date", item.key.date).putExtra("tag", item.tag)
@@ -145,23 +146,36 @@ object Reminders {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Promemoria ARCANUM")
             .build()
-        val local = Instant.ofEpochMilli(item.due).atZone(ZoneId.systemDefault())
-        val label = if (item.expired) "Scadenza superata" else item.task.kind.label
+        fun local(at: Long) = format.format(Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()))
+        val label = when {
+            item.expired -> "Scadenza superata · " + local(item.cutoff ?: item.due)
+            item.cutoff != null -> item.task.kind.label + " vincolante · entro " + local(item.cutoff)
+            else -> item.task.kind.label + " · " + local(item.due)
+        }
+        val timeout = if (item.cutoff != null && !item.expired) {
+            (item.cutoff - now + 1L).coerceIn(1L, 86_400_000L)
+        } else 86_400_000L
         return Notification.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setContentTitle(item.task.title)
-            .setContentText(label + " · " + format.format(local))
+            .setContentText(label)
             .setContentIntent(open)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
-            .setTimeoutAfter(86_400_000L)
+            .setTimeoutAfter(timeout)
             .apply {
                 if (!item.expired) {
+                    if (item.cutoff != null) {
+                        val base = if (item.task.kind == Kind.EVENT) "Inizio" else "Orario"
+                        val detail = "$label\n$base · ${local(item.due)} · ${item.task.graceText()}" +
+                            "\nPenalità prevista · " + entrySummary(Engine.penalty(item.task))
+                        setStyle(Notification.BigTextStyle().bigText(detail))
+                    }
                     if (canComplete) addAction(action(COMPLETE, "Completa"))
-                    addAction(action(SNOOZE, "Posticipa 10 min"))
+                    if (item.canSnooze(now)) addAction(action(SNOOZE, "Posticipa 10 min"))
                 }
             }
             .build()
@@ -202,7 +216,10 @@ class RemindersReceiver : BroadcastReceiver() {
             // Validate the revision, effective deadline and alert under the write lock.
             store.dispatchIf(action) { world ->
                 (action !is Action.Complete || !Engine.isFuturePeriod(world, key, now)) &&
-                    ReminderPlan.build(world, now).ready.any { !it.expired && it.key == key && it.tag == tag }
+                    ReminderPlan.build(world, now).ready.any {
+                        !it.expired && it.key == key && it.tag == tag &&
+                            (action !is Action.Snooze || it.canSnooze(now))
+                    }
             }
         } else {
             store.dispatch(Action.Reconcile)
