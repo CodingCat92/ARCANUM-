@@ -1,0 +1,11 @@
+# Optional override for the in-app assistant. Only the server reads the API key.
+services:
+  arcanum:
+    environment:
+      OPENAI_API_KEY_FILE: /run/secrets/openai
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+    secrets:
+      - openai
+secrets:
+  openai:
+    file: ./secrets/openai

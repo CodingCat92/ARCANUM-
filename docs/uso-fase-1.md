@@ -16,7 +16,7 @@ L’annullamento storna la ricompensa. Se parte delle risorse è già stata usat
 | Voglio… | Percorso |
 |---|---|
 | Aggiungere una voce in un altro giorno | In **Agenda** scegli la data, poi **+**. Le frecce cambiano giorno, settimana o mese. Tocca la data in alto per aprire il calendario. |
-| Registrare un appuntamento | Tocca **+ Appuntamento** in **Oggi** o **Agenda**. In **Quando e promemoria** imposta inizio, durata e fuso. Gli appuntamenti non danno premi o penalità. |
+| Registrare un appuntamento | Tocca **+ Appuntamento** in **Oggi** o **Agenda**. In **Quando e promemoria** imposta inizio, durata e fuso. Dalla 0.3.0 puoi scegliere [Vincolante](vincoli.md). Solo allora si applicano penalità. Gli appuntamenti non danno premi. |
 | Tenere un’attività senza scadenza | Apri **Quando e promemoria → Rimuovi data**. La conferma rimuove anche orario, ripetizioni, promemoria e vincolo. La voce rimane visibile in **Oggi** e fra quelle senza data in **Agenda**. |
 | Cercare una voce | In **Agenda → Elenco**, scrivi parte del titolo, progetto, nota o tag. Puoi filtrare per tipo e attivare **Ordina per priorità**. L’elenco mostra una riga per serie. Per una data specifica usa il calendario. |
 | Recuperare una voce archiviata | In **Agenda → Elenco** attiva **Archiviate**, apri la voce e scegli **Ripristina dall’archivio**. Disattiva il filtro per tornare alle voci attive. |

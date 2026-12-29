@@ -36,7 +36,34 @@ Lo script prepara la cartella privata `secrets`, esclusa da Git e dall’immagin
 - `secrets/azioni.json` è lo schema da importare. Include il dominio scelto e nessun segreto. Puoi usare [le istruzioni pronte per il GPT](ISTRUZIONI-GPT.txt).
 - I file token sono leggibili dal processo del contenitore. Sul sistema ospite il loro accesso dipende dai permessi 0700 della cartella `secrets`. Mantieni privata la cartella. Non includerla in archivi da condividere.
 
-Per arrestare il servizio usa `docker compose --env-file secrets/bridge.env down`. La configurazione Compose non abilita la fatturazione OpenAI. Per la modalità con chiamata diretta a Responses segui la sezione successiva e aggiungi la chiave al solo server.
+Per arrestare il servizio usa `docker compose --env-file secrets/bridge.env down`. La configurazione Compose non abilita la fatturazione OpenAI. Per le sole Actions del GPT privato basta questa configurazione.
+
+### Assistente dentro ARCANUM con Docker Compose
+
+Se vuoi usare **Chiedi all’assistente** direttamente sul telefono, dopo la preparazione aggiungi una chiave API OpenAI in `secrets/openai` sul server. Le richieste API possono comportare costi. Per evitare che il valore appaia nella cronologia del terminale, puoi usare la seguente procedura in Bash dalla cartella `bridge`. La cartella `secrets` creata con `prepare.py` deve rimanere privata con permessi 0700. Il file deve essere leggibile dall’utente del contenitore.
+
+```sh
+(
+  set -euC
+  test -d secrets
+  test ! -e secrets/openai
+  umask 077
+  read -rsp 'Chiave API OpenAI ' api_key
+  printf '\n'
+  test -n "$api_key"
+  printf '%s' "$api_key" > secrets/openai
+  unset api_key
+  chmod 0444 secrets/openai
+)
+```
+
+Avvia il servizio con entrambi i file. Il secondo aggiunge solo il segreto OpenAI e il modello. Se il progetto API richiede un modello diverso, aggiungi `OPENAI_MODEL=nome-del-modello` a `secrets/bridge.env`.
+
+```sh
+docker compose --env-file secrets/bridge.env -f compose.yaml -f compose.openai.yaml up -d --build
+```
+
+In ARCANUM inserisci solo il dominio HTTPS e il token dispositivo. Prepara la richiesta e scegli **Collegamento diretto → Chiedi all’assistente**. Per disattivare questa modalità, ricrea il servizio usando solo `compose.yaml` e revoca la chiave API se non ti serve più.
 
 ## Avvio manuale
 

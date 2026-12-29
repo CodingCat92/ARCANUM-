@@ -1,16 +1,24 @@
 # ARCANUM · The Art of Becoming
 
-**Android · Aetherion · 0.2.0 di prova** · [Guida di gioco](docs/avventura.md) · [Test e limiti](docs/fase-2.md) · [Agenda e dati locali](docs/uso-fase-1.md)
+**Android · Risonanza · 0.3.0 di prova** · [Guida di gioco](docs/avventura.md) · [Agenda e dati locali](docs/uso-fase-1.md) · [Novità e verifiche](docs/risonanza.md)
 
 Qualcuno ha cancellato il nome di Livia da tutti i libri dell’Accademia. Per ritrovarlo, ricostruisci la prima riga del Registro con un impegno reale, prepara la tua magia e affronta il Custode d’Ossidiana. Il primo capitolo si gioca offline.
 
 | L’Accademia | La Sala degli Indici | La mappa |
 |:---:|:---:|:---:|
-| ![Oggi al primo avvio](docs/aetherion/ingresso.webp) | ![Livia racconta la scomparsa del suo nome](docs/aetherion/livia.webp) | ![I tre luoghi di Aetherion](docs/aetherion/regno.webp) |
+| ![Oggi al primo avvio](docs/risonanza/ingresso.webp) | ![Livia racconta la scomparsa del suo nome](docs/aetherion/livia.webp) | ![I tre luoghi di Aetherion](docs/aetherion/regno.webp) |
 | **La Forgia** | **Il Cortile** | **Il personaggio** |
 | ![Forgia di Filo di brace](docs/aetherion/magia.webp) | ![Un colpo contro il Raschiatore](docs/aetherion/duello.webp) | ![Gli otto attributi](docs/aetherion/profilo.webp) |
 
 Schermate dell’app ottenute con Robolectric, API 34. Il personaggio e le attività nelle immagini sono dati di prova. Al primo avvio l’agenda è vuota.
+
+## Risonanza · Novità della 0.3.0
+
+- **[Il primo lume](docs/audio.md)** è il tema originale di ARCANUM. Apri **Regno** per ascoltarlo. In **Impostazioni → Suoni e musica** trovi l’anteprima, i volumi, la modalità notte e la pioggia facoltativa per l’agenda.
+- **[Vincoli](docs/vincoli.md)** disponibili per attività, rituali e appuntamenti. Scegli data, ora, eventuale grazia e accetta le conseguenze prima di salvare.
+- **[Oracolo](docs/risonanza.md)** in **Oggi → Oracolo → Pianifica con ChatGPT**. Condividi una richiesta con ChatGPT, ricevi il piano, verifica le variazioni e salvale insieme. Per un GPT personale o un assistente che usi l’API OpenAI è disponibile un [servizio HTTPS facoltativo](bridge/README.md) da configurare.
+
+Il gioco e l’agenda rimangono utilizzabili senza rete. Android ora dichiara il permesso Internet per il collegamento diretto dell’Oracolo. Il download non include credenziali o un servizio attivo. La condivisione manuale permette di usare ChatGPT anche senza configurare un server.
 
 ## Prova il primo capitolo
 
@@ -39,10 +47,11 @@ Su Windows usa `gradlew.bat`. Il primo comando genera `app/build/outputs/apk/deb
 - [Dominio Kotlin](domain/src/main/kotlin/it/arcanum/domain) · Regole di agenda ed economia, inventario, spedizioni e simulazione dello scontro.
 - [App Android](app/src/main/java/it/arcanum) · Compose, Canvas 2D, Room, notifiche e backup. [Schema v1](app/schemas/it.arcanum.ArcanumDb/1.json).
 - [Storico della Fase 1](docs/fase-1.md) · Prove della prima versione dell’agenda.
+- [Storico della Fase 2](docs/fase-2.md) · Il primo capitolo di Aetherion.
 
 ## Documentazione di progetto · Fase 0
 
-Il quaderno e le specifiche seguenti fotografano la progettazione iniziale. Per lo stato del codice e le decisioni successive consulta il [registro della Fase 2](docs/fase-2.md).
+Il quaderno e le specifiche seguenti fotografano la progettazione iniziale. Per lo stato del codice e le decisioni successive consulta il [registro di Risonanza](docs/risonanza.md).
 
 1. Apri il [quaderno illustrato in PDF](docs/ARCANUM-Fase-0.pdf). Gli esempi di utilizzo sono alle pagine 6–14 e le decisioni aperte a pagina 27.
 2. Per leggere le specifiche su telefono, estrai il pacchetto e apri [il volume di approfondimento](docs/specifiche.html) nel browser. Include i quattro documenti indicizzati. Le tabelle ampie scorrono orizzontalmente.
