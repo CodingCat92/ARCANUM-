@@ -8,6 +8,7 @@ import it.arcanum.domain.*
 import it.arcanum.domain.Repeat
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -16,11 +17,15 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "it-rIT-w411dp-h891dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MainActivityTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>(
+        // Queue Room emissions on the Compose test clock so IO cannot re-enter layout.
+        effectContext = StandardTestDispatcher()
+    )
 
     private fun awaitNode(matcher: SemanticsMatcher) {
         ui.waitUntil(15_000) { ui.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
@@ -121,8 +126,13 @@ class MainActivityTest {
         ui.onNodeWithContentDescription("Sospensione astrale").performClick()
         ui.mainClock.advanceTimeBy(120)
         ui.mainClock.autoAdvance = true
-        ui.onNodeWithText("Ritirata").performScrollTo().performClick()
-        ui.onNodeWithText("Conferma ritirata").performScrollTo().performClick()
+        // Scroll the pause dialog with a gesture. A queued scroll action must be
+        // allowed to complete on the test clock before checking the next frame.
+        ui.onNode(hasScrollAction() and hasAnyDescendant(hasText("Ritirata")))
+            .performTouchInput { swipeUp() }
+        ui.mainClock.advanceTimeBy(1_000)
+        ui.onNodeWithText("Ritirata").assertIsDisplayed().performClick()
+        ui.onNodeWithText("Conferma ritirata").assertIsDisplayed().performClick()
         awaitNode(hasText("Torna al Cortile"))
         val adventure = store.state.value!!.adventure
         assertNull(adventure.battle)

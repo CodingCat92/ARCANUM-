@@ -13,6 +13,7 @@ import it.arcanum.domain.Kind
 import it.arcanum.domain.World
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -24,6 +25,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "it-rIT-w411dp-h891dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -36,13 +38,26 @@ class OracleUiTest {
         }
     }
 
-    @get:Rule(order = 1) val ui = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 1) val ui = createAndroidComposeRule<ComponentActivity>(
+        // Queue Room emissions on the Compose test clock so IO cannot re-enter layout.
+        effectContext = StandardTestDispatcher()
+    )
+
+    private fun visibleButton(label: String): SemanticsNodeInteraction {
+        val button = ui.onNodeWithText(label)
+        if (!button.isDisplayed()) {
+            ui.onNode(hasScrollAction() and hasAnyDescendant(hasText(label)))
+                .performTouchInput { swipeUp() }
+            ui.mainClock.advanceTimeBy(1_000)
+        }
+        return button.assertIsDisplayed()
+    }
 
     private fun tap(label: String) {
         ui.waitUntil(15_000) {
             ui.onAllNodes(hasText(label) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
-        ui.onNodeWithText(label).performScrollTo().performClick()
+        visibleButton(label).performClick()
     }
 
     private fun capturePreview() = ui.runOnIdle {
@@ -93,7 +108,7 @@ class OracleUiTest {
                 ui.onAllNodesWithText("Accetto i vincoli").fetchSemanticsNodes().isNotEmpty()
             }
             ui.onAllNodesWithText("Prova orchestra", substring = true).onFirst().assertExists()
-            ui.onNodeWithText("Applica modifiche").performScrollTo().assertIsNotEnabled()
+            visibleButton("Applica modifiche").assertIsNotEnabled()
             ui.onNodeWithText("Accetto i vincoli").assertIsOff()
             assertEquals(empty, runBlocking { Store(db) {}.read() })
             capturePreview()
